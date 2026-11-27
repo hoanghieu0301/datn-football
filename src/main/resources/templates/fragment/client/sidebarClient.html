@@ -1,0 +1,18 @@
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="sidebarClient">
+    <aside style="display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: #ffffff; border-bottom: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+        <div class="d-flex align-items-center gap-2">
+            <span class="fw-bold text-dark fs-5">Lock<span class="text-success">Pitch</span></span>
+        </div>
+        <nav style="display: flex; gap: 15px;">
+            <a href="/khach-hang/trang-chu" style="color: #334155; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 14px; font-weight: 500;">Trang chủ</a>
+            <a href="/khach-hang/danh-sach-san" style="color: #334155; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 14px; font-weight: 500;">Danh sách sân</a>
+            <a href="/khach-hang/dat-san" style="color: #334155; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 14px; font-weight: 500;">Đặt sân</a>
+            <a href="/khach-hang-noi-quy3" style="color: #334155; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 14px; font-weight: 500;">Nội quy</a>
+        </nav>
+        <div class="d-flex align-items-center gap-2">
+            <a href="#" id="customer" style="color: #0f172a; text-decoration: none; font-weight: 500; font-size: 13.5px;"></a>
+            <a href="#" id="customerLog" style="color: #16a34a; text-decoration: none; font-weight: 500; font-size: 13.5px;"></a>
+        </div>
+    </aside>
+</div>

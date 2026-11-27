@@ -1,0 +1,13 @@
+target/
+.git
+.idea
+.mvn
+*.docx
+*.pdf
+*.xlsx
+*.bak
+temp_san.json
+test_dhcn/
+test_split_cover/
+.env
+*.sql

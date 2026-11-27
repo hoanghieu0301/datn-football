@@ -1,0 +1,36 @@
+<div th:fragment="navbar">
+<nav class="topnav navbar navbar-light">
+    <div class="topbar-left">
+        <button type="button" class="topbar-toggler collapseSidebar" title="Thu gọn menu">
+            <i class="fe fe-menu"></i>
+        </button>
+        <div class="topbar-breadcrumb-box d-none d-md-flex">
+            <div class="topbar-breadcrumb-top">
+                <span>Workspace</span>
+                <span class="mx-1 text-muted">/</span>
+                <span id="breadcrumbCategory">LockPitch</span>
+            </div>
+            <div class="topbar-breadcrumb-bottom" id="topbarCurrentPage">Quản lý sân ca</div>
+        </div>
+    </div>
+
+    <!-- Center Search Bar (Pill style matching screenshot) -->
+    <div class="topbar-search-container d-none d-lg-block">
+        <div class="topbar-search-wrapper">
+            <i class="fe fe-search topbar-search-icon"></i>
+            <input type="text" class="topbar-search-input" id="topbarSearchInput" placeholder="Tìm kiếm chức năng">
+        </div>
+    </div>
+
+    <!-- Right Quick Actions -->
+    <div class="topbar-right-actions">
+        <div class="d-flex align-items-center">
+            <div class="topbar-user-avatar" id="userAvatarCircle" title="Tài khoản">
+                NV
+            </div>
+            <span class="user-display-name ml-2 font-weight-bold text-dark d-none d-lg-inline-block" id="userDisplayName" style="font-size: 13.5px;">Nhân viên</span>
+        </div>
+    </div>
+</nav>
+<script src="/js/navbar.js"></script>
+</div>

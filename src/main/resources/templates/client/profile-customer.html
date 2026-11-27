@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragment/client/headClient :: headClient}"></head>
+<head>
+    <title>Hồ sơ cá nhân - LockPitch</title>
+    <link rel="stylesheet" href="/client/css/sidebarProfile.css">
+    <style>
+        .profile-container-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+            overflow: hidden;
+        }
+        .profile-sidebar {
+            background: #f8fafc;
+            border-right: 1px solid #e2e8f0;
+            padding: 24px 18px;
+            min-height: 480px;
+        }
+        .profile-nav-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            background: transparent;
+            border: none;
+            text-align: left;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            margin-bottom: 6px;
+        }
+        .profile-nav-btn:hover, .profile-nav-btn.active {
+            background: #ecfdf5;
+            color: #15803d;
+        }
+        .profile-nav-btn i {
+            font-size: 1.15rem;
+            margin-right: 10px;
+            color: #16a34a;
+        }
+        .sidebar-item {
+            list-style: none;
+            margin-bottom: 4px;
+        }
+        .sidebar-link {
+            display: block;
+            padding: 8px 16px 8px 38px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .sidebar-link:hover, .sidebar-item.active .sidebar-link {
+            color: #15803d;
+            background-color: #ecfdf5;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+<div th:replace="~{fragment/client/contentHeaderClient :: contentHeaderClient}"></div>
+<div th:replace="~{fragment/client/headerClient :: headerClient}"></div>
+
+<!-- TOP HEADER -->
+<section class="py-3 bg-white border-bottom mb-4">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-1 small">
+                        <li class="breadcrumb-item"><a href="/khach-hang/trang-chu" class="text-muted text-decoration-none">Trang chủ</a></li>
+                        <li class="breadcrumb-item active text-dark" aria-current="page">Hồ sơ cá nhân</li>
+                    </ol>
+                </nav>
+                <h1 class="fw-bold text-dark mb-0 fs-5">Tài khoản cá nhân</h1>
+            </div>
+            <div>
+                <a href="/history-book" class="btn btn-outline-success btn-sm rounded-2 fw-medium px-3 py-1">
+                    <i class="bi bi-clock-history me-1"></i> Lịch sử đặt sân
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MAIN PROFILE CONTAINER -->
+<main class="container mb-5">
+    <div class="profile-container-card d-flex flex-column flex-md-row">
+        <!-- Sidebar Navigation -->
+        <div class="profile-sidebar flex-shrink-0" style="width: 280px;">
+            <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold fs-4" style="width: 44px; height: 44px;">
+                    <i class="bi bi-person"></i>
+                </div>
+                <div>
+                    <div class="fw-bold text-dark small" id="profileSidebarName">Khách hàng</div>
+                    <span class="badge bg-success-subtle text-success small border border-success-subtle">Thành viên LockPitch</span>
+                </div>
+            </div>
+
+            <ul class="list-unstyled ps-0">
+                <li class="mb-2">
+                    <div class="fw-bold text-muted mb-2 px-2 small">
+                        Cài đặt tài khoản
+                    </div>
+                    <ul class="list-unstyled">
+                        <li id="profileCustomer" class="sidebar-item">
+                            <a href="#" class="sidebar-link"><i class="bi bi-person me-2"></i>Thông tin cá nhân</a>
+                        </li>
+                        <li id="changerPass" class="sidebar-item">
+                            <a href="#" class="sidebar-link"><i class="bi bi-key me-2"></i>Đổi mật khẩu</a>
+                        </li>
+                        <li id="customerAddress" class="sidebar-item">
+                            <a href="#" class="sidebar-link"><i class="bi bi-geo-alt me-2"></i>Sổ địa chỉ</a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Dynamic Content Body -->
+        <div id="contentProfile" class="p-4 p-lg-5 bg-white flex-grow-1"></div>
+    </div>
+</main>
+
+<!-- Modal Thêm/Cập nhật Địa chỉ -->
+<div class="modal fade" id="addressModal" tabindex="-1" aria-labelledby="addressModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-3" style="border-radius: 20px;">
+            <div class="modal-header border-bottom pb-3">
+                <h5 class="modal-title font-weight-bold" id="addressModalLabel">Thêm địa chỉ mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-3">
+                <form id="addressForm">
+                    <div class="mb-3">
+                        <label for="specificAddress" class="form-label fw-semibold text-secondary small">Địa chỉ cụ thể (Số nhà, đường)</label>
+                        <input type="text" class="form-control" id="specificAddress" placeholder="Nhập địa chỉ cụ thể">
+                    </div>
+                    <div class="mb-3">
+                        <label for="city" class="form-label fw-semibold text-secondary small">Tỉnh / Thành phố</label>
+                        <select class="form-select" id="city">
+                            <option value="" selected disabled>-- Chọn Tỉnh / Thành phố --</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ward" class="form-label fw-semibold text-secondary small">Phường / Xã</label>
+                        <select class="form-select" id="ward" disabled>
+                            <option value="" selected disabled>-- Chọn Phường / Xã --</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ghiChu" class="form-label fw-semibold text-secondary small">Ghi chú (Tùy chọn)</label>
+                        <input type="text" class="form-control" id="ghiChu" placeholder="Ghi chú thêm">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" id="saveAddressButton" class="btn btn-lp-primary px-4">Lưu địa chỉ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragment/client/footerClient :: footerClient}"></div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="/client/js/sidebarProfile.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:insert="~{fragment/head :: head}"></head>
+    <title>Quản lý môn thể thao</title>
+    <style>
+        .sport-card {
+            border: 1px solid #edf2f7;
+            border-radius: 16px !important;
+            padding: 20px;
+            background: #fff;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+        .sport-card:hover {
+            box-shadow: 0 10px 25px rgba(26, 115, 232, 0.12);
+            border-color: #1a73e8;
+            transform: translateY(-2px);
+        }
+        .sport-badge-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px !important;
+            background: #e8f0fe;
+            color: #1a73e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            border: 1px solid #bfdbfe;
+            overflow: hidden;
+            padding: 3px;
+        }
+        .sport-badge-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .sport-desc {
+            font-size: 0.84rem;
+            color: #64748b;
+            min-height: 42px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 12px;
+            line-height: 1.35;
+        }
+        .sport-footer {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+        }
+    </style>
+</head>
+<body class="vertical light">
+<div class="wrapper">
+    <div th:insert="~{fragment/navbar :: navbar}"></div>
+    <div th:insert="~{fragment/sidebar :: sidebar}"></div>
+    <main class="main-content" role="main">
+        <div class="container-fluid">
+            <div class="row justify-content-center">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h2 class="page-title mb-1">Quản lý môn thể thao</h2>
+                            <p class="text-muted mb-0">Danh sách các môn thể thao hỗ trợ và cấu hình hệ thống</p>
+                        </div>
+                        <button class="btn btn-success" onclick="openAddSportModal()">
+                            <i class="fe fe-plus mr-1"></i> Thêm môn mới
+                        </button>
+                    </div>
+
+                    <!-- Search and Filters -->
+                    <div class="card shadow mb-4">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-6">
+                                    <div class="input-group">
+                                        <input type="text" id="searchSportInput" class="form-control"
+                                               placeholder="Tìm môn thể thao" oninput="filterSports()" onkeyup="filterSports()">
+                                        <div class="input-group-append" style="cursor: pointer;" onclick="filterSports()">
+                                            <span class="input-group-text"><i class="fe fe-search"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 text-right">
+                                    <span class="text-muted">Tổng số môn: <strong id="totalSportsCount" class="text-success">0</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sports Cards Grid -->
+                    <div class="row" id="sportsGridContainer">
+                        <!-- Sports rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modal Thêm/Sửa Môn Thể Thao -->
+<div class="modal fade" id="sportModal" tabindex="-1" aria-labelledby="sportModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content shadow-lg border-0" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-white" style="border-bottom: 1px solid #edf2f7; padding: 18px 24px;">
+                <h5 class="modal-title font-weight-bold text-dark mb-0" id="sportModalLabel" style="font-size: 1.2rem;">
+                    <i class="fe fe-activity text-primary mr-2"></i>Thêm môn thể thao
+                </h5>
+                <button type="button" class="btn-close text-muted" data-bs-dismiss="modal" onclick="closeSportModal()" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="sportForm">
+                    <input type="hidden" id="sportId">
+                    <div class="form-group mb-3">
+                        <label for="sportName" class="font-weight-bold small text-muted mb-1">Tên môn thể thao <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control bg-white" id="sportName" required placeholder="VD: Bóng đá, Cầu lông" style="height: 40px; border-radius: 8px; border-color: #cbd5e1;">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-7 form-group mb-3">
+                            <label for="sportIcon" class="font-weight-bold small text-muted mb-1">Ký hiệu / Ảnh Icon</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <div id="sportIconPreviewBox" class="input-group-text bg-white px-2 d-flex align-items-center justify-content-center" style="width: 44px; height: 40px; overflow: hidden; border-color: #cbd5e1;">
+                                        <span id="sportIconPreviewText" style="font-size: 1.25rem;">⚽</span>
+                                        <img id="sportIconPreviewImg" src="" style="width: 30px; height: 30px; object-fit: contain; display: none;" alt="Icon">
+                                    </div>
+                                </div>
+                                <input type="text" class="form-control bg-white" id="sportIcon" placeholder="Emoji hoặc link ảnh" style="height: 40px; border-color: #cbd5e1;" oninput="updateSportIconPreview()">
+                                <div class="input-group-append">
+                                    <input type="file" id="sportIconFileInput" accept="image/*" style="display: none;" onchange="handleSportIconFileSelect(event)">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="$('#sportIconFileInput').click()" title="Tải ảnh từ máy tính" style="border-color: #cbd5e1;">
+                                        <i class="fe fe-image mr-1"></i> Chọn ảnh
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="text-muted mt-1 d-block" id="sportIconUploadStatus" style="font-size: 0.78rem;">Nhập emoji, dán link hoặc bấm <b>Chọn ảnh</b> để tải ảnh lên.</small>
+                        </div>
+                        <div class="col-md-5 form-group mb-3">
+                            <label for="sportSlug" class="font-weight-bold small text-muted mb-1">Slug (Đường dẫn tĩnh)</label>
+                            <input type="text" class="form-control bg-white" id="sportSlug" placeholder="VD: bong-da, cau-long" style="height: 40px; border-radius: 8px; border-color: #cbd5e1;">
+                        </div>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="sportDescription" class="font-weight-bold small text-muted mb-1">Mô tả chi tiết</label>
+                        <textarea class="form-control bg-white" id="sportDescription" rows="3" placeholder="Mô tả tiêu chuẩn sân, kích thước" style="border-radius: 8px; border-color: #cbd5e1;"></textarea>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label for="sportStatus" class="font-weight-bold small text-muted mb-1">Trạng thái hoạt động</label>
+                        <select class="form-control bg-white" id="sportStatus" style="height: 40px; border-radius: 8px; border-color: #cbd5e1;">
+                            <option value="ACTIVE">Hoạt động (ACTIVE)</option>
+                            <option value="INACTIVE">Tạm dừng (INACTIVE)</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-white" style="border-top: 1px solid #edf2f7; padding: 14px 24px;">
+                <button type="button" class="btn btn-outline-secondary font-weight-bold" data-bs-dismiss="modal" onclick="closeSportModal()" style="height: 38px; border-radius: 8px;">Hủy</button>
+                <button type="button" class="btn btn-primary font-weight-bold shadow-sm" onclick="saveSport()" style="height: 38px; border-radius: 8px;">
+                    <i class="fe fe-check mr-1"></i> Lưu thông tin
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/jquery.min.js"></script>
+<script src="/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    let allSports = [];
+
+    $(document).ready(function () {
+        loadSports();
+    });
+
+    function loadSports() {
+        $.ajax({
+            url: '/api/sports/all',
+            type: 'GET',
+            success: function (data) {
+                allSports = data || [];
+                renderSports(allSports);
+            },
+            error: function () {
+                Swal.fire('Lỗi', 'Không thể tải danh sách môn thể thao!', 'error');
+            }
+        });
+    }
+
+    function renderSports(sports) {
+        $('#totalSportsCount').text(sports.length);
+        const container = $('#sportsGridContainer');
+        container.empty();
+
+        if (sports.length === 0) {
+            const query = ($('#searchSportInput').val() || '').trim();
+            const msg = query 
+                ? `Không tìm thấy môn thể thao nào phù hợp với từ khóa "<strong>${query}</strong>".` 
+                : 'Chưa có môn thể thao nào. Nhấn "Thêm môn mới" để bắt đầu.';
+            container.append(`
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted">${msg}</p>
+                </div>
+            `);
+            return;
+        }
+
+        sports.forEach(s => {
+            const isActive = s.status === 'ACTIVE';
+            const rawIcon = (s.icon || '').trim();
+            const isImg = rawIcon.startsWith('http://') || rawIcon.startsWith('https://') || rawIcon.startsWith('data:') || rawIcon.startsWith('/');
+            
+            let iconDisplay = '';
+            if (isImg) {
+                iconDisplay = `<img src="${rawIcon}" alt="${s.name || 'Icon'}">`;
+            } else if (rawIcon) {
+                iconDisplay = rawIcon;
+            } else {
+                iconDisplay = s.name ? s.name.substring(0, 2).toUpperCase() : 'TT';
+            }
+
+            const html = `
+                <div class="col-md-4 col-sm-6 sport-item mb-4 d-flex align-items-stretch" data-name="${(s.name || '').toLowerCase()}">
+                    <div class="sport-card shadow-sm w-100">
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="sport-badge-icon mr-3">${iconDisplay}</div>
+                                    <div>
+                                        <h5 class="mb-0 font-weight-bold">${s.name}</h5>
+                                        <small class="text-muted">/${s.slug || ''}</small>
+                                    </div>
+                                </div>
+                                <span class="badge ${isActive ? 'badge-success' : 'badge-secondary'}">
+                                    ${isActive ? 'Hoạt động' : 'Tạm dừng'}
+                                </span>
+                            </div>
+                            <div class="sport-desc">
+                                ${s.description || 'Chưa có mô tả chi tiết.'}
+                            </div>
+                        </div>
+                        <div class="sport-footer d-flex justify-content-between align-items-center">
+                            <small class="text-success font-weight-bold">
+                                <i class="fe fe-layers mr-1"></i> ${s.totalCourts || 0} sân hiện có
+                            </small>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary mr-1" onclick="editSport(${s.id})" title="Chỉnh sửa">
+                                    <i class="fe fe-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteSport(${s.id}, ${s.totalCourts || 0}, '${(s.name || '').replace(/'/g, "\\'")}')" title="Xóa môn">
+                                    <i class="fe fe-trash-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.append(html);
+        });
+    }
+
+    function updateSportIconPreview() {
+        const val = ($('#sportIcon').val() || '').trim();
+        const isImg = val.startsWith('http://') || val.startsWith('https://') || val.startsWith('data:') || val.startsWith('/');
+        if (isImg) {
+            $('#sportIconPreviewText').hide();
+            $('#sportIconPreviewImg').attr('src', val).show();
+        } else {
+            $('#sportIconPreviewImg').hide();
+            $('#sportIconPreviewText').text(val || '⚽').show();
+        }
+    }
+
+    function handleSportIconFileSelect(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+            Swal.fire('Lỗi', 'Vui lòng chọn một tệp hình ảnh!', 'error');
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            Swal.fire('Cảnh báo', 'Dung lượng ảnh tối đa là 5MB!', 'warning');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            $('#sportIconPreviewText').hide();
+            $('#sportIconPreviewImg').attr('src', e.target.result).show();
+        };
+        reader.readAsDataURL(file);
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const statusEl = $('#sportIconUploadStatus');
+        statusEl.html('<span class="text-primary"><i class="fe fe-loader mr-1"></i> Đang tải ảnh lên máy chủ</span>');
+
+        $.ajax({
+            url: '/api/sports/upload-icon',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (res) {
+                if (res && res.url) {
+                    $('#sportIcon').val(res.url);
+                    updateSportIconPreview();
+                    statusEl.html('<span class="text-success"><i class="fe fe-check mr-1"></i> Đã tải ảnh lên thành công!</span>');
+                } else {
+                    statusEl.html('<span class="text-danger">Không nhận được URL ảnh từ máy chủ.</span>');
+                }
+            },
+            error: function (xhr) {
+                console.error('Lỗi upload ảnh:', xhr);
+                const msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Tải ảnh lên thất bại!';
+                statusEl.html(`<span class="text-danger"><i class="fe fe-alert-circle mr-1"></i> ${msg}</span>`);
+            }
+        });
+    }
+
+    function filterSports() {
+        const rawQuery = ($('#searchSportInput').val() || '').trim();
+        const query = rawQuery.toLowerCase();
+
+        if (!query) {
+            renderSports(allSports);
+            return;
+        }
+
+        // Vietnamese accent removal helper
+        const normalize = str => (str || '')
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase();
+
+        const normQuery = normalize(query);
+
+        const filtered = allSports.filter(s => {
+            const name = (s.name || '').toLowerCase();
+            const slug = (s.slug || '').toLowerCase();
+            const desc = (s.description || '').toLowerCase();
+
+            return name.includes(query) ||
+                   slug.includes(query) ||
+                   desc.includes(query) ||
+                   normalize(name).includes(normQuery) ||
+                   normalize(slug).includes(normQuery) ||
+                   normalize(desc).includes(normQuery);
+        });
+
+        renderSports(filtered);
+    }
+
+    function openAddSportModal() {
+        $('#sportId').val('');
+        $('#sportName').val('');
+        $('#sportIcon').val('');
+        $('#sportSlug').val('');
+        $('#sportDescription').val('');
+        $('#sportStatus').val('ACTIVE');
+        $('#sportIconFileInput').val('');
+        $('#sportIconUploadStatus').html('Nhập emoji, dán link hoặc bấm <b>Chọn ảnh</b> để tải ảnh lên.');
+        updateSportIconPreview();
+        $('#sportModalLabel').text('Thêm môn thể thao');
+        $('#sportModal').modal('show');
+    }
+
+    function editSport(id) {
+        const sport = allSports.find(s => s.id === id);
+        if (!sport) return;
+
+        $('#sportId').val(sport.id);
+        $('#sportName').val(sport.name);
+        $('#sportIcon').val(sport.icon || '');
+        $('#sportSlug').val(sport.slug || '');
+        $('#sportDescription').val(sport.description || '');
+        $('#sportStatus').val(sport.status || 'ACTIVE');
+        $('#sportIconFileInput').val('');
+        $('#sportIconUploadStatus').html('Nhập emoji, dán link hoặc bấm <b>Chọn ảnh</b> để thay đổi ảnh.');
+        updateSportIconPreview();
+        $('#sportModalLabel').text('Cập nhật môn thể thao');
+        $('#sportModal').modal('show');
+    }
+
+    function closeSportModal() {
+        const modalEl = document.getElementById('sportModal');
+        if (window.bootstrap && bootstrap.Modal) {
+            const modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (modalInstance) {
+                modalInstance.hide();
+            }
+        }
+        $('#sportModal').modal('hide');
+        $('.modal-backdrop').remove();
+        $('body').removeClass('modal-open').css('overflow', '');
+    }
+
+    function saveSport() {
+        const id = $('#sportId').val();
+        const name = $('#sportName').val().trim();
+        const icon = $('#sportIcon').val().trim();
+        const slug = $('#sportSlug').val().trim();
+        const description = $('#sportDescription').val().trim();
+        const status = $('#sportStatus').val();
+
+        if (!name) {
+            Swal.fire('Cảnh báo', 'Vui lòng nhập tên môn thể thao!', 'warning');
+            return;
+        }
+
+        if (name.length < 2 || name.length > 50) {
+            Swal.fire('Cảnh báo', 'Tên môn thể thao phải có độ dài từ 2 đến 50 ký tự!', 'warning');
+            $('#sportName').focus();
+            return;
+        }
+
+        const dupSport = allSports.find(s => s.name && s.name.trim().toLowerCase() === name.toLowerCase() && String(s.id) !== String(id));
+        if (dupSport) {
+            Swal.fire('Cảnh báo', `Môn thể thao "${name}" đã tồn tại trong danh sách!`, 'warning');
+            $('#sportName').focus();
+            return;
+        }
+
+        const payload = {
+            name: name,
+            icon: icon,
+            slug: slug,
+            description: description,
+            status: status
+        };
+
+        const isUpdate = id && id !== '';
+        const url = isUpdate ? `/api/sports/${id}` : '/api/sports';
+        const method = isUpdate ? 'PUT' : 'POST';
+
+        $.ajax({
+            url: url,
+            type: method,
+            contentType: 'application/json',
+            data: JSON.stringify(payload),
+            success: function () {
+                closeSportModal();
+                Swal.fire('Thành công', isUpdate ? 'Cập nhật thành công!' : 'Thêm mới môn thể thao thành công!', 'success');
+                loadSports();
+            },
+            error: function (xhr) {
+                const errMsg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Đã có lỗi xảy ra khi lưu thông tin!';
+                Swal.fire('Lỗi', errMsg, 'error');
+            }
+        });
+    }
+
+    function deleteSport(id, totalCourts, sportName) {
+        if (totalCourts > 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Không thể xóa môn thể thao!',
+                html: `Môn thể thao <b>"${sportName || ''}"</b> hiện đang có <b>${totalCourts}</b> sân bóng liên kết.<br><br>Vui lòng chuyển hoặc xóa các sân thuộc môn này trước khi xóa môn thể thao!`,
+                confirmButtonText: 'Đã hiểu'
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Xác nhận xóa?',
+            text: `Bạn có chắc chắn muốn xóa môn thể thao "${sportName || ''}"?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Đồng ý xóa',
+            cancelButtonText: 'Hủy'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: `/api/sports/${id}`,
+                    type: 'DELETE',
+                    success: function () {
+                        Swal.fire('Đã xóa', 'Đã xóa môn thể thao thành công!', 'success');
+                        loadSports();
+                    },
+                    error: function (xhr) {
+                        const errorMsg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Không thể xóa môn thể thao!';
+                        Swal.fire('Không thể xóa!', errorMsg, 'error');
+                    }
+                });
+            }
+        });
+    }
+</script>
+</body>
+</html>

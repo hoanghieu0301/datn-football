@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>LockPitch - Quản Trị Hệ Thống</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="icon" href="/static/img/favicon.ico" href="/static/img/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="/static/img/favicon.ico" href="/static/img/favicon.ico" type="image/x-icon">
+    <!-- Simple bar css -->
+    <link rel="stylesheet" href="/static/css/simplebar.css">
+    <!-- Fonts css -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/feather.css">
+    <link rel="stylesheet" href="/static/css/select2.css">
+    <link rel="stylesheet" href="/static/css/dropzone.css">
+    <link rel="stylesheet" href="/static/css/uppy.min.css">
+    <link rel="stylesheet" href="/static/css/jquery.steps.css">
+    <link rel="stylesheet" href="/static/css/jquery.timepicker.css">
+    <link rel="stylesheet" href="/static/css/quill.snow.css">
+
+    <!-- App css -->
+    <link rel="stylesheet" href="/static/css/app-light.css" id="lightTheme">
+<!--    <link rel="stylesheet" th:href="@{css/app-dark.css}" id="darkTheme" disabled>-->
+
+    <script src="/static/js/jquery.min.js"></script>
+
+<!--    Toastify -->
+    <link href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrious/dist/qrious.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+            crossorigin="anonymous"></script>
+
+    <!-- CSS của FilePond -->
+    <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
+
+    <!-- Thư viện FilePond -->
+    <script src="https://unpkg.com/filepond/dist/filepond.js"></script>
+
+    <!-- Các plugin của FilePond -->
+    <script src="https://unpkg.com/filepond-plugin-file-validate-type/dist/filepond-plugin-file-validate-type.js"></script>
+    <script src="https://unpkg.com/filepond-plugin-image-exif-orientation/dist/filepond-plugin-image-exif-orientation.js"></script>
+    <script src="https://unpkg.com/filepond-plugin-image-preview/dist/filepond-plugin-image-preview.js"></script>
+    <script src="https://unpkg.com/filepond-plugin-image-crop/dist/filepond-plugin-image-crop.js"></script>
+    <script src="https://unpkg.com/filepond-plugin-image-resize/dist/filepond-plugin-image-resize.js"></script>
+    <script src="https://unpkg.com/filepond-plugin-image-transform/dist/filepond-plugin-image-transform.js"></script>
+    <script src="https://unpkg.com/filepond-plugin-image-edit/dist/filepond-plugin-image-edit.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        .swal-gc {
+            z-index: 11000;
+        }
+    </style>
+
+    <!-- Modern Enterprise Theme CSS (Loaded LAST to guarantee override over Bootstrap and vendor CSS) -->
+    <link rel="stylesheet" href="/static/css/modern-theme.css">
+
+    <style>
+        body { visibility: visible !important; opacity: 1 !important; display: block !important; }
+        #preloader, .loading-overlay { display: none !important; }
+        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; }
+        .main-content { margin-left: 250px; }
+    </style>
+    
+</head>
+<head>
+    <link href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    <!-- Bootstrap Datepicker CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Datepicker JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+
+    <!-- Bootstrap Datepicker Vietnamese Language -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.vi.min.js"></script>
+
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.0/main.min.css" rel="stylesheet">
+
+    <style>
+        /* Nút điều hướng và các chế độ month, week, day */
+        /* Đảm bảo nút giữ nguyên màu khi click */
+        .fc-toolbar-title {
+            text-transform: capitalize;
+        }
+
+        .fc-toolbar .fc-button-group > .fc-button:focus,
+        .fc .fc-prev-button:focus,
+        .fc .fc-next-button:focus,
+        .fc-toolbar .fc-button-group > .fc-button:hover,
+        .fc .fc-prev-button:hover,
+        .fc .fc-next-button:hover {
+            background-color: #4CAF50;
+            color: #fff;
+        }
+
+        .fc-toolbar .fc-button-group > .fc-button:active,
+        .fc .fc-prev-button:active,
+        .fc .fc-next-button:active {
+            background-color: #4CAF50 !important;
+            color: #fff !important;
+            border-color: #4CAF50 !important;
+        }
+
+
+        .fc-toolbar .fc-button-group > .fc-button {
+            background-color: #fff;
+            color: #4CAF50;
+            border: 1px solid #4CAF50;
+        }
+
+        .fc-toolbar .fc-button-group > .fc-button.fc-button-active {
+            background-color: #4CAF50;
+            color: #fff;
+        }
+
+        .fc .fc-prev-button, .fc .fc-next-button {
+            background-color: #fff;
+            color: #4CAF50;
+            border: 1px solid #4CAF50;
+        }
+
+        .fc .fc-prev-button:hover, .fc .fc-next-button:hover {
+            background-color: #4CAF50;
+            color: #fff;
+        }
+
+        /* Tùy chỉnh sự kiện */
+        .fc-daygrid-block-event .fc-event-time, .fc-daygrid-block-event .fc-event-title {
+            color: #fff;
+        }
+        /* Đặt chiều cao tối đa cho khu vực chứa sự kiện và thêm thanh cuộn nếu cần */
+        .fc-daygrid-day-events {
+            max-height: 150px; /* Chiều cao tối đa của khu vực chứa sự kiện */
+            overflow-y: auto; /* Thêm thanh cuộn dọc nếu số lượng sự kiện vượt quá chiều cao tối đa */
+        }
+
+        /* Tùy chỉnh thanh cuộn nếu cần */
+        .fc-daygrid-day-events::-webkit-scrollbar {
+            width: 8px; /* Chiều rộng của thanh cuộn */
+        }
+
+        .fc-daygrid-day-events::-webkit-scrollbar-thumb {
+            background-color: #888; /* Màu của thanh cuộn */
+            border-radius: 4px; /* Góc bo tròn của thanh cuộn */
+        }
+
+        .fc-daygrid-day-events::-webkit-scrollbar-thumb:hover {
+            background-color: #555; /* Màu của thanh cuộn khi hover */
+        }
+
+
+        /*.fc-daygrid-event {*/
+        /*    background-color: #4CAF50;*/
+        /*    border-color: #4CAF50;*/
+        /*    color: #fff;*/
+        /*}*/
+
+        /*!* Tùy chỉnh vùng highlight *!*/
+        /*.fc-daygrid-day-bg .fc-highlight {*/
+        /*    background-color: #cfe2ff;*/
+        /*}*/
+
+        /* Định dạng cho từng box */
+        .box {
+            border: 1px solid #4CAF50;
+            padding: 10px;
+            margin-bottom: 10px;
+            margin-right: 10px;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            box-sizing: border-box; /* Đảm bảo padding và border được tính trong kích thước */
+            flex: 1 1 calc(33.333% - 20px); /* Chiếm 1/3 của hàng, trừ khoảng cách */
+        }
+
+        /* Hiển thị các box theo hàng ba cái mỗi hàng */
+        #box-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between; /* Đảm bảo khoảng cách giữa các box */
+            gap: 10px; /* Khoảng cách giữa các box */
+        }
+
+        /* Thêm một box ảo vào cuối container để giữ khoảng cách khi không đủ 3 box */
+        #box-container::after {
+            content: '';
+            flex: 0 0 calc(33.333% - 20px); /* Không cần box ảo nếu có đủ 3 box trong hàng */
+        }
+
+        /* Hiệu ứng hover cho box */
+        .box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Hiệu ứng khi được chọn */
+        .box.selected {
+            border: 2px solid #4CAF50;
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+
+        /* Tùy chỉnh giao diện của datepicker */
+        .datepicker {
+            color: #000; /* Màu chữ */
+        }
+
+        .datepicker .datepicker-days .day:hover,
+        .datepicker .datepicker-days .day.active,
+        .datepicker .datepicker-days .day.selected {
+            background-color: #4CAF50; /* Màu nền khi hover hoặc chọn */
+            color: #fff; /* Màu chữ khi chọn */
+        }
+
+        .datepicker .datepicker-days .day {
+            background-color: #f9f9f9; /* Màu nền ngày */
+            border: 1px solid #ddd; /* Đường viền ngày */
+            width: 40px; /* Đặt chiều rộng */
+            height: 40px; /* Đặt chiều cao */
+            line-height: 40px; /* Căn chỉnh văn bản theo chiều dọc */
+        }
+
+        .datepicker .datepicker-days .day:hover {
+            background-color: #4CAF50; /* Màu nền khi hover */
+            color: #fff; /* Màu chữ khi hover */
+        }
+
+        .datepicker .datepicker-days .active {
+            background-color: #4CAF50; /* Màu nền ngày hiện tại */
+            color: #fff; /* Màu chữ ngày hiện tại */
+        }
+
+        .datepicker .datepicker-switch {
+            background-color: #4CAF50; /* Màu nền của tháng/năm selector */
+            color: #fff; /* Màu chữ của tháng/năm selector */
+        }
+
+        .datepicker-inline {
+            width: 100%;
+        }
+
+        /* Đảm bảo ô input nhiều ngày được ẩn khi không cần thiết */
+        #multipleDateInputs {
+            display: none;
+        }
+
+    </style>
+
+    <style>
+        body { visibility: visible !important; opacity: 1 !important; display: block !important; }
+        #preloader, .loading-overlay { display: none !important; }
+        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; }
+        .main-content { margin-left: 250px; }
+    </style>
+    
+</head>
+<body class="vertical  light  ">
+<div class="wrapper">
+    <div th:fragment="navbar">
+<nav class="topnav navbar navbar-light">
+    <div class="topbar-left">
+        <button type="button" class="topbar-toggler collapseSidebar" title="Thu gọn menu">
+            <i class="fe fe-menu"></i>
+        </button>
+        <div class="topbar-breadcrumb-box d-none d-md-flex">
+            <div class="topbar-breadcrumb-top">
+                <span>Workspace</span>
+                <span class="mx-1 text-muted">/</span>
+                <span id="breadcrumbCategory">LockPitch</span>
+            </div>
+            <div class="topbar-breadcrumb-bottom" id="topbarCurrentPage">Quản lý sân ca</div>
+        </div>
+    </div>
+
+    <!-- Center Search Bar (Pill style matching screenshot) -->
+    <div class="topbar-search-container d-none d-lg-block">
+        <div class="topbar-search-wrapper">
+            <i class="fe fe-search topbar-search-icon"></i>
+            <input type="text" class="topbar-search-input" id="topbarSearchInput" placeholder="Tìm kiếm trang, chức năng...">
+        </div>
+    </div>
+
+    <!-- Right Quick Actions -->
+    <div class="topbar-right-actions">
+        <div class="d-flex align-items-center">
+            <div class="topbar-user-avatar" id="userAvatarCircle" title="Tài khoản">
+                NV
+            </div>
+            <span class="user-display-name ml-2 font-weight-bold text-dark d-none d-lg-inline-block" id="userDisplayName" style="font-size: 13.5px;">Nhân viên</span>
+        </div>
+    </div>
+</nav>
+<script src="/static/js/navbar.js"></script>
+</div>
+    <html lang="en" xmlns:th="http://www.thymeleaf.org">
+<style>
+    #preloader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #f8fafc;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        font-size: 16px;
+        font-weight: 600;
+        color: #475569;
+        font-family: var(--font-primary, sans-serif);
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: none;
+    }
+    body {
+        visibility: hidden;
+    }
+</style>
+<div th:fragment="sidebar">
+    <div id="preloader">
+        <div class="d-flex flex-column align-items-center gap-2">
+            <div class="spinner-border text-primary" role="status" style="width: 2.2rem; height: 2.2rem;"></div>
+            <span class="mt-2" style="font-size: 0.92rem;">Đang tải hệ thống...</span>
+        </div>
+    </div>
+
+    <aside class="sidebar-left border-right bg-white shadow-none" data-simplebar id="leftSidebar">
+        <nav class="vertnav navbar navbar-light p-0">
+            <!-- Brand Logo header: Original user logo -->
+            <div class="w-100 d-flex sidebar-brand-wrapper">
+                <a class="navbar-brand mx-auto flex-fill text-center d-flex align-items-center justify-content-center" href="/static/dich-vu">
+                    <img alt="Logo" class="navbar-brand-img brand-sm" src="/static/img/logo.png">
+                </a>
+            </div>
+
+            <!-- Dynamic sidebar menu container -->
+            <div class="sidebar-nav-container w-100" id="sidebarMenuContainer"></div>
+        </nav>
+    </aside>
+    <script src="/static/js/sideBar.js"></script>
+</div>
+    <main class="main-content" role="main">
+        <div class="col-12">
+            <h2 class="mb-2 page-title">Quản lý lịch đặt</h2>
+            <p class="card-text"></p>
+            <div class="row my-4">
+                <!-- Small table -->
+                <div class="col-md-12">
+                    <!-- ô Search -->
+                    <div class="card shadow">
+                        <div class="card-body" id="tableCardBody1">
+                            <div class="toolbar row mb-3 mt-3">
+                                <div class="col-md-12">
+                                    <form class="form-inline" id="filterForm"
+                                          style="display: flex; justify-content: space-between; align-items: center;">
+                                        <!-- Search -->
+                                        <div class="form-group" style="flex-grow: 1;">
+                                            <label for="search">Tìm kiếm</label>
+                                            <input class="form-control ml-3 mr-5" id="search"
+
+                                                   placeholder="Tìm kiếm theo mã hoặc tên" style="width: 400px;"
+                                                   type="text">
+                                        </div>
+                                        <!--                                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">-->
+                                        <!--                                            <button class="btn btn-success"-->
+                                        <!--                                                    title="Thêm" type="button">-->
+                                        <!--                                                <span class="fe fe-plus"></span>-->
+                                        <!--                                            </button>-->
+                                        <!--                                        </div>-->
+                                    </form>
+                                </div>
+
+                                <div class="col-md-12 mt-4">
+                                    <form class="form-inline" id="filterDateForm"
+                                          style="display: flex; justify-content: space-between; align-items: center;">
+                                        <div class="form-group d-flex" style="flex-grow: 1;">
+<!--                                            <label for="searchStartDate">Từ</label>-->
+<!--                                            <input class="form-control ml-3 mr-3" id="searchStartDate"-->
+<!--                                                   onchange="searchStartDate(this.value)"-->
+<!--                                                   style="width: 163px;"-->
+<!--                                                   type="date">-->
+<!--                                            <label for="searchEndDate">Đến</label>-->
+<!--                                            <input class="form-control" id="searchEndDate"-->
+<!--                                                   onchange="searchEndDate(this.value)"-->
+<!--                                                   style="width: 163px; margin-left: 15px; margin-right: 15px"-->
+<!--                                                   type="date">-->
+                                            <div class="dropdown mr-3">
+                                                <button aria-expanded="false"
+                                                        aria-haspopup="true"
+                                                        class="btn btn-outline-success dropdown-toggle"
+                                                        data-toggle="dropdown" id="actionMenuButton3"
+                                                        type="button">Trạng thái
+                                                </button>
+                                                <div aria-labelledby="actionMenuButton3" class="dropdown-menu"
+                                                     id="statusFilter">
+                                                    <a class="dropdown-item" href="#"
+                                                       onclick="setStatusFilter('Đang hoạt động')">Đang hoạt động</a>
+                                                    <a class="dropdown-item" href="#"
+                                                       onclick="setStatusFilter('Chờ nhận sân')">Chờ nhận sân</a>
+                                                    <a class="dropdown-item" href="#"
+                                                       onclick="setStatusFilter('Đã thanh toán')">Đã thanh toán</a>
+                                                    <a class="dropdown-item" href="#"
+                                                       onclick="setStatusFilter('Đã hủy')">Đã hủy</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-group d-flex gap-2">
+                                            <button class="btn btn-primary" onclick="resetFilters()"
+                                                    title="Reset" type="button">
+                                                <span class="fe fe-refresh-ccw"></span>
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- End Search -->
+                    <!-- Calendar -->
+                    <div class="row mt-4">
+                        <!-- Legend Section -->
+                        <div class="col-md-2">
+                            <div class="card shadow ">
+                                <div class="card-body">
+                                    <h6>Chú giải trạng thái</h6>
+                                    <ul class="list-group">
+                                        <li class="list-group-item"><span
+                                                class="custom-4">Đang hoạt động</span></li>
+                                        <li class="list-group-item"><span
+                                                class="custom-5">Chờ nhận sân</span></li>
+                                        <li class="list-group-item"><span
+                                                class="custom-1">Đã thanh toán</span></li>
+                                        <li class="list-group-item"><span
+                                                class="custom-3">Đã hủy</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Calendar Section -->
+                        <div class="col-md-10">
+                            <div class="card shadow">
+                                <div class="card-body" id="tableCardBody">
+                                    <div id="calendar"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Modal Detail -->
+                        <div class="modal" id="eventModal" role="dialog" tabindex="-1">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Chi tiết hóa đơn</h5>
+                                        <button aria-label="Close" class="close" data-dismiss="modal" type="button">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p><strong>Mã hóa đơn:</strong> <span id="modalMaHoaDon"></span></p>
+                                        <p><strong>Mã hóa đơn chi tiết:</strong> <span id="modalMaHoaDonChiTiet"></span>
+                                        </p>
+                                        <p><strong>Ngày tạo hóa đơn:</strong> <span id="modalNgayTaoHoaDon"></span></p>
+                                        <p><strong>Ngày đến sân:</strong> <span id="modalNgayDenSan"></span></p>
+                                        <p><strong>Thời gian bắt đầu:</strong> <span id="modalThoiGianBatDau"></span>
+                                        </p>
+                                        <p><strong>Thời gian kết thúc:</strong> <span id="modalThoiGianKetThuc"></span>
+                                        </p>
+                                        <p><strong>Giá sân:</strong> <span id="modalTienSan"></span></p>
+                                        <p><strong>Ghi chú:</strong> <span id="modalGhiChu"></span></p>
+                                        <p><strong>Tên sân bóng:</strong> <span id="modalTenSanBong"></span></p>
+                                        <p><strong>Họ và tên khách hàng:</strong> <span
+                                                id="modalHoVaTenKhachHang"></span>
+                                        </p>
+                                        <p><strong>Số điện thoại khách hàng:</strong> <span
+                                                id="modalSoDienThoaiKhachHang"></span></p>
+                                        <p><strong>Email khách hàng:</strong> <span id="modalEmailKhachHang"></span></p>
+                                        <p><strong>Trạng thái:</strong> <span id="modalTrangThai"></span></p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button class="btn btn-secondary" data-dismiss="modal" type="button">Đóng
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+    // Modal Add
+    <!-- Modal -->
+    <div aria-hidden="true" aria-labelledby="exampleModalLabel" class="modal fade" id="createEventModal" role="dialog"
+         tabindex="-1">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Thêm lịch</h5>
+                    <select class="form-control" id="loaiSanBong" style="margin-left: 15px; width: 200px">
+                        <!-- Options will be added dynamically -->
+                        <option hidden="" value="">-- Chọn loại sân --</option>
+                    </select>
+                    <button aria-label="Close" class="close" data-dismiss="modal" type="button">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <!-- Phần nửa trên -->
+                    <div class="row" id="box-container">
+                        <!-- Các box sẽ được thêm vào đây -->
+                    </div>
+                    <!-- Phần nửa duoi -->
+                    <div class="row mt-4">
+                        <div class="col-md-4">
+                            <label for="dateSelection">Chọn kiểu đặt lịch</label>
+                            <select class="form-control" id="dateSelection">
+                                <option value="Theo ngày" selected>Theo ngày</option>
+                                <option value="Nhiều ngày">Nhiều ngày</option>
+                                <option value="Theo tuần">Theo tuần</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8" id="calendarContainer">
+
+                            <!-- Ô input để chọn ngày -->
+                            <div id="selectedDateInput" >
+                                <label for="ngayDangChon">Ngày đang chọn</label>
+                                <input type="text" id="ngayDangChon" class="form-control" readonly />
+                            </div>
+
+                            <!-- Ô input cho việc chọn nhiều ngày -->
+                            <div id="multipleDateInputs" style="display: none;">
+                                <label for="startDate">Từ ngày</label>
+                                <input type="text" id="startDate" class="form-control" readonly />
+                                <label for="endDate">Đến ngày</label>
+                                <input type="text" id="endDate" class="form-control" readonly />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phần thêm khách hàng -->
+                    <div class="row mt-4">
+                        <input type="text" id="idKhachHang" class="form-control"  hidden/>
+                        <div class="col-md-6">
+                            <label for="hoVaTenKhachHang">Tên khách hàng</label>
+                            <input type="text" id="hoVaTenKhachHang" class="form-control" placeholder="Nhập số điện thoại" />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="soDienThoaiKhachHang">Số điện thoại</label>
+                            <input type="text" id="soDienThoaiKhachHang" class="form-control" placeholder="Nhập tên khách hàng" />
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-dismiss="modal" type="button">Đóng</button>
+                    <button class="btn btn-primary" id="saveEventButton" type="button">Lưu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:include="~{fragment/modal :: modal}"></div>
+</div>
+</body>
+<!-- Thêm Flatpickr JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.0/main.min.js"></script>
+<script th:include="~{fragment/script :: script}"></script>
+<script>
+
+    //Khach hang
+
+    $(document).ready(function() {
+        $('#soDienThoaiKhachHang').on('input', function() {
+            var soDienThoai = $(this).val();
+
+            if (soDienThoai.length >= 10) { // Chỉ thực hiện tìm kiếm khi số điện thoại có ít nhất 10 ký tự
+                $.ajax({
+                    url: 'http://localhost:8080/khach-hang/tim-kiem-kh',
+                    type: 'GET',
+                    data: { soDienThoai: soDienThoai },
+                    success: function(response) {
+                        if (response) {
+                            $('#hoVaTenKhachHang').val(response.hoVaTen); // Cập nhật tên khách hàng vào ô tên
+                            $('#idKhachHang').val(response.id); // Cập nhật ID khách hàng
+                        } else {
+                            $('#hoVaTenKhachHang').val(''); // Nếu không tìm thấy khách hàng, xóa ô tên
+                            $('#idKhachHang').val(''); // Xóa ID khách hàng
+                        }
+                    },
+                    error: function() {
+                        $('#hoVaTenKhachHang').val(''); // Nếu có lỗi trong gọi API, xóa ô tên
+                        $('#idKhachHang').val(''); // Xóa ID khách hàng
+                    }
+                });
+            } else {
+                $('#hoVaTenKhachHang').val(''); // Xóa ô tên khi số điện thoại không đủ dài
+                $('#idKhachHang').val(''); // Xóa ID khách hàng
+            }
+        });
+    });
+
+    //End khach hang
+
+    //calendar
+
+    document.addEventListener('DOMContentLoaded', function () {
+        $('#createEventModal').on('hidden.bs.modal', function () {
+
+            $('#loaiSanBong').val('');
+            $('#ngayDangChon').val('');
+            $('#startDate').val('');
+            $('#endDate').val('');
+            $('#dateSelection').val('Theo ngày');
+            $('#multipleDateInputs').hide();
+            $('#hoVaTenKhachHang').val('');
+            $('#soDienThoaiKhachHang').val('');
+            $('#idKhachHang').val('');
+            $('#box-container').empty();
+        });
+
+        const dateSelection = document.getElementById("dateSelection");
+        const selectedDateInput = document.getElementById("selectedDateInput");
+        const multipleDateInputs = document.getElementById("multipleDateInputs");
+
+        // Sự kiện thay đổi khi người dùng chọn kiểu đặt lịch
+        dateSelection.addEventListener("change", function() {
+            if (this.value === "Theo ngày") {
+                selectedDateInput.style.display = "block";
+                multipleDateInputs.style.display = "none";
+            } else if (this.value === "Nhiều ngày") {
+                selectedDateInput.style.display = "none";
+                multipleDateInputs.style.display = "block";
+            } else {
+                selectedDateInput.style.display = "none";
+                multipleDateInputs.style.display = "none";
+            }
+        });
+
+
+        // Hàm gọi API và hiển thị box
+        function updateAPI() {
+            var selectedLoaiSanBongId = $('#loaiSanBong').val(); // Lấy loại sân bóng hiện tại
+            var selection = $('#dateSelection').val();
+            var startDate = '';
+            var endDate = '';
+            var selectedSingleDate = $('#ngayDangChon').val(); // Lấy ngày đang chọn
+
+            // Xử lý khi chọn kiểu đặt lịch
+            if (selection === 'Theo ngày') {
+                if (selectedSingleDate) {
+                    startDate = convertDateToAPIFormat(selectedSingleDate); // Chuyển đổi định dạng cho API
+                    endDate = startDate; // Ngày bắt đầu và ngày kết thúc là giống nhau
+                } else {
+                    return;
+                }
+            } else if (selection === 'Nhiều ngày') {
+                startDate = $('#startDate').val();
+                endDate = $('#endDate').val();
+
+                if (startDate && endDate) {
+                    startDate = convertDateToAPIFormat(startDate); // Chuyển đổi định dạng cho API
+                    endDate = convertDateToAPIFormat(endDate); // Chuyển đổi định dạng cho API
+                } else {
+                    return;
+                }
+            }
+
+            if (startDate && endDate) {
+                var thuTrongTuanList = [];
+
+                if (selection === 'Theo ngày') {
+                    thuTrongTuanList.push(convertDateToDayOfWeek(startDate));
+                } else if (selection === 'Nhiều ngày') {
+                    thuTrongTuanList = convertDateRangeToDaysOfWeek(startDate, endDate);
+                }
+
+                // Gọi AJAX để lấy dữ liệu từ API
+                $.ajax({
+                    url: 'http://localhost:8080/san-ca/hien-thi-san-trong',
+                    type: 'GET',
+                    data: {
+                        'idLoaiSan': selectedLoaiSanBongId,
+                        'thuTrongTuan': thuTrongTuanList,
+                        'startDate': startDate,
+                        'endDate': endDate
+                    },
+                    traditional: true,
+                    success: function(data) {
+                        var boxContainer = $('#box-container');
+                        boxContainer.empty();
+
+                        if (data.length === 0) {
+                            boxContainer.append('<p>Không có sân ca phù hợp.</p>');
+                        } else {
+                            var groupedData = {};
+                            var countData = {};
+
+                            data.forEach(item => {
+                                var key = `${item.idLoaiSan}-${item.idCa}`;
+                                if (!groupedData[key]) {
+                                    groupedData[key] = {
+                                        id: item.id,
+                                        idCa: item.idCa,
+                                        tenCa: item.tenCa,
+                                        thoiGianBatDauCa: item.thoiGianBatDauCa,
+                                        thoiGianKetThucCa: item.thoiGianKetThucCa,
+                                        gia: item.gia
+                                    };
+                                    countData[key] = 0;
+                                }
+                                countData[key]++;
+                            });
+
+                            var currencyFormatter = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
+
+                            for (var key in groupedData) {
+                                var item = groupedData[key];
+                                var count = countData[key];
+
+                                boxContainer.append(
+                                    `<div class="box" data-id="${item.id}" id="id-${item.id}">
+                                <p id="time-${item.id}">${item.tenCa}: ${moment(item.thoiGianBatDauCa).format('HH:mm')} - ${moment(item.thoiGianKetThucCa).format('HH:mm')}</p>
+                                <p id="price-${item.id}">Giá: ${currencyFormatter.format(item.gia)}</p>
+                                <p id="count-${item.id}">SL sân còn lại: ${count}</p>
+                            </div>`
+                                );
+                            }
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        // console.error('Lỗi khi gọi API:', error);
+                    }
+                });
+            }
+        }
+
+/// Khởi tạo datepicker cho ô input ngày đơn
+        $('#ngayDangChon').datepicker({
+            dateFormat: 'dd/mm/yy', // Định dạng ngày tháng
+            minDate: 0, // Không cho chọn ngày quá khứ
+            onSelect: function(dateText) {
+                $('#ngayDangChon').val(dateText); // Hiển thị ngày đã chọn dưới dạng dd/mm/yyyy
+            }
+        });
+
+// Khởi tạo datepicker cho ô input ngày bắt đầu và kết thúc
+        $('#startDate, #endDate').datepicker({
+            dateFormat: 'dd/mm/yy' // Định dạng ngày tháng
+        });
+// Hàm chuyển đổi định dạng ngày dd/mm/yyyy sang yyyy-mm-dd
+        function convertDateToAPIFormat(dateStr) {
+            return moment(dateStr, 'DD/MM/YYYY').format('YYYY-MM-DD');
+        }
+
+        // Thiết lập mặc định khi trang load
+        $('#calendarPicker').hide(); // Ẩn calendar picker vì giờ dùng datepicker cho ô input
+        $('#selectedDateInput').show();  // Hiển thị ô input ngày đang chọn
+        $('#multipleDateInputs').hide(); // Ẩn các input chọn nhiều ngày
+
+        // Hàm để populate dropdown
+        function populateLoaiSanBongDropdown() {
+            $.ajax({
+                url: 'http://localhost:8080/loai-san/hien-thi',
+                type: 'GET',
+                success: function (response) {
+                    var select = $('#loaiSanBong');
+                    select.empty(); // Xóa tất cả các option hiện tại
+                    select.append('<option value="" hidden>-- Chọn loại sân --</option>'); // Thêm option mặc định
+
+                    // Thêm các option từ dữ liệu API
+                    response.forEach(function (item) {
+                        select.append('<option value="' + item.id + '">' + item.tenLoaiSan + '</option>');
+                    });
+                },
+                error: function (error) {
+                    // console.error('Error fetching loai san bong:', error);
+                }
+            });
+        }
+        populateLoaiSanBongDropdown();
+
+        var calendarEl = document.getElementById('calendar');
+
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            locale: 'vi',
+            selectable: true,
+            editable: true,
+            buttonText: {
+                today: 'Hôm nay',
+                month: 'Tháng',
+                week: 'Tuần',
+                day: 'Ngày',
+                list: 'Danh sách'
+            },
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            events: function (fetchInfo, successCallback, failureCallback) {
+                var startDate = moment(fetchInfo.startStr).format('YYYY-MM-DD');
+                var endDate = moment(fetchInfo.endStr).format('YYYY-MM-DD');
+
+                // Lấy danh sách tất cả các ngày trong khoảng thời gian
+                var dates = [];
+                var currentDate = moment(startDate);
+                while (currentDate <= moment(endDate)) {
+                    dates.push(currentDate.format('YYYY-MM-DD'));
+                    currentDate.add(1, 'days');
+                }
+
+                // Tạo một mảng các promise cho mỗi yêu cầu API
+                var requests = dates.map(date => {
+                    return $.ajax({
+                        url: 'http://localhost:8080/hoa-don-chi-tiet/ngay-den-san',
+                        type: 'GET',
+                        data: {
+                            'ngayDenSan': date
+                        }
+                    });
+                });
+
+                Promise.all(requests)
+                    .then(responses => {
+                        var events = [];
+                        responses.forEach(response => {
+                            if (Array.isArray(response)) {
+                                response.forEach(item => {
+                                    if (item) {
+                                        // Chuyển đổi ngày và giờ
+                                        var eventDate = moment(item.ngayDenSan, 'DD/MM/YYYY').format('YYYY-MM-DD');
+                                        var startTime = moment(item.thoiGianBatDauCa, 'YYYY-MM-DDTHH:mm:ss').format('HH:mm:ss');
+                                        var endTime = moment(item.thoiGianKetThucCa, 'YYYY-MM-DDTHH:mm:ss').format('HH:mm:ss');
+
+                                        // Tạo chuỗi thời gian đầy đủ cho bắt đầu và kết thúc
+                                        var startDateTime = eventDate + 'T' + startTime;
+                                        var endDateTime = eventDate + 'T' + endTime;
+
+                                        // Xác định lớp CSS dựa trên trạng thái
+                                        var className = '';
+                                        if (item.trangThai === 'Chờ nhận sân') {
+                                            className = 'custom-5'; // Lớp Bootstrap cho màu vàng
+                                        } else if (item.trangThai === 'Đang hoạt động') {
+                                            className = 'custom-4'; // Lớp Bootstrap cho màu xanh lá cây
+                                        } else if (item.trangThai === 'Đã thanh toán') {
+                                            className = 'custom-1';
+                                        } else if (item.trangThai === 'Đã hủy') {
+                                            className = 'custom-3';
+                                        }
+
+                                        events.push({
+                                            id: item.id,
+                                            title: item.maHoaDonChiTiet,
+                                            start: startDateTime,
+                                            end: endDateTime,
+                                            className: className // Thêm lớp CSS vào sự kiện
+                                        });
+                                    } else {
+                                        // console.warn('Item is undefined or null:', item);
+                                    }
+                                });
+                            } else {
+                                // console.warn('Không có dữ liệu:', response);
+                            }
+                        });
+                        successCallback(events);
+                    })
+                    .catch(error => {
+                        if (error && error.message) {
+                            // console.error('Error :', error.message);
+                        } else {
+                            // console.error('Error :', error);
+                        }
+                        failureCallback();
+                    });
+            },
+            eventClick: function (info) {
+                var eventId = info.event.id; // Lấy id của sự kiện (hdct)
+                $.ajax({
+                    url: 'http://localhost:8080/hoa-don-chi-tiet/' + eventId, // Sử dụng id để lấy thông tin chi tiết
+                    type: 'GET',
+                    success: function (eventData) {
+                        // Update modal with event details
+                        $('#modalMaHoaDon').text(eventData.maHoaDon);
+                        $('#modalMaHoaDonChiTiet').text(eventData.maHoaDonChiTiet);
+                        $('#modalNgayTaoHoaDon').text(eventData.ngayTaoHoaDon);
+                        $('#modalNgayDenSan').text(eventData.ngayDenSan);
+                        // Chỉ hiển thị thời gian mà không có ngày
+                        $('#modalThoiGianBatDau').text(moment(eventData.thoiGianBatDauCa).format('HH:mm:ss'));
+                        $('#modalThoiGianKetThuc').text(moment(eventData.thoiGianKetThucCa).format('HH:mm:ss'));
+                        $('#modalTienSan').text(eventData.tienSan);
+                        $('#modalGhiChu').text(eventData.ghiChu);
+                        $('#modalTrangThai').text(eventData.trangThai);
+                        $('#modalTenSanBong').text(eventData.tenSanBong);
+                        $('#modalTenCa').text(eventData.tenCa);
+                        $('#modalHoVaTenKhachHang').text(eventData.hoVaTenKhachHang);
+                        $('#modalSoDienThoaiKhachHang').text(eventData.soDienThoaiKhachHang);
+                        $('#modalEmailKhachHang').text(eventData.emailKhachHang);
+
+                        // Show the modal
+                        $('#eventModal').modal('show');
+                    },
+                    error: function (xhr, status, error) {
+                        // console.error('Error fetching event details:', error);
+                    }
+                });
+
+            },
+            // Khi click vào ô ngày trên lịch
+            dateClick: function (info) {
+                // Mở modal thêm lịch
+                $('#createEventModal').modal('show');
+
+                // Chuyển đổi định dạng ngày từ yyyy-mm-dd sang dd/mm/yyyy
+                var date = moment(info.dateStr, 'YYYY-MM-DD'); // Định dạng đầu vào
+                var formattedDate = date.format('DD/MM/YYYY'); // Định dạng đầu ra
+
+                // Thiết lập giá trị cho ô input ngày
+                $('#ngayDangChon').val(formattedDate);
+            }
+
+
+        });
+
+        calendar.render();
+        $('#loaiSanBong, #ngayDangChon , #startDate , #endDate, #dateSelection').change(function () {
+            updateAPI();
+        });
+
+    });
+
+    //end calendar
+
+    // Hàm chuyển đổi ngày thành thứ trong tuần
+    function convertDateToDayOfWeek(date) {
+        var daysOfWeek = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+        var dateObj = new Date(date);
+        return daysOfWeek[dateObj.getDay()];
+    }
+
+    // Hàm chuyển đổi khoảng thời gian ngày thành danh sách các thứ trong tuần
+    function convertDateRangeToDaysOfWeek(startDate, endDate) {
+        var thuTrongTuanList = [];
+        var start = new Date(startDate);
+        var end = new Date(endDate);
+
+        while (start <= end) {
+            thuTrongTuanList.push(convertDateToDayOfWeek(start.toISOString().split('T')[0]));
+            start.setDate(start.getDate() + 1);
+        }
+
+        return thuTrongTuanList;
+    }
+
+
+</script>
+</html>

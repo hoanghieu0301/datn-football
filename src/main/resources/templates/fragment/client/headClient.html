@@ -1,0 +1,61 @@
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="headClient">
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="author" content="LockPitch">
+  <meta name="description" content="Hệ thống đặt sân thể thao trực tuyến, tìm kiếm và đặt lịch sân nhanh chóng">
+  <title>LockPitch - Hệ thống đặt sân thể thao</title>
+  <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
+
+  <!-- Simple bar css -->
+  <link rel="stylesheet" th:href="@{/css/simplebar.css}">
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons: Feather, FontAwesome, Bootstrap Icons -->
+  <link rel="stylesheet" th:href="@{/css/feather.css}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- SweetAlert2 và Toastify -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+  <!-- App Light CSS (Standard Layout & Components) -->
+  <link rel="stylesheet" th:href="@{/css/app-light.css}" id="lightTheme">
+
+  <!-- Modern Enterprise Theme CSS (Loaded to guarantee exact font, cards, inputs, pills, tables) -->
+  <link rel="stylesheet" th:href="@{/css/modern-theme.css(v='2.5')}">
+
+  <!-- LockPitch Modern Client CSS (Client-specific adjustments) -->
+  <link rel="stylesheet" th:href="@{/client/css/modern-client.css(v='2.5')}">
+
+  <style>
+    /* Global scrollbar and baseline */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>

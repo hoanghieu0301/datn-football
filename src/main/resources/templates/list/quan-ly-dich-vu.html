@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:insert="~{fragment/head :: head}"></head>
+<head>
+    <title>LockPitch - Quản Lý Dịch Vụ</title>
+    <style>
+        :root {
+            --lp-primary: #16a34a;
+            --lp-primary-hover: #15803d;
+            --lp-primary-light: #f0fdf4;
+            --lp-primary-border: #bbf7d0;
+            --lp-dark: #0f172a;
+            --lp-gray-600: #475569;
+            --lp-gray-500: #64748b;
+            --lp-gray-200: #e2e8f0;
+            --lp-gray-100: #f1f5f9;
+            --lp-gray-50: #f8fafc;
+            --lp-card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+            --lp-radius: 12px;
+        }
+
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .page-header-card {
+            background: #ffffff;
+            border: 1px solid var(--lp-gray-200);
+            border-radius: var(--lp-radius);
+            padding: 22px 26px;
+            margin-bottom: 22px;
+            box-shadow: var(--lp-card-shadow);
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--lp-dark);
+            margin-bottom: 4px;
+        }
+
+        .page-subtitle {
+            font-size: 0.92rem;
+            color: var(--lp-gray-500);
+            margin-bottom: 0;
+        }
+
+        .filter-card {
+            background: #ffffff;
+            border: 1px solid var(--lp-gray-200);
+            border-radius: var(--lp-radius);
+            padding: 16px 20px;
+            margin-bottom: 22px;
+            box-shadow: var(--lp-card-shadow);
+        }
+
+        .table-card {
+            background: #ffffff;
+            border: 1px solid var(--lp-gray-200);
+            border-radius: var(--lp-radius);
+            box-shadow: var(--lp-card-shadow);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .nav-tabs-custom {
+            border-bottom: 1px solid var(--lp-gray-200);
+            padding: 0 16px;
+            background-color: #ffffff;
+        }
+
+        .nav-tabs-custom .nav-link {
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--lp-gray-500);
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 14px 20px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-tabs-custom .nav-link:hover {
+            color: var(--lp-primary);
+        }
+
+        .nav-tabs-custom .nav-link.active {
+            color: var(--lp-primary);
+            border-bottom-color: var(--lp-primary);
+            background: transparent;
+        }
+
+        .table-custom {
+            width: 100%;
+            margin-bottom: 0;
+        }
+
+        .table-custom th {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--lp-gray-500);
+            text-transform: uppercase;
+            border-top: none;
+            border-bottom: 1px solid var(--lp-gray-200);
+            padding: 14px 16px;
+            background-color: #f8fafc;
+            vertical-align: middle;
+        }
+
+        .table-custom td {
+            font-size: 0.9rem;
+            padding: 14px 16px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--lp-gray-100);
+        }
+
+        .service-img-thumb {
+            width: 52px;
+            height: 52px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--lp-gray-200);
+        }
+
+        .service-img-placeholder {
+            width: 52px;
+            height: 52px;
+            border-radius: 8px;
+            background-color: #f1f5f9;
+            color: #94a3b8;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--lp-gray-200);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="vertical light">
+<div class="wrapper">
+    <div th:insert="~{fragment/navbar :: navbar}"></div>
+    <div th:insert="~{fragment/sidebar :: sidebar}"></div>
+
+    <main class="main-content" role="main">
+        <div class="container-fluid">
+            <!-- Loading Overlay -->
+            <div class="loading-overlay loading-hidden" id="loadingOverlay">
+                <div class="spinner-border text-success" role="status" style="width: 2.5rem; height: 2.5rem;">
+                    <span class="sr-only">Đang xử lý...</span>
+                </div>
+                <div class="mt-2 font-weight-bold text-success">Đang tải dữ liệu...</div>
+            </div>
+
+            <!-- Page Header Card -->
+            <div class="page-header-card d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h1 class="page-title">Quản lý dịch vụ</h1>
+                    <p class="page-subtitle">Quản lý danh mục đồ thuê thi đấu và nước uống giải khát theo từng cơ sở.</p>
+                </div>
+                <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                    <!-- Excel Buttons -->
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle font-weight-bold px-3 py-2" type="button" id="exportExcelBtn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius: 8px;">
+                            <i class="fe fe-file-text mr-1"></i> Xuất Excel
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-right shadow-sm" aria-labelledby="exportExcelBtn">
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="exportToExcel('do_thue')"><i class="fe fe-shield mr-2 text-success"></i> Đồ thuê</a>
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="exportToExcel('nuoc_uong')"><i class="fe fe-coffee mr-2 text-primary"></i> Nước uống</a>
+                        </div>
+                    </div>
+
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle font-weight-bold px-3 py-2" type="button" id="templateExcelBtn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius: 8px;">
+                            <i class="fe fe-download mr-1"></i> Tải file mẫu
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-right shadow-sm" aria-labelledby="templateExcelBtn">
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="downloadTemplate('do-thue')"><i class="fe fe-shield mr-2 text-success"></i> Đồ thuê</a>
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="downloadTemplate('nuoc-uong')"><i class="fe fe-coffee mr-2 text-primary"></i> Nước uống</a>
+                        </div>
+                    </div>
+
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle font-weight-bold px-3 py-2" type="button" id="importExcelBtn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius: 8px;">
+                            <i class="fe fe-folder-plus mr-1"></i> Nhập Excel
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-right shadow-sm" aria-labelledby="importExcelBtn">
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="openFileDialog('do-thue')"><i class="fe fe-shield mr-2 text-success"></i> Đồ thuê</a>
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="openFileDialog('nuoc-uong')"><i class="fe fe-coffee mr-2 text-primary"></i> Nước uống</a>
+                        </div>
+                    </div>
+                    <input id="fileInput" onchange="handleFileChange(event)" style="display: none;" type="file">
+
+                    <button class="btn btn-success font-weight-bold px-3 py-2 shadow-sm" type="button" onclick="openAddModal()" style="border-radius: 8px;">
+                        <i class="fe fe-plus mr-1"></i> Thêm dịch vụ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Card -->
+            <div class="filter-card">
+                <div class="row align-items-center">
+                    <div class="col-12 col-md-4 col-lg-5 mb-2 mb-md-0">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text bg-white border-right-0"><i class="fe fe-search text-muted"></i></span>
+                            </div>
+                            <input type="text" class="form-control border-left-0" id="search" placeholder="Tìm kiếm theo tên dịch vụ..." oninput="searchDV(this.value)" style="border-radius: 0 8px 8px 0;">
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4 col-lg-4 mb-2 mb-md-0">
+                        <div class="dropdown w-100">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100 text-left d-flex justify-content-between align-items-center font-weight-bold" type="button" id="venueFilterButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius: 8px; padding: 7px 14px;">
+                                <span><i class="fe fe-map-pin mr-1 text-success"></i> Tất cả cơ sở</span>
+                            </button>
+                            <div class="dropdown-menu w-100 shadow-sm" id="venueFilterDropdown" style="max-height: 250px; overflow-y: auto;">
+                                <a class="dropdown-item" href="javascript:void(0)" onclick="setVenueFilterDV(null, 'Tất cả cơ sở')">Tất cả cơ sở</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-3 col-lg-2 mb-2 mb-md-0">
+                        <div class="dropdown w-100">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100 text-left d-flex justify-content-between align-items-center font-weight-bold" type="button" id="statusFilterButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius: 8px; padding: 7px 14px;">
+                                <span>Trạng thái</span>
+                            </button>
+                            <div class="dropdown-menu w-100 shadow-sm" id="statusFilter">
+                                <a class="dropdown-item" href="javascript:void(0)" onclick="setStatusFilterDV('')">Tất cả</a>
+                                <a class="dropdown-item" href="javascript:void(0)" onclick="setStatusFilterDV('Còn')">Còn</a>
+                                <a class="dropdown-item" href="javascript:void(0)" onclick="setStatusFilterDV('Hết')">Hết</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-1 col-lg-1 text-md-right">
+                        <button class="btn btn-outline-danger font-weight-bold" type="button" onclick="resetFilters()" title="Đặt lại bộ lọc" style="border-radius: 8px;">
+                            <i class="fe fe-refresh-cw"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Card with Modern Tabs -->
+            <div class="table-card">
+                <ul class="nav nav-tabs nav-tabs-custom" id="serviceTabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="do-thue-tab" data-toggle="tab" href="#do-thue" role="tab" aria-controls="do-thue" aria-selected="true" onclick="changeTab('do_thue')">
+                            <i class="fe fe-shield mr-2 text-success"></i> Quản lý đồ thuê
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="nuoc-uong-tab" data-toggle="tab" href="#nuoc-uong" role="tab" aria-controls="nuoc-uong" aria-selected="false" onclick="changeTab('nuoc_uong')">
+                            <i class="fe fe-coffee mr-2 text-primary"></i> Quản lý nước uống
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="serviceTabContent">
+                    <!-- Tab Đồ thuê -->
+                    <div class="tab-pane fade show active" id="do-thue" role="tabpanel" aria-labelledby="do-thue-tab">
+                        <div class="table-responsive">
+                            <table class="table table-custom table-hover">
+                                <thead>
+                                <tr>
+                                    <th style="width: 50px;" class="text-center">#</th>
+                                    <th>Tên dịch vụ</th>
+                                    <th style="width: 90px;" class="text-center">Ảnh</th>
+                                    <th>Đơn giá</th>
+                                    <th>Số lượng</th>
+                                    <th>Cơ sở</th>
+                                    <th>Trạng thái</th>
+                                    <th style="width: 120px;" class="text-center">Hành động</th>
+                                </tr>
+                                </thead>
+                                <tbody id="tableBodyDoThue">
+                                <tr>
+                                    <td colspan="8" class="text-center py-4 text-muted">Đang tải dữ liệu đồ thuê...</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-end p-3 border-top">
+                            <nav aria-label="Table Paging" class="mb-0 text-muted">
+                                <ul class="pagination pagination-sm mb-0 justify-content-end" id="paginationDoThue"></ul>
+                            </nav>
+                        </div>
+                    </div>
+
+                    <!-- Tab Nước uống -->
+                    <div class="tab-pane fade" id="nuoc-uong" role="tabpanel" aria-labelledby="nuoc-uong-tab">
+                        <div class="table-responsive">
+                            <table class="table table-custom table-hover">
+                                <thead>
+                                <tr>
+                                    <th style="width: 50px;" class="text-center">#</th>
+                                    <th>Tên dịch vụ</th>
+                                    <th style="width: 90px;" class="text-center">Ảnh</th>
+                                    <th>Đơn giá</th>
+                                    <th>Số lượng</th>
+                                    <th>Cơ sở</th>
+                                    <th>Trạng thái</th>
+                                    <th style="width: 120px;" class="text-center">Hành động</th>
+                                </tr>
+                                </thead>
+                                <tbody id="tableBodyNuocUong">
+                                <tr>
+                                    <td colspan="8" class="text-center py-4 text-muted">Đang tải dữ liệu nước uống...</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-end p-3 border-top">
+                            <nav aria-label="Table Paging" class="mb-0 text-muted">
+                                <ul class="pagination pagination-sm mb-0 justify-content-end" id="paginationNuocUong"></ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal Thêm / Chỉnh Sửa Dịch Vụ Chuẩn Đẹp Hiện Đại -->
+    <div class="modal fade" id="modalDichVu" tabindex="-1" role="dialog" aria-labelledby="modalDichVuLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content shadow-lg border-0" style="border-radius: 14px; overflow: hidden;">
+                <div class="modal-header bg-white border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center" style="gap: 12px;">
+                        <div style="width: 40px; height: 40px; border-radius: 10px; background: #ecfdf5; color: #16a34a; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                            <i class="fe fe-package"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title font-weight-bold text-dark mb-0" id="modalDichVuTitle">Thêm dịch vụ mới</h5>
+                            <small class="text-muted" id="modalDichVuSubtitle">Nhập thông tin dịch vụ đồ thuê hoặc nước uống</small>
+                        </div>
+                    </div>
+                    <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close" style="font-size: 1.5rem; outline: none;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4" style="background-color: #f8fafc;">
+                    <form id="formDichVu" enctype="multipart/form-data">
+                        <input type="hidden" id="serviceId" value="">
+                        
+                        <!-- Loại dịch vụ switcher -->
+                        <div class="card p-3 mb-3 border shadow-none" style="border-radius: 10px; background: #ffffff;">
+                            <label class="font-weight-bold small text-muted text-uppercase mb-2">Loại dịch vụ áp dụng</label>
+                            <div class="d-flex" style="gap: 20px;">
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" id="radioTypeDoThue" name="modalServiceType" class="custom-control-input" value="do_thue" checked onchange="onModalTypeChange('do_thue')">
+                                    <label class="custom-control-label font-weight-bold text-dark" for="radioTypeDoThue" style="cursor: pointer;">
+                                        <i class="fe fe-shield mr-1 text-success"></i> Đồ thuê thi đấu
+                                    </label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" id="radioTypeNuocUong" name="modalServiceType" class="custom-control-input" value="nuoc_uong" onchange="onModalTypeChange('nuoc_uong')">
+                                    <label class="custom-control-label font-weight-bold text-dark" for="radioTypeNuocUong" style="cursor: pointer;">
+                                        <i class="fe fe-coffee mr-1 text-primary"></i> Nước uống giải khát
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Cột trái: Thông tin dịch vụ -->
+                            <div class="col-12 col-md-7">
+                                <div class="card p-3 h-100 border shadow-none" style="border-radius: 10px; background: #ffffff;">
+                                    <div class="form-group mb-3">
+                                        <label for="serviceName" class="font-weight-bold small text-muted">Tên dịch vụ <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="serviceName" placeholder="VD: Áo bib, Nước khoáng Lavie..." required style="border-radius: 8px;">
+                                        <span id="errorServiceName" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="form-group mb-3">
+                                        <label for="serviceVenue" class="font-weight-bold small text-muted">Cơ sở thể thao <span class="text-danger">*</span></label>
+                                        <select class="form-control" id="serviceVenue" style="border-radius: 8px;">
+                                            <!-- Loaded dynamically -->
+                                        </select>
+                                        <span id="errorServiceVenue" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <div class="form-group mb-3">
+                                                <label for="servicePrice" class="font-weight-bold small text-muted">Đơn giá (VNĐ) <span class="text-danger">*</span></label>
+                                                <div class="input-group">
+                                                    <input type="number" step="1000" class="form-control" id="servicePrice" placeholder="VD: 30000" required style="border-radius: 8px 0 0 8px;">
+                                                    <div class="input-group-append">
+                                                        <span class="input-group-text font-weight-bold text-muted" style="border-radius: 0 8px 8px 0; font-size: 11px;">VNĐ</span>
+                                                    </div>
+                                                </div>
+                                                <span id="errorServicePrice" class="text-danger small"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="form-group mb-3">
+                                                <label for="serviceQuantity" class="font-weight-bold small text-muted">Số lượng kho <span class="text-danger">*</span></label>
+                                                <div class="input-group">
+                                                    <input type="number" min="0" class="form-control" id="serviceQuantity" placeholder="VD: 50" required style="border-radius: 8px 0 0 8px;">
+                                                    <div class="input-group-append">
+                                                        <span class="input-group-text font-weight-bold text-muted" style="border-radius: 0 8px 8px 0; font-size: 11px;">#</span>
+                                                    </div>
+                                                </div>
+                                                <span id="errorServiceQuantity" class="text-danger small"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group mb-0" id="groupStatus" style="display: none;">
+                                        <label class="font-weight-bold small text-muted">Trạng thái kho hàng</label>
+                                        <input type="text" class="form-control bg-light font-weight-bold text-muted" id="serviceStatus" readonly style="border-radius: 8px;">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Cột phải: Hình ảnh dịch vụ -->
+                            <div class="col-12 col-md-5 mt-3 mt-md-0">
+                                <div class="card p-3 h-100 border shadow-none d-flex flex-column" style="border-radius: 10px; background: #ffffff;">
+                                    <label class="font-weight-bold small text-muted mb-2">Hình ảnh dịch vụ</label>
+                                    <div class="text-center flex-fill d-flex flex-column align-items-center justify-content-center p-3 rounded" style="border: 2px dashed #cbd5e1; background-color: #f8fafc; min-height: 200px;">
+                                        <div id="imagePlaceholder" class="flex-column align-items-center justify-content-center py-3" style="display: flex;">
+                                            <i class="fe fe-image mb-2" style="font-size: 44px; color: #94a3b8;"></i>
+                                            <span class="small text-muted font-weight-bold">Chưa có ảnh</span>
+                                            <span class="small text-muted" style="font-size: 11px;">Nhấn nút bên dưới để chọn ảnh</span>
+                                        </div>
+                                        <img id="imagePreview" src="" alt="Xem trước ảnh" class="img-fluid rounded shadow-sm" style="display: none; max-height: 180px; object-fit: contain;">
+                                    </div>
+                                    <div class="mt-3">
+                                        <input type="file" id="serviceImageFile" class="d-none" accept="image/*" onchange="onServiceImageFileChange(event)">
+                                        <button type="button" class="btn btn-outline-success btn-sm btn-block font-weight-bold py-2" onclick="$('#serviceImageFile').click()" style="border-radius: 8px;">
+                                            <i class="fe fe-upload mr-1"></i> Chọn hình ảnh từ máy
+                                        </button>
+                                        <span id="errorServiceImage" class="text-danger small d-block mt-1"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer bg-white border-top py-3 px-4 d-flex justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary font-weight-bold px-4" data-dismiss="modal" style="border-radius: 8px;">
+                        <i class="fe fe-x mr-1"></i> Hủy
+                    </button>
+                    <button type="button" class="btn btn-success font-weight-bold px-4 shadow-sm" id="btnSaveDichVu" onclick="saveDichVu()" style="border-radius: 8px;">
+                        <i class="fe fe-check mr-1"></i> Lưu dịch vụ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+<div th:insert="~{fragment/script :: script}"></div>
+<script th:src="@{/js/dich-vu.js}"></script>
+</html>

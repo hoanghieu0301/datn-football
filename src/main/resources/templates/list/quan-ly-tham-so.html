@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{fragment/head :: head}"></head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+    /* ========================================================
+       UNIFIED MODERN TYPOGRAPHY & LAYOUT (DATN FOOTBALL)
+       ======================================================== */
+    body,
+    html,
+    .main-content,
+    .card,
+    table,
+    input,
+    button,
+    select,
+    textarea,
+    label {
+        font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .page-title {
+        font-size: 1.45rem !important;
+        font-weight: 700 !important;
+        color: #0f172a !important;
+        letter-spacing: -0.02em;
+    }
+
+    .card {
+        background-color: #ffffff !important;
+        border-radius: 14px !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    .card-header {
+        background-color: #ffffff !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+        padding: 16px 20px !important;
+        border-radius: 14px 14px 0 0 !important;
+    }
+
+    .card-title-main {
+        font-size: 1.05rem !important;
+        font-weight: 700 !important;
+        color: #0f172a !important;
+        margin-bottom: 2px !important;
+    }
+
+    .card-subtitle-main {
+        font-size: 0.83rem !important;
+        color: #64748b !important;
+        margin-bottom: 0 !important;
+    }
+
+    /* Bảng đồng nhất chữ, font-size và độ cao */
+    .table-modern {
+        width: 100% !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 10px !important;
+        overflow: hidden;
+    }
+
+    .table-modern th {
+        background-color: #f8fafc !important;
+        color: #475569 !important;
+        font-size: 0.82rem !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.03em !important;
+        padding: 12px 14px !important;
+        border-top: none !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        vertical-align: middle !important;
+        white-space: nowrap !important;
+    }
+
+    .table-modern td {
+        font-size: 0.88rem !important;
+        color: #334155 !important;
+        padding: 12px 14px !important;
+        vertical-align: middle !important;
+        border-top: 1px solid #f1f5f9 !important;
+        border-bottom: none !important;
+        background-color: #ffffff;
+    }
+
+    .table-modern tbody tr:hover td {
+        background-color: #f8fafc !important;
+    }
+
+    /* Căn chỉnh cột hành động 1 hàng ngang, không bị nhảy dòng */
+    .action-group {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        white-space: nowrap !important;
+    }
+
+    .btn-action-icon {
+        width: 32px !important;
+        height: 32px !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 8px !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #475569 !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .btn-action-icon:hover {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border-color: #94a3b8 !important;
+    }
+
+    .btn-action-icon.delete:hover {
+        background: #fef2f2 !important;
+        color: #dc2626 !important;
+        border-color: #fca5a5 !important;
+    }
+
+    /* Switch toggle */
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 36px;
+        height: 20px;
+        margin: 0 !important;
+        vertical-align: middle;
+    }
+
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #cbd5e1;
+        transition: .25s ease;
+        border-radius: 20px;
+    }
+
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 14px;
+        width: 14px;
+        border-radius: 50%;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: .25s ease;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    input:checked+.slider {
+        background-color: #10b981;
+    }
+
+    input:checked+.slider:before {
+        transform: translateX(16px);
+    }
+
+    /* Search input */
+    .search-input-group {
+        position: relative;
+        max-width: 420px;
+        width: 100%;
+    }
+
+    .search-input-group i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 0.95rem;
+    }
+
+    .search-input-group input {
+        height: 40px !important;
+        padding-left: 38px !important;
+        border-radius: 10px !important;
+        border: 1px solid #cbd5e1 !important;
+        font-size: 0.88rem !important;
+    }
+
+    .search-input-group input:focus {
+        border-color: #10b981 !important;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12) !important;
+    }
+
+    /* Status text */
+    .status-text-active {
+        color: #059669 !important;
+        font-weight: 600 !important;
+        font-size: 0.85rem !important;
+    }
+
+    .status-text-inactive {
+        color: #64748b !important;
+        font-weight: 500 !important;
+        font-size: 0.85rem !important;
+    }
+
+    /* Pagination */
+    .pagination {
+        gap: 4px;
+    }
+
+    .pagination .page-item .page-link {
+        border-radius: 8px !important;
+        border: 1px solid #e2e8f0 !important;
+        color: #334155 !important;
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+        padding: 5px 11px !important;
+        background: #ffffff !important;
+        min-width: 32px;
+        text-align: center;
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: #10b981 !important;
+        border-color: #10b981 !important;
+        color: #ffffff !important;
+    }
+
+    .pagination .page-item .page-link:hover {
+        background-color: #f1f5f9 !important;
+    }
+</style>
+
+<body class="vertical light">
+    <div class="wrapper">
+        <div th:insert="~{fragment/navbar :: navbar}"></div>
+        <div th:insert="~{fragment/sidebar :: sidebar}"></div>
+        <main role="main" class="main-content">
+            <div class="container-fluid">
+                <div class="row justify-content-center">
+                    <div class="col-12">
+
+                        <!-- HEADER TRANG -->
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h2 class="page-title mb-1">Quản lý tham số</h2>
+                                <p class="text-muted mb-0 font-weight-normal" style="font-size: 0.88rem;">Cấu hình các
+                                    tham số vận hành chung và khung giờ hoạt động của ca sân bóng</p>
+                            </div>
+                        </div>
+
+                        <!-- CARD 1: DANH SÁCH THAM SỐ -->
+                        <div class="card mb-4">
+                            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div>
+                                    <h5 class="card-title-main"><i class="bi bi-sliders text-success me-2"></i>Tham Số
+                                        Hệ Thống</h5>
+                                    <p class="card-subtitle-main">Giờ mở cửa, giờ đóng cửa, tiền cọc, giờ check-in, tiền
+                                        quá giờ</p>
+                                </div>
+                                <div class="search-input-group">
+                                    <i class="bi bi-search"></i>
+                                    <input type="text" class="form-control" id="search"
+                                        placeholder="Tìm theo mã hoặc tên">
+                                </div>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="table-responsive">
+                                    <table id="parameterTable" class="table table-modern align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 20%;">Mã</th>
+                                                <th style="width: 18%;">Tên</th>
+                                                <th style="width: 10%; text-align: center;">Giá Trị</th>
+                                                <th style="width: 10%; text-align: center;">Loại</th>
+                                                <th style="width: 26%;">Mô Tả</th>
+                                                <th style="width: 8%; text-align: center;">Trạng Thái</th>
+                                                <th style="width: 8%; text-align: center;">Hành Động</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Populated dynamically via JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="d-flex justify-content-end mt-3">
+                                    <ul class="pagination mb-0" id="pagination">
+                                        <!-- Pagination dynamically -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CARD 2: QUẢN LÝ KHUNG GIỜ CA TỰ ĐỘNG -->
+                        <div class="card mb-4" id="caManagementCard">
+                            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div>
+                                    <h5 class="card-title-main"><i
+                                            class="bi bi-clock-history text-primary me-2"></i>Khung Giờ Hoạt Động Của Ca
+                                    </h5>
+                                    <p class="card-subtitle-main">Khung giờ các ca được tự động phân chia dựa trên Giờ
+                                        Mở Cửa, Giờ Đóng Cửa và Thời Lượng Ca</p>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <button type="button"
+                                        class="btn btn-outline-primary btn-sm font-weight-bold px-3 py-2"
+                                        id="btnAutoSyncCa" style="border-radius: 8px;">
+                                        <i class="bi bi-arrow-repeat me-1"></i> Đồng bộ ca
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body p-3">
+                                <!-- THANH THỐNG KÊ THAM SỐ ÁP DỤNG -->
+                                <div class="row g-3 mb-3">
+                                    <div class="col-6 col-md-3">
+                                        <div class="p-3 border rounded-3 bg-light text-center">
+                                            <div class="text-muted small mb-1"><i
+                                                    class="bi bi-sunrise text-warning me-1"></i> Giờ Mở Cửa</div>
+                                            <div class="h5 font-weight-bold mb-0 text-dark" id="lblOpenTime">--:--</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="p-3 border rounded-3 bg-light text-center">
+                                            <div class="text-muted small mb-1"><i
+                                                    class="bi bi-sunset text-primary me-1"></i> Giờ Đóng Cửa</div>
+                                            <div class="h5 font-weight-bold mb-0 text-dark" id="lblCloseTime">--:--
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="p-3 border rounded-3 bg-light text-center">
+                                            <div class="text-muted small mb-1"><i
+                                                    class="bi bi-hourglass-split text-info me-1"></i> Thời Lượng 1 Ca
+                                            </div>
+                                            <div class="h5 font-weight-bold mb-0 text-dark" id="lblCaDuration">--</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="p-3 border rounded-3 bg-light text-center">
+                                            <div class="text-muted small mb-1"><i
+                                                    class="bi bi-grid-3x3-gap text-success me-1"></i> Số Ca Tự Động Tính
+                                            </div>
+                                            <div class="h5 font-weight-bold mb-0 text-success" id="lblTotalCas">0 ca
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-light border d-flex align-items-center mb-3 py-2 px-3 text-muted"
+                                    style="border-radius: 10px; font-size: 13px; background-color: #f8fafc;">
+                                    <i class="bi bi-info-circle-fill text-success me-2 fs-5"></i>
+                                    <span>Bạn chỉ cần chỉnh sửa <b>TS_Thoi_Luong_Ca</b>, <b>TS_Gio_Mo_Cua</b> hoặc
+                                        <b>TS_Gio_Dong_Cua</b> ở bảng <b>Tham Số Hệ Thống</b> bên trên. Hệ thống sẽ tự
+                                        động tính toán và phân bổ các ca thi đấu liên tiếp cho khách đặt sân.</span>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table id="caTable" class="table table-modern align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 8%; text-align: center;">STT</th>
+                                                <th style="width: 25%;">Tên Ca</th>
+                                                <th style="width: 20%; text-align: center;">Giờ Bắt Đầu</th>
+                                                <th style="width: 20%; text-align: center;">Giờ Kết Thúc</th>
+                                                <th style="width: 15%; text-align: center;">Thời Lượng</th>
+                                                <th style="width: 12%; text-align: center;">Trạng Thái</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="caTableBody">
+                                            <!-- Populated dynamically via /ca/hien-thi -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MODAL CHỈNH SỬA THAM SỐ -->
+                        <div class="modal fade" id="editModal" tabindex="-1" role="dialog"
+                            aria-labelledby="editParameterModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered" role="document">
+                                <div class="modal-content" style="border-radius: 14px; border: 1px solid #e2e8f0;">
+                                    <div class="modal-header py-3 px-4 d-flex justify-content-between align-items-center"
+                                        style="border-bottom: 1px solid #f1f5f9;">
+                                        <h5 class="modal-title font-weight-bold text-dark mb-0"
+                                            id="editParameterModalLabel" style="font-size: 1.05rem;">
+                                            <i class="bi bi-sliders text-success me-2"></i>Chỉnh Sửa Tham Số
+                                        </h5>
+                                        <button type="button" class="close btn-close-custom" data-dismiss="modal"
+                                            data-bs-dismiss="modal" aria-label="Close"
+                                            style="background: none; border: none; font-size: 1.4rem; color: #94a3b8; line-height: 1; cursor: pointer;">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <form id="editParameterForm">
+                                        <div class="modal-body p-4">
+                                            <input type="hidden" id="editParameterId" name="id" />
+                                            <div class="mb-3">
+                                                <label for="editParameterCode"
+                                                    class="form-label font-weight-semibold text-dark"
+                                                    style="font-size: 0.85rem;">Mã tham số</label>
+                                                <input type="text" class="form-control" id="editParameterCode" name="ma"
+                                                    readonly
+                                                    style="background-color: #f8fafc; border-radius: 8px; height: 40px;">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="editParameterName"
+                                                    class="form-label font-weight-semibold text-dark"
+                                                    style="font-size: 0.85rem;">Tên tham số <span
+                                                        class="text-danger">*</span></label>
+                                                <input type="text" class="form-control" id="editParameterName"
+                                                    name="ten" required style="border-radius: 8px; height: 40px;">
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-7 mb-3">
+                                                    <label for="editParameterValue"
+                                                        class="form-label font-weight-semibold text-dark"
+                                                        style="font-size: 0.85rem;">Giá trị <span
+                                                            class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control" id="editParameterValue"
+                                                        name="giaTri" required
+                                                        style="border-radius: 8px; height: 40px;">
+                                                </div>
+                                                <div class="col-md-5 mb-3">
+                                                    <label for="editParameterType"
+                                                        class="form-label font-weight-semibold text-dark"
+                                                        style="font-size: 0.85rem;">Đơn vị</label>
+                                                    <select class="form-control" id="editParameterType"
+                                                        name="typeGiaTri" style="border-radius: 8px; height: 40px;">
+                                                        <option value="%">%</option>
+                                                        <option value="VND">VND</option>
+                                                        <option value="Giờ">Giờ</option>
+                                                        <option value="phút">phút</option>
+                                                        <option value="Phút">Phút</option>
+                                                        <option value="Lần">Lần</option>
+                                                        <option value="Ngày">Ngày</option>
+                                                        <option value="Người">Người</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="editParameterDescription"
+                                                    class="form-label font-weight-semibold text-dark"
+                                                    style="font-size: 0.85rem;">Mô tả</label>
+                                                <textarea class="form-control" id="editParameterDescription" name="moTa"
+                                                    rows="3" style="border-radius: 8px;"></textarea>
+                                            </div>
+                                            <input type="hidden" id="editParameterStatus" name="trangThai">
+                                        </div>
+                                        <div class="modal-footer py-3 px-4 border-top d-flex justify-content-end"
+                                            style="border-color: #f1f5f9 !important;">
+                                            <button type="button" class="btn btn-secondary me-2 btn-close-modal"
+                                                data-dismiss="modal" data-bs-dismiss="modal"
+                                                style="border-radius: 8px; font-size: 13.5px; padding: 8px 16px;">Đóng</button>
+                                            <button type="submit" class="btn btn-success font-weight-bold"
+                                                style="border-radius: 8px; font-size: 13.5px; padding: 8px 18px;">
+                                                <i class="bi bi-check2 me-1"></i> Cập nhật
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <div th:insert="~{fragment/modal :: modal}"></div>
+        </main>
+    </div>
+
+    <!-- SCRIPTS CHUẨN TOÀN HỆ THỐNG -->
+    <div th:insert="~{fragment/script :: script}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+
+        // HELPER MỞ & ĐÓNG MODAL AN TOÀN TRÊN MỌI PHIÊN BẢN BOOTSTRAP
+
+        function openCaModal(id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            if (typeof jQuery !== 'undefined' && typeof jQuery(el).modal === 'function') {
+                jQuery(el).modal('show');
+            } else if (window.bootstrap && window.bootstrap.Modal) {
+                window.bootstrap.Modal.getOrCreateInstance(el).show();
+            } else {
+                $(el).addClass('show').css('display', 'block');
+                if (!$('.modal-backdrop').length) {
+                    $('body').addClass('modal-open').append('<div class="modal-backdrop fade show"></div>');
+                }
+            }
+        }
+
+        function closeCaModal(id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            if (typeof jQuery !== 'undefined' && typeof jQuery(el).modal === 'function') {
+                jQuery(el).modal('hide');
+            } else if (window.bootstrap && window.bootstrap.Modal) {
+                var inst = window.bootstrap.Modal.getInstance(el);
+                if (inst) inst.hide();
+            }
+            $(el).removeClass('show in').css('display', 'none');
+            setTimeout(function () {
+                if (!$('.modal.show:visible').length && !$('.modal.in:visible').length) {
+                    $('.modal-backdrop').remove();
+                    $('body').removeClass('modal-open').css('padding-right', '');
+                }
+            }, 150);
+        }
+
+        // Xử lý tất cả các nút đóng modal
+        $(document).on('click', '.btn-close-custom, .btn-close-modal, [data-dismiss="modal"], [data-bs-dismiss="modal"]', function (e) {
+            var $modal = $(this).closest('.modal');
+            if ($modal.length) {
+                closeCaModal($modal.attr('id'));
+            }
+        });
+
+
+        // 1. QUẢN LÝ THAM SỐ HỆ THỐNG
+
+        let currentSearchMa = null;
+        let currentSearchName = null;
+        let systemOperatingHours = { openTime: '06:00', closeTime: '23:00', openMinutes: 360, closeMinutes: 1380 };
+
+        $(document).on('change', '.status-switch', function () {
+            const id = this.getAttribute('data-id');
+            const status = this.checked;
+
+            if (!status) {
+                Swal.fire({
+                    title: 'Vô hiệu hóa tham số?',
+                    text: "Bạn có chắc muốn vô hiệu hoá tham số này?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#10b981',
+                    cancelButtonColor: '#94a3b8',
+                    confirmButtonText: 'Đồng ý',
+                    cancelButtonText: 'Hủy',
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        updateTrangThai(id, status, this);
+                    } else {
+                        this.checked = true;
+                    }
+                });
+            } else {
+                updateTrangThai(id, status, this);
+            }
+        });
+
+        function updateTrangThai(id, status, switchElement) {
+            fetch(`/tham-so/updateTrangThai/${id}?status=${status}`, {
+                method: 'PUT',
+            })
+                .then(response => {
+                    if (response.ok) {
+                        const row = switchElement.closest('tr');
+                        const statusCell = row.querySelector('.param-status-text');
+                        if (statusCell) {
+                            statusCell.textContent = status ? 'Kích hoạt' : 'Vô hiệu hóa';
+                            statusCell.className = `param-status-text ${status ? 'status-text-active' : 'status-text-inactive'}`;
+                        }
+                    } else {
+                        switchElement.checked = !status;
+                        Swal.fire('Lỗi', 'Không thể cập nhật trạng thái.', 'error');
+                    }
+                })
+                .catch(error => {
+                    switchElement.checked = !status;
+                    Swal.fire('Lỗi', 'Lỗi kết nối: ' + error.message, 'error');
+                });
+        }
+
+        // Xóa tham số
+        $(document).on('click', '.delete-parameter-btn', function () {
+            const id = $(this).data('id');
+            const name = $(this).data('name') || 'tham số này';
+
+            Swal.fire({
+                title: 'Xác nhận xóa?',
+                text: `Bạn có chắc chắn muốn xóa "${name}"?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#94a3b8',
+                confirmButtonText: 'Xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch(`/tham-so/${id}`, {
+                        method: 'DELETE'
+                    }).then(res => {
+                        if (res.ok) {
+                            fetchDataAndRenderTable();
+                        } else {
+                            Swal.fire('Lỗi', 'Không thể xóa tham số.', 'error');
+                        }
+                    }).catch(err => {
+                        Swal.fire('Lỗi', 'Lỗi kết nối: ' + err.message, 'error');
+                    });
+                }
+            });
+        });
+
+        // Mở modal sửa tham số
+        $(document).on('click', '.edit-button', function () {
+            var thamSoId = $(this).data('id');
+            $.ajax({
+                url: '/tham-so/' + thamSoId,
+                method: 'GET',
+                success: function (data) {
+                    $('#editParameterId').val(data.id);
+                    $('#editParameterCode').val(data.ma);
+                    $('#editParameterName').val(data.ten);
+                    $('#editParameterValue').val(data.giaTri);
+
+                    let unit = (data.typeGiaTri || '').trim();
+                    let matched = false;
+                    $('#editParameterType option').each(function () {
+                        if ($(this).val().toLowerCase() === unit.toLowerCase()) {
+                            $('#editParameterType').val($(this).val());
+                            matched = true;
+                            return false;
+                        }
+                    });
+                    if (!matched && unit) {
+                        $('#editParameterType').append(new Option(unit, unit, true, true));
+                    }
+
+                    $('#editParameterDescription').val(data.moTa);
+                    $('#editParameterStatus').val(data.trangThai === true ? 'true' : 'false');
+
+                    openCaModal('editModal');
+                },
+                error: function (xhr) {
+                    Swal.fire('Lỗi', 'Không thể lấy thông tin tham số.', 'error');
+                }
+            });
+        });
+
+        // Submit form sửa tham số
+        $('#editParameterForm').on('submit', function (e) {
+            e.preventDefault();
+
+            let typeVal = $('#editParameterType').val();
+            if (!typeVal || !typeVal.trim()) {
+                typeVal = 'phút';
+            }
+
+            var formData = {
+                id: $('#editParameterId').val(),
+                ma: $('#editParameterCode').val(),
+                ten: $('#editParameterName').val(),
+                giaTri: $('#editParameterValue').val(),
+                typeGiaTri: typeVal.trim(),
+                moTa: $('#editParameterDescription').val(),
+                trangThai: $('#editParameterStatus').val() === 'true'
+            };
+
+            if (!formData.ten || !formData.giaTri) {
+                Swal.fire('Lỗi', 'Vui lòng điền đủ thông tin.', 'error');
+                return;
+            }
+
+            const $btnSubmit = $(this).find('button[type="submit"]');
+            const origBtnHtml = $btnSubmit.html();
+            $btnSubmit.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Đang cập nhật');
+
+            $.ajax({
+                url: '/tham-so/' + formData.id,
+                method: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function () {
+                    closeCaModal('editModal');
+                    fetchDataAndRenderTable();
+                    setTimeout(fetchAndRenderCaTable, 300);
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Thành công',
+                        text: 'Cập nhật tham số thành công! Khung giờ ca đã được tự động tính toán lại.',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                },
+                error: function (xhr) {
+                    let msg = 'Không thể cập nhật tham số.';
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        msg = xhr.responseJSON.message;
+                    } else if (xhr.responseText) {
+                        try {
+                            const parsed = JSON.parse(xhr.responseText);
+                            if (parsed.message) msg = parsed.message;
+                        } catch (e) { }
+                    }
+                    Swal.fire('Lỗi', msg, 'error');
+                },
+                complete: function () {
+                    $btnSubmit.prop('disabled', false).html(origBtnHtml);
+                }
+            });
+        });
+
+        function fetchDataAndRenderTable(page = 0, size = 10) {
+            let apiURL = `/tham-so/searchs?page=${page}&size=${size}`;
+
+            if (currentSearchMa) {
+                apiURL += `&ma=${encodeURIComponent(currentSearchMa)}`;
+            }
+            if (currentSearchName) {
+                apiURL += `&ten=${encodeURIComponent(currentSearchName)}`;
+            }
+
+            fetch(apiURL)
+                .then(response => response.json())
+                .then(data => {
+                    renderTable(data, page, size);
+                    // Cập nhật giờ hoạt động & thời lượng từ tham số
+                    if (data && data.content) {
+                        const openParam = data.content.find(p => p.ma === 'TS_Gio_Mo_Cua');
+                        const closeParam = data.content.find(p => p.ma === 'TS_Gio_Dong_Cua');
+                        const durParam = data.content.find(p => p.ma === 'TS_Thoi_Luong_Ca');
+
+                        if (openParam && openParam.giaTri) {
+                            let opVal = openParam.giaTri.trim();
+                            if (!opVal.includes(':')) {
+                                opVal = String(Math.floor(Number(opVal))).padStart(2, '0') + ':00';
+                            }
+                            $('#lblOpenTime').text(opVal);
+                            systemOperatingHours.openTime = opVal;
+                            const [h, m] = opVal.split(':').map(Number);
+                            if (!isNaN(h)) systemOperatingHours.openMinutes = h * 60 + (m || 0);
+                        }
+                        if (closeParam && closeParam.giaTri) {
+                            let clVal = closeParam.giaTri.trim();
+                            if (!clVal.includes(':')) {
+                                clVal = String(Math.floor(Number(clVal))).padStart(2, '0') + ':00';
+                            }
+                            $('#lblCloseTime').text(clVal);
+                            systemOperatingHours.closeTime = clVal;
+                            const [h, m] = clVal.split(':').map(Number);
+                            if (!isNaN(h)) systemOperatingHours.closeMinutes = h * 60 + (m || 0);
+                        }
+                        if (durParam && durParam.giaTri) {
+                            const durVal = durParam.giaTri.trim();
+                            const durUnit = durParam.typeGiaTri || 'phút';
+                            $('#lblCaDuration').text(`${durVal} ${durUnit}`);
+                        }
+                    }
+                })
+                .catch(error => console.error('Error fetching data:', error));
+        }
+
+        function searchParameters(query) {
+            query = query.trim();
+            if (query.startsWith('TS')) {
+                currentSearchMa = query;
+                currentSearchName = null;
+            } else {
+                currentSearchName = query;
+                currentSearchMa = null;
+            }
+            fetchDataAndRenderTable();
+        }
+
+        document.getElementById('search').addEventListener('input', function () {
+            searchParameters(this.value);
+        });
+
+        function renderTable(data, page, size) {
+            const tableBody = document.querySelector('#parameterTable tbody');
+            const pagination = document.querySelector('#pagination');
+            tableBody.innerHTML = '';
+
+            if (!data.content || data.content.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">Không tìm thấy tham số nào.</td></tr>`;
+                pagination.innerHTML = '';
+                return;
+            }
+
+            data.content.forEach(parameter => {
+                const isAct = parameter.trangThai === true;
+                const row = `<tr data-id="${parameter.id}">
+                <td style="font-weight: 500;">${parameter.ma}</td>
+                <td>${parameter.ten}</td>
+                <td style="text-align: center;">${parameter.giaTri}</td>
+                <td style="text-align: center; color: #64748b;">${parameter.typeGiaTri}</td>
+                <td style="color: #64748b;">${parameter.moTa || ''}</td>
+                <td style="text-align: center;">
+                    <span class="param-status-text ${isAct ? 'status-text-active' : 'status-text-inactive'}">
+                        ${isAct ? 'Kích hoạt' : 'Vô hiệu hóa'}
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <div class="action-group">
+                        <button class="btn-action-icon edit-button" type="button" title="Chỉnh sửa" data-id="${parameter.id}">
+                            <i class="bi bi-pencil" style="font-size: 13px;"></i>
+                        </button>
+                        <button class="btn-action-icon delete delete-parameter-btn" type="button" title="Xóa" data-id="${parameter.id}" data-name="${parameter.ten}">
+                            <i class="bi bi-trash" style="font-size: 13px;"></i>
+                        </button>
+                        <label class="switch" title="Bật/Tắt trạng thái">
+                            <input type="checkbox" class="status-switch" data-id="${parameter.id}" ${isAct ? 'checked' : ''}>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </td>
+            </tr>`;
+                tableBody.insertAdjacentHTML('beforeend', row);
+            });
+
+            pagination.innerHTML = '';
+            for (let i = 0; i < data.totalPages; i++) {
+                const pageItem = `<li class="page-item ${i === page ? 'active' : ''}">
+                <a class="page-link" href="#" data-page="${i}">${i + 1}</a>
+            </li>`;
+                pagination.insertAdjacentHTML('beforeend', pageItem);
+            }
+
+            document.querySelectorAll('#pagination .page-link').forEach(link => {
+                link.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    const page = parseInt(this.getAttribute('data-page'));
+                    fetchDataAndRenderTable(page);
+                });
+            });
+        }
+
+
+        // 2. QUẢN LÝ KHUNG GIỜ CA & VALIDATE TRÙNG GIỜ
+
+        let caListData = [];
+
+        function formatTime(dtStr) {
+            if (!dtStr) return '--:--';
+            if (typeof dtStr === 'string' && dtStr.includes('T')) {
+                const timePart = dtStr.split('T')[1];
+                return timePart.substring(0, 5);
+            }
+            const d = new Date(dtStr);
+            if (!isNaN(d.getTime())) {
+                const h = String(d.getHours()).padStart(2, '0');
+                const m = String(d.getMinutes()).padStart(2, '0');
+                return `${h}:${m}`;
+            }
+            return String(dtStr).substring(0, 5);
+        }
+
+        function calculateDuration(startStr, endStr) {
+            if (!startStr || !endStr) return '';
+            const sTime = formatTime(startStr);
+            const eTime = formatTime(endStr);
+            if (!sTime || !eTime || !sTime.includes(':') || !eTime.includes(':')) return '';
+            const [sh, sm] = sTime.split(':').map(Number);
+            const [eh, em] = eTime.split(':').map(Number);
+            let sMins = sh * 60 + sm;
+            let eMins = eh * 60 + em;
+            if (eMins <= sMins) return '';
+            const diff = eMins - sMins;
+            const h = Math.floor(diff / 60);
+            const m = diff % 60;
+            if (h > 0 && m > 0) return `${h}h ${m}p`;
+            if (h > 0) return `${h} giờ`;
+            return `${m} phút`;
+        }
+
+
+        // 2. KHUNG GIỜ HOẠT ĐỘNG CỦA CA (TỰ ĐỘNG TÍNH TOÁN)
+
+
+        // Render danh sách ca tự động
+        function fetchAndRenderCaTable() {
+            fetch('/ca/hien-thi')
+                .then(res => res.json())
+                .then(data => {
+                    caListData = data || [];
+                    const tbody = document.getElementById('caTableBody');
+                    tbody.innerHTML = '';
+                    $('#lblTotalCas').text(caListData.length + ' ca');
+
+                    if (caListData.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Chưa có ca nào. Nhấn <b>"Đồng bộ ca"</b> để tự động tạo khung giờ từ tham số.</td></tr>`;
+                        return;
+                    }
+
+                    caListData.forEach((ca, idx) => {
+                        const isActive = ca.trangThai && (ca.trangThai.toLowerCase().includes('hoạt động') || ca.trangThai.toLowerCase() === 'active') && !ca.trangThai.toLowerCase().includes('ngừng');
+                        const startTime = formatTime(ca.thoiGianBatDau);
+                        const endTime = formatTime(ca.thoiGianKetThuc);
+                        const duration = calculateDuration(ca.thoiGianBatDau, ca.thoiGianKetThuc);
+
+                        const tr = document.createElement('tr');
+                        tr.dataset.id = ca.id;
+                        tr.innerHTML = `
+                        <td style="text-align: center; color: #64748b; font-weight: 600;">${idx + 1}</td>
+                        <td style="font-weight: 600; color: #1e293b;"><i class="bi bi-clock me-2 text-primary"></i>${ca.tenCa}</td>
+                        <td style="text-align: center;"><span class="badge bg-light text-dark border px-2 py-1 font-monospace" style="font-size: 13.5px; font-weight: 600;">${startTime}</span></td>
+                        <td style="text-align: center;"><span class="badge bg-light text-dark border px-2 py-1 font-monospace" style="font-size: 13.5px; font-weight: 600;">${endTime}</span></td>
+                        <td style="text-align: center; color: #475569; font-weight: 500;">${duration || '--'}</td>
+                        <td style="text-align: center;">
+                            <div class="d-inline-flex align-items-center justify-content-center gap-2">
+                                <span class="ca-status-text ${isActive ? 'status-text-active' : 'status-text-inactive'}" style="min-width: 70px;">
+                                    ${isActive ? 'Hoạt động' : 'Tạm khóa'}
+                                </span>
+                                <label class="switch mb-0" title="Bật/Tắt ca này">
+                                    <input type="checkbox" class="ca-status-switch" data-id="${ca.id}" ${isActive ? 'checked' : ''}>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </td>
+                    `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(err => {
+                    console.error('Lỗi khi tải danh sách ca:', err);
+                    const tbody = document.getElementById('caTableBody');
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger py-3">Lỗi tải danh sách ca: ${err.message}</td></tr>`;
+                });
+        }
+
+        // Nút Đồng bộ & Tự động tính toán lại ca từ tham số
+        $(document).on('click', '#btnAutoSyncCa', function () {
+            const $btn = $(this);
+            const originalHtml = $btn.html();
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Đang đồng bộ');
+
+            fetch('/ca/auto-generate', { method: 'POST' })
+                .then(res => {
+                    if (res.ok) {
+                        fetchAndRenderCaTable();
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Đồng bộ thành công!',
+                            text: 'Khung giờ các ca thi đấu đã được tự động tính toán và cập nhật theo tham số!',
+                            timer: 2000,
+                            showConfirmButton: false
+                        });
+                    } else {
+                        Swal.fire('Lỗi', 'Không thể đồng bộ ca tự động.', 'error');
+                    }
+                })
+                .catch(err => Swal.fire('Lỗi', 'Lỗi kết nối: ' + err.message, 'error'))
+                .finally(() => {
+                    $btn.prop('disabled', false).html(originalHtml);
+                });
+        });
+
+        // Bật / Tắt tạm thời trạng thái áp dụng của ca
+        $(document).on('change', '.ca-status-switch', function () {
+            const id = $(this).data('id');
+            const checked = this.checked;
+            const newStatus = checked ? 'Hoạt động' : 'Ngừng hoạt động';
+
+            fetch(`/ca/updateTrangThai/${id}?status=${encodeURIComponent(newStatus)}`, {
+                method: 'PUT'
+            })
+                .then(res => {
+                    if (res.ok) {
+                        const row = this.closest('tr');
+                        const statusCell = row.querySelector('.ca-status-text');
+                        if (statusCell) {
+                            statusCell.textContent = checked ? 'Hoạt động' : 'Tạm khóa';
+                            statusCell.className = `ca-status-text ${checked ? 'status-text-active' : 'status-text-inactive'}`;
+                        }
+                        const caObj = caListData.find(c => c.id == id);
+                        if (caObj) caObj.trangThai = newStatus;
+
+                        const Toast = Swal.mixin({
+                            toast: true,
+                            position: 'top-end',
+                            showConfirmButton: false,
+                            timer: 1600,
+                            timerProgressBar: true
+                        });
+                        Toast.fire({
+                            icon: 'success',
+                            title: `Đã ${checked ? 'mở' : 'tạm khóa'} ca`
+                        });
+                    } else {
+                        this.checked = !checked;
+                        Swal.fire('Lỗi', 'Không thể đổi trạng thái ca.', 'error');
+                    }
+                })
+                .catch(err => {
+                    this.checked = !checked;
+                    Swal.fire('Lỗi', err.message, 'error');
+                });
+        });
+
+
+        // KHỞI CHẠY LẦN ĐẦU KHI TRANG TẢI XONG
+
+        $(document).ready(function () {
+            fetchDataAndRenderTable();
+            fetchAndRenderCaTable();
+        });
+    </script>
+
+</body>
+
+</html>

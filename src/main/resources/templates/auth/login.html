@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LockPitch - Đăng Nhập</title>
+    <link rel="icon" th:href="@{/img/favicon.ico}" href="/img/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" th:href="@{/img/favicon.ico}" href="/img/favicon.ico" type="image/x-icon">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- SweetAlert2 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <!-- SweetAlert2 JS -->
+
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-image: url("https://hanoispiritofplace.com/wp-content/uploads/2017/06/hinh-nen-bong-da-dep-2.jpg");
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.5); /* Nền trắng với độ trong suốt 50% */
+            backdrop-filter: blur(10px); /* Hiệu ứng mờ cho nền phía sau */
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            max-width: 1016px;
+            width: 100%;
+            display: flex;
+
+        }
+
+        .left-content, .right-content {
+            width: 50%;
+            padding: 20px;
+        }
+
+        .right-content {
+            border-left: 1px solid #ddd;
+        }
+
+
+        .logo img {
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+        }
+
+        .features {
+            margin-bottom: 30px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .feature-icon {
+            color: #1bff5c;
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        .feature-title {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            border-color: #007BFF;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+            outline: none;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            background: #0b860d;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #5a9206fa;
+        }
+
+
+        .social-login {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .social-login button {
+            width: 48%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+
+        .social-login .google {
+            background: #db4437;
+            color: white;
+        }
+
+        .social-login .google:hover {
+            background: #b33b2d;
+        }
+
+        .social-login .facebook {
+            background: #3b5998;
+            color: white;
+        }
+
+        .social-login .facebook:hover {
+            background: #2d4373;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .remember-me label {
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+
+        .remember-me input {
+            margin-right: 10px;
+        }
+
+        .forgot-password {
+            color: #59f700;
+            text-decoration: none;
+        }
+
+        .forgot-password:hover {
+            color: #5a9206fa;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .register-link a {
+            color: #59f700;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .register-link a:hover {
+            color: #5a9206fa;
+        }
+
+        .footer-links {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .footer-links a {
+            color: #888;
+            text-decoration: none;
+            margin: 0 5px;
+        }
+
+        .separator {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .separator::before,
+        .separator::after {
+            content: "";
+            flex: 1;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .separator:not(:empty)::before {
+            margin-right: .25em;
+        }
+
+        .separator:not(:empty)::after {
+            margin-left: .25em;
+        }
+
+        .separator span {
+            padding: 0 10px;
+            color: #888;
+        }
+
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="left-content">
+        <div class="w-100 d-flex">
+            <a class="navbar-brand mx-auto mt-2 flex-fill text-center">
+                <img alt="Logo" class="navbar-brand-img brand-sm" style="width: 170px;"
+                     th:src="@{/img/logo.png}">
+            </a>
+        </div>
+        <div class="features">
+            <div class="feature">
+                <span class="feature-icon">✔</span>
+                <div>
+                    <div class="feature-title">Tìm sân nhanh chóng</div>
+                    <div class="feature-description">Tìm sân bóng quanh bạn nhanh chóng</div>
+                </div>
+            </div>
+            <div class="feature">
+                <span class="feature-icon">✔</span>
+                <div>
+                    <div class="feature-title">Tìm đối thủ phù hợp</div>
+                    <div class="feature-description">Tìm ra ngay kèo hay đối phù hợp trình độ uy tín</div>
+                </div>
+            </div>
+            <div class="feature">
+                <span class="feature-icon">✔</span>
+                <div>
+                    <div class="feature-title">Tìm câu lạc bộ để tham gia</div>
+                    <div class="feature-description">Hàng trăm clb uy tín chờ bạn vào chơi</div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-links">
+            <a href="#">Về chúng tôi</a> |
+            <a href="#">Điều khoản sử dụng</a> |
+            <a href="#">Chính sách bảo mật</a>
+        </div>
+    </div>
+    <div class="right-content">
+        <h2>Chào mừng quay trở lại</h2>
+<!--        <div class="social-login">-->
+<!--            <button class="google">Đăng nhập với Google</button>-->
+<!--            <button class="facebook">Đăng nhập với Facebook</button>-->
+<!--        </div>-->
+        <div class="separator">
+        </div>
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="username">Email</label>
+                <input type="text" id="username" name="email" >
+            </div>
+            <div class="input-group">
+                <label for="password">Mật khẩu</label>
+                <input type="password" id="password" name="password" >
+            </div>
+            <div class="remember-me">
+<!--                <label>-->
+<!--                    <input type="checkbox" name="remember">-->
+<!--                    Remember me-->
+<!--                </label>-->
+                <a href="/forgot-password" class="forgot-password">Quên mật khẩu?</a>
+            </div>
+            <button type="submit" class="btn btn-success">Đăng nhập</button>
+        </form>
+<!--        <div class="register-link">-->
+<!--            Chưa có tài khoản? <a href="/register">Đăng ký ở đây</a>-->
+<!--        </div>-->
+    </div>
+</div>
+
+
+</body>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.1/dist/js.cookie.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script src="/js/login.js"></script>
+</html>

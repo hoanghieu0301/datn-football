@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{fragment/head :: head}"></head>
+
+<head>
+    <title>Quản lý cơ sở thể thao</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        /* Shopee Map Pin Marker */
+        .custom-shopee-marker {
+            background: transparent !important;
+            border: none !important;
+        }
+
+        .shopee-pin-container {
+            position: relative;
+            width: 36px;
+            height: 46px;
+        }
+
+        .shopee-pin-body {
+            width: 34px;
+            height: 34px;
+            background: #ee4d2d;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            position: absolute;
+            top: 0;
+            left: 1px;
+            box-shadow: 0 4px 10px rgba(238, 77, 45, 0.45);
+            border: 3px solid #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            transition: transform 0.15s ease;
+        }
+
+        .shopee-pin-body:hover {
+            transform: rotate(-45deg) scale(1.08);
+        }
+
+        .shopee-pin-body::after {
+            content: '';
+            width: 12px;
+            height: 12px;
+            background: #ffffff;
+            border-radius: 50%;
+            transform: rotate(45deg);
+        }
+
+        .shopee-pin-shadow {
+            position: absolute;
+            bottom: -3px;
+            left: 8px;
+            width: 20px;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 50%;
+            filter: blur(1px);
+        }
+
+        .venue-card {
+            border: 1px solid #edf2f7;
+            border-radius: 16px !important;
+            padding: 20px;
+            background: #fff;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+
+        .venue-card:hover {
+            box-shadow: 0 10px 25px rgba(26, 115, 232, 0.12);
+            border-color: #1a73e8;
+            transform: translateY(-2px);
+        }
+
+        .venue-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            min-height: 48px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            color: #0f172a;
+            margin-bottom: 6px;
+            line-height: 1.35;
+        }
+
+        .venue-address {
+            font-size: 0.83rem;
+            min-height: 38px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            color: #64748b;
+            margin-bottom: 8px;
+            line-height: 1.35;
+        }
+
+        .amenity-tag {
+            background: #f8fafc;
+            color: #475569;
+            padding: 3px 10px;
+            border-radius: 9999px !important;
+            font-size: 11.5px;
+            font-weight: 500;
+            margin-right: 4px;
+            margin-bottom: 4px;
+            display: inline-block;
+            border: 1px solid #e2e8f0;
+        }
+
+        .venue-footer {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .btn-geocode-map {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: auto !important;
+            height: 32px !important;
+            min-width: unset !important;
+            padding: 0 14px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: #ea580c !important;
+            background-color: #fff7ed !important;
+            border: 1px solid #fed7aa !important;
+            border-radius: 6px !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: none !important;
+            text-decoration: none !important;
+            line-height: 1 !important;
+        }
+
+        .btn-geocode-map:hover {
+            background-color: #ea580c !important;
+            border-color: #ea580c !important;
+            color: #ffffff !important;
+        }
+    </style>
+</head>
+
+<body class="vertical light">
+    <div class="wrapper">
+        <div th:insert="~{fragment/navbar :: navbar}"></div>
+        <div th:insert="~{fragment/sidebar :: sidebar}"></div>
+        <main class="main-content" role="main">
+            <div class="container-fluid">
+                <div class="row justify-content-center">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h2 class="page-title mb-1">Quản lý cơ sở thể thao</h2>
+                                <p class="text-muted mb-0">Quản lý địa chỉ, thông tin liên hệ, giờ hoạt động và tiện ích
+                                </p>
+                            </div>
+                            <button class="btn btn-success" onclick="openAddVenueModal()">
+                                <i class="fe fe-plus mr-1"></i> Thêm cơ sở mới
+                            </button>
+                        </div>
+
+                        <!-- Search and filters -->
+                        <div class="card shadow mb-4">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6">
+                                        <div class="input-group">
+                                            <input type="text" id="searchVenueInput" class="form-control"
+                                                placeholder="Tìm theo tên hoặc địa chỉ" oninput="filterVenues()"
+                                                onkeyup="filterVenues()">
+                                            <div class="input-group-append" style="cursor: pointer;"
+                                                onclick="filterVenues()">
+                                                <span class="input-group-text"><i class="fe fe-search"></i></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 text-right">
+                                        <span class="text-muted">Tổng số cơ sở: <strong id="totalVenuesCount"
+                                                class="text-success">0</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Venues Cards Grid -->
+                        <div class="row" id="venuesGridContainer">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Thêm/Sửa Venue -->
+    <div class="modal fade" id="venueModal" tabindex="-1" aria-labelledby="venueModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-white" style="border-bottom: 1px solid #edf2f7; padding: 18px 24px;">
+                    <h5 class="modal-title font-weight-bold text-dark mb-0" id="venueModalLabel"
+                        style="font-size: 1.2rem;">
+                        <i class="fe fe-map-pin text-primary mr-2"></i>Thêm cơ sở thể thao
+                    </h5>
+                    <button type="button" class="btn-close text-muted" data-bs-dismiss="modal"
+                        onclick="closeVenueModal()" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="venueForm">
+                        <input type="hidden" id="venueId">
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                <label for="venueName" class="font-weight-bold">Tên cơ sở / Cụm sân <span
+                                        class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="venueName" required
+                                    placeholder="VD: LockPitch Sports Complex - Cầu Giấy">
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                <label for="venuePhone" class="font-weight-bold">Số điện thoại liên hệ</label>
+                                <input type="text" class="form-control" id="venuePhone" placeholder="VD: 0987654321">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                <label for="venueProvinceSelect" class="font-weight-bold">
+                                    Tỉnh / Thành phố <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-control" id="venueProvinceSelect" onchange="onProvinceChange()">
+                                    <option value="">-- Đang tải danh sách tỉnh thành... --</option>
+                                </select>
+                                <input type="hidden" id="venueProvince" value="Thành phố Hà Nội">
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                <label for="venueWardSelect" class="font-weight-bold">
+                                    Phường / Xã <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-control" id="venueWardSelect" onchange="onWardChange()">
+                                    <option value="">-- Chọn Phường / Xã --</option>
+                                </select>
+                                <input type="hidden" id="venueWard">
+                                <input type="hidden" id="venueDistrict" value="">
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="venueStreet" class="font-weight-bold">Số nhà, ngõ ngách, tên đường</label>
+                            <input type="text" class="form-control" id="venueStreet"
+                                placeholder="VD: Số 1 Dịch Vọng Hậu">
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="venueAddress" class="font-weight-bold">Địa chỉ chi tiết đầy đủ <span
+                                    class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="venueAddress" required
+                                    placeholder="VD: Số 1 Dịch Vọng Hậu, Phường Dịch Vọng Hậu, Thành phố Hà Nội">
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-secondary"
+                                        onclick="autoAssembleAddress()" title="Tự động đồng bộ địa chỉ">
+                                        <i class="fe fe-refresh-cw"></i> Tạo địa chỉ
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="text-muted font-italic">Địa chỉ chi tiết được tự động cập nhật theo cấu trúc
+                                mới: [Số nhà/Đường], [Phường/Xã], [Tỉnh/Thành phố].</small>
+                        </div>
+
+                        <!-- Ghim vị trí bản đồ phong cách Shopee -->
+                        <div class="card border-0 mb-3 rounded overflow-hidden"
+                            style="border: 1px solid #fed7aa !important;">
+                            <!-- Shopee alert banner -->
+                            <div class="p-3 d-flex align-items-center"
+                                style="background-color: #fff7ed; border-bottom: 1px solid #ffedd5;">
+                                <div class="mr-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                                    style="width: 38px; height: 38px; min-width: 38px; background: #ea580c; color: #fff; border-radius: 50%;">
+                                    <i class="fe fe-bell" style="font-size: 1.15rem;"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="font-weight-bold" style="color: #c2410c; font-size: 0.95rem;">Vui lòng
+                                        ghim địa chỉ chính xác</div>
+                                    <div class="small text-muted" style="line-height: 1.35;">
+                                        Hãy chắc chắn vị trí trên bản đồ được ghim đúng để định vị cơ sở và khách hàng
+                                        tìm đường chính xác nhé!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Map area -->
+                            <div class="position-relative" style="height: 250px;">
+                                <div id="venueMapPicker"
+                                    style="height: 100%; width: 100%; background: #e2e8f0; z-index: 1;"></div>
+                            </div>
+
+                            <!-- Bottom control bar -->
+                            <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-light border-top"
+                                style="font-size: 13px;">
+                                <div class="d-flex align-items-center text-truncate mr-2" style="min-width: 0;">
+                                    <i class="fe fe-map-pin text-danger mr-1" style="font-size: 14px;"></i>
+                                    <span id="mapPickerCoords" class="text-dark font-weight-bold text-truncate">Đang tải
+                                        tọa độ...</span>
+                                </div>
+                                <button type="button" class="btn-geocode-map" onclick="geocodeCurrentAddress(true)"
+                                    title="Ghim lại đúng vị trí theo địa chỉ đã chọn ở trên">
+                                    <i class="fe fe-crosshair mr-1"></i> Ghim theo địa chỉ
+                                </button>
+                            </div>
+                        </div>
+
+                        <input type="hidden" id="venueLatitude">
+                        <input type="hidden" id="venueLongitude">
+
+                        <div class="form-group mb-3">
+                            <label for="venueMapUrl" class="font-weight-bold text-success">
+                                <i class="fe fe-map-pin mr-1"></i> Link Google Maps / Mã nhúng iframe
+                            </label>
+                            <input type="text" class="form-control" id="venueMapUrl"
+                                placeholder="VD: Link Google Maps hoặc iframe">
+                        </div>
+
+                        <!-- Thay thế ảnh cho cơ sở thể thao (Upload ảnh hoặc Dán link ảnh + Xem trước trực quan) -->
+                        <div class="form-group mb-3 p-3 bg-light rounded border">
+                            <label
+                                class="font-weight-bold text-success d-flex align-items-center justify-content-between mb-2">
+                                <span><i class="fe fe-image mr-1"></i> Ảnh đại diện cơ sở</span>
+                                <small class="text-muted font-weight-normal">Hỗ trợ tải ảnh từ máy tính hoặc dán link
+                                    URL</small>
+                            </label>
+                            <div class="row align-items-center">
+                                <div class="col-md-4 text-center mb-2 mb-md-0">
+                                    <div class="border rounded shadow-sm overflow-hidden position-relative"
+                                        style="height: 125px; background: #e2e8f0;">
+                                        <img id="venueAvatarPreview"
+                                            src="https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=600&q=80"
+                                            alt="Xem trước ảnh cơ sở" class="w-100 h-100" style="object-fit: cover;"
+                                            onerror="this.src='https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=600&q=80'">
+                                    </div>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="mb-2">
+                                        <label class="btn btn-sm btn-outline-success font-weight-bold mb-1"
+                                            style="cursor: pointer;">
+                                            <i class="fe fe-upload-cloud mr-1"></i> Chọn ảnh từ máy tính
+                                            <input type="file" id="venueAvatarFile" accept="image/*"
+                                                style="display: none;" onchange="previewSelectedVenueImage(this)">
+                                        </label>
+                                        <span id="selectedFileName" class="text-muted small ml-2 font-italic">Chưa chọn
+                                            tệp mới</span>
+                                    </div>
+                                    <div>
+                                        <input type="text" class="form-control form-control-sm" id="venueAvatarUrl"
+                                            placeholder="Hoặc dán URL ảnh trực tiếp"
+                                            oninput="previewVenueAvatarUrl(this.value)">
+                                    </div>
+                                    <small class="text-muted d-block mt-1">Ảnh này sẽ xuất hiện trên trang Đặt sân và
+                                        Danh sách cơ sở thể thao cho khách hàng.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="venueAmenities" class="font-weight-bold">Tiện ích (cách nhau bởi dấu
+                                phẩy)</label>
+                            <input type="text" class="form-control" id="venueAmenities"
+                                placeholder="VD: Bãi đỗ xe ô tô, Đèn LED thi đấu, Wifi miễn phí, Căng tin">
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="venueDescription" class="font-weight-bold">Mô tả cơ sở</label>
+                            <textarea class="form-control" id="venueDescription" rows="2"
+                                placeholder="Giới thiệu quy mô, tiện ích cơ sở"></textarea>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="venueStatus" class="font-weight-bold">Trạng thái</label>
+                            <select class="form-control" id="venueStatus">
+                                <option value="ACTIVE">Hoạt động (ACTIVE)</option>
+                                <option value="INACTIVE">Tạm dừng (INACTIVE)</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer bg-white" style="border-top: 1px solid #edf2f7; padding: 14px 24px;">
+                    <button type="button" class="btn btn-outline-secondary font-weight-bold" data-bs-dismiss="modal"
+                        onclick="closeVenueModal()" style="height: 38px; border-radius: 8px;">Hủy</button>
+                    <button type="button" class="btn btn-primary font-weight-bold shadow-sm" onclick="saveVenue()"
+                        style="height: 38px; border-radius: 8px;">
+                        <i class="fe fe-check mr-1"></i> Lưu cơ sở
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Quản lý sân của cơ sở -->
+    <div class="modal fade" id="modalManageCourts" tabindex="-1" aria-labelledby="manageCourtsModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content shadow-lg border-0" style="border-radius: 16px; overflow: hidden;">
+                <div class="modal-header bg-white" style="border-bottom: 1px solid #edf2f7; padding: 20px 24px;">
+                    <div>
+                        <h5 class="modal-title font-weight-bold text-dark mb-1" id="manageCourtsModalLabel"
+                            style="font-size: 1.25rem;">
+                            <i class="fe fe-grid text-primary mr-2"></i>Quản lý sân và môn thể thao - <span
+                                id="currentVenueNameTitle" class="text-primary"></span>
+                        </h5>
+                        <small class="text-muted" id="currentVenueAddressSubtitle" style="font-size: 13px;"></small>
+                    </div>
+                    <button type="button" class="close text-muted" data-dismiss="modal" onclick="closeCourtsModal()"
+                        aria-label="Close" style="font-size: 24px; opacity: 0.7;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" id="currentVenueId">
+
+                    <!-- Thêm sân nhanh vào cơ sở -->
+                    <div class="card mb-4 shadow-sm border-0"
+                        style="border: 1px solid #edf2f7 !important; border-radius: 14px; background: #f8fafc;">
+                        <div class="card-header bg-white py-2 px-3 d-flex justify-content-between align-items-center"
+                            style="border-bottom: 1px solid #edf2f7;">
+                            <ul class="nav nav-pills card-header-pills" id="courtAddModeTabs" role="tablist">
+                                <li class="nav-item mr-2">
+                                    <a class="nav-link active py-2 px-3 font-weight-bold" id="tabAssignExistingCourt"
+                                        data-toggle="pill" href="#paneAssignExisting" role="tab"
+                                        style="border-radius: 8px;">
+                                        <i class="fe fe-link mr-1"></i> Gán sân có sẵn vào cơ sở
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link py-2 px-3 font-weight-bold text-muted" id="tabAddNewCourt"
+                                        data-toggle="pill" href="#paneAddNew" role="tab" style="border-radius: 8px;">
+                                        <i class="fe fe-plus-circle mr-1"></i> Tạo sân mới tinh
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-body py-3 px-4">
+                            <div class="tab-content">
+                                <!-- Chế độ 1: Gán sân có sẵn -->
+                                <div class="tab-pane fade show active" id="paneAssignExisting" role="tabpanel">
+                                    <form id="assignExistingCourtForm" class="row align-items-end">
+                                        <div class="col-md-8 form-group mb-2">
+                                            <label class="font-weight-bold small text-muted">
+                                                Chọn sân có sẵn đang chưa gắn cơ sở <span class="text-danger">*</span>
+                                            </label>
+                                            <select class="form-control bg-white font-weight-bold"
+                                                id="unassignedCourtsSelect"
+                                                style="height: 40px; border-radius: 8px; border-color: #cbd5e1;">
+                                                <option value="">-- Đang tải danh sách sân --</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 form-group mb-2">
+                                            <button type="button"
+                                                class="btn btn-primary btn-block font-weight-bold shadow-sm"
+                                                onclick="submitAssignExistingCourt()"
+                                                style="height: 40px; border-radius: 8px;">
+                                                <i class="fe fe-check mr-1"></i> Gán vào cơ sở này
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <!-- Chế độ 2: Tạo sân mới tinh -->
+                                <div class="tab-pane fade" id="paneAddNew" role="tabpanel">
+                                    <form id="quickAddCourtForm" class="row align-items-end">
+                                        <div class="col-md-3 form-group mb-2">
+                                            <label class="font-weight-bold small text-muted">Môn thể thao <span
+                                                    class="text-danger">*</span></label>
+                                            <select class="form-control bg-white" id="courtSportSelect"
+                                                onchange="onSportChangeForAddCourt()" required
+                                                style="height: 40px; border-radius: 8px; border-color: #cbd5e1;">
+                                                <option value="">-- Chọn môn thể thao --</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 form-group mb-2">
+                                            <label class="font-weight-bold small text-muted">Loại sân <span
+                                                    class="text-danger">*</span></label>
+                                            <select class="form-control bg-white" id="courtTypeSelect" required
+                                                style="height: 40px; border-radius: 8px; border-color: #cbd5e1;">
+                                                <option value="">-- Chọn loại sân --</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3 form-group mb-2">
+                                            <label class="font-weight-bold small text-muted">Tên sân mới <span
+                                                    class="text-danger">*</span></label>
+                                            <input type="text" class="form-control bg-white" id="courtNameInput"
+                                                placeholder="VD: Sân 1, Sân VIP"
+                                                style="height: 40px; border-radius: 8px; border-color: #cbd5e1;">
+                                        </div>
+                                        <div class="col-md-2 form-group mb-2">
+                                            <button type="button"
+                                                class="btn btn-primary btn-block font-weight-bold shadow-sm"
+                                                onclick="submitAddCourtToVenue()"
+                                                style="height: 40px; border-radius: 8px;">
+                                                <i class="fe fe-plus mr-1"></i> Tạo mới
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bảng danh sách sân -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="font-weight-bold mb-0 text-dark">
+                            Danh sách các sân thuộc cơ sở (<span id="courtsListCount"
+                                class="text-primary font-weight-bold">0</span> sân)
+                        </h6>
+                        <a href="/listSanBong" class="btn btn-sm btn-outline-primary font-weight-bold"
+                            style="border-radius: 8px; padding: 6px 14px;">
+                            <i class="fe fe-dollar-sign mr-1"></i> Cài đặt giá và ca sân
+                        </a>
+                    </div>
+
+                    <div class="table-responsive"
+                        style="border: 1px solid #edf2f7; border-radius: 12px; overflow: hidden;">
+                        <table class="table table-hover mb-0" style="font-size: 13.5px;">
+                            <thead style="background: #f8fafc;">
+                                <tr>
+                                    <th style="width: 50px;"
+                                        class="text-center font-weight-bold text-muted border-top-0">STT</th>
+                                    <th class="font-weight-bold text-muted border-top-0">Tên sân</th>
+                                    <th class="font-weight-bold text-muted border-top-0">Môn thể thao</th>
+                                    <th class="font-weight-bold text-muted border-top-0">Loại sân</th>
+                                    <th class="font-weight-bold text-muted border-top-0">Trạng thái</th>
+                                    <th style="width: 120px;"
+                                        class="text-center font-weight-bold text-muted border-top-0">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="courtsTableBody">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer bg-white" style="border-top: 1px solid #edf2f7; padding: 14px 24px;">
+                    <button type="button" class="btn btn-outline-secondary font-weight-bold" data-dismiss="modal"
+                        onclick="closeCourtsModal()" style="height: 38px; border-radius: 8px;">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let allVenues = [];
+
+        $(document).ready(function () {
+            loadVenues();
+            loadProvincesApi();
+            $('#venueStreet').on('input', function () {
+                autoAssembleAddress();
+            });
+            $('#venueModal').on('shown.bs.modal', function () {
+                if (venuePickerMap) {
+                    setTimeout(function () {
+                        venuePickerMap.invalidateSize();
+                    }, 200);
+                }
+            });
+        });
+
+        function loadVenues() {
+            $.ajax({
+                url: '/api/venues/all',
+                type: 'GET',
+                success: function (data) {
+                    allVenues = data || [];
+                    renderVenues(allVenues);
+                },
+                error: function () {
+                    Swal.fire('Lỗi', 'Không thể tải danh sách cơ sở thể thao!', 'error');
+                }
+            });
+        }
+
+        function renderVenues(venues) {
+            $('#totalVenuesCount').text(venues.length);
+            const container = $('#venuesGridContainer');
+            container.empty();
+
+            if (venues.length === 0) {
+                const query = ($('#searchVenueInput').val() || '').trim();
+                const msg = query
+                    ? `Không tìm thấy cơ sở nào phù hợp với từ khóa "<strong>${query}</strong>".`
+                    : 'Chưa có cơ sở nào. Nhấn "Thêm cơ sở mới" để bắt đầu.';
+                container.append(`
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted">${msg}</p>
+                </div>
+            `);
+                return;
+            }
+
+            venues.forEach(v => {
+                const amenitiesList = v.amenities ? v.amenities.split(',') : [];
+                const amenitiesBadges = amenitiesList.map(a => `<span class="amenity-tag">${a.trim()}</span>`).join('');
+                const sportsList = v.sportsAvailable && v.sportsAvailable.length > 0 ? v.sportsAvailable.join(', ') : 'Đang cập nhật';
+
+                const html = `
+                <div class="col-md-6 col-lg-4 venue-item mb-4 d-flex align-items-stretch" data-search="${(v.name + ' ' + v.address).toLowerCase()}">
+                    <div class="venue-card shadow-sm w-100 d-flex flex-column">
+                        <div class="venue-thumb mb-3 overflow-hidden rounded position-relative" style="height: 150px; background: #e2e8f0;">
+                            <img src="${v.avatarUrl || 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=600&q=80'}" 
+                                 class="w-100 h-100" style="object-fit: cover;" alt="${v.name}"
+                                 onerror="this.src='https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=600&q=80'">
+                            <span class="badge ${v.status === 'ACTIVE' ? 'badge-success' : 'badge-secondary'} position-absolute" style="top: 10px; right: 10px; padding: 5px 10px; border-radius: 12px; font-size: 11px;">
+                                ${v.status === 'ACTIVE' ? 'Hoạt động' : 'Tạm dừng'}
+                            </span>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="venue-title mb-1 font-weight-bold" style="font-size: 1.1rem;">${v.name}</div>
+                            <div class="venue-address mb-2 text-muted small">
+                                <i class="fe fe-map-pin mr-1 text-danger"></i> ${v.address}
+                            </div>
+                            <div class="mb-2 small text-muted">
+                                <i class="fe fe-phone mr-1 text-success"></i> ${v.phone || 'Chưa có SĐT'}
+                            </div>
+                            <div class="mb-2 small" style="min-height: 24px;">
+                                <span class="text-dark font-weight-bold">Môn hỗ trợ: </span>
+                                <span class="text-primary font-weight-bold">${sportsList}</span>
+                            </div>
+                            <div class="mb-2 small">
+                                <span class="text-dark font-weight-bold">Quy mô: </span>
+                                <span class="badge ${v.availableCourtsCount > 0 ? 'badge-info' : 'badge-light border'} font-weight-bold">
+                                    <i class="fe fe-layers mr-1"></i>${v.availableCourtsCount || 0} sân bóng
+                                </span>
+                            </div>
+                            <div class="mb-3" style="min-height: 40px;">
+                                ${amenitiesBadges}
+                            </div>
+                        </div>
+                        <div class="venue-footer d-flex justify-content-between align-items-center pt-2 mt-auto border-top">
+                            <div>
+                                <a href="${(v.latitude && v.longitude) ? `https://www.google.com/maps?q=${v.latitude},${v.longitude}` : (v.mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((v.name ? v.name + ', ' : '') + v.address)))}" target="_blank" class="text-success small font-weight-bold">
+                                    <i class="fe fe-map mr-1"></i> Bản đồ
+                                </a>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-success mr-1" onclick="openManageCourtsModal(${v.id}, '${(v.name || '').replace(/'/g, "\\'")}', '${(v.address || '').replace(/'/g, "\\'")}')" title="Quản lý các sân của cơ sở">
+                                    <i class="fe fe-grid mr-1"></i> Quản lý sân
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary mr-1" onclick="editVenue(${v.id})" title="Chỉnh sửa">
+                                    <i class="fe fe-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteVenue(${v.id}, ${v.availableCourtsCount || 0}, '${(v.name || '').replace(/'/g, "\\'")}')" title="Xóa">
+                                    <i class="fe fe-trash-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+                container.append(html);
+            });
+        }
+
+        function filterVenues() {
+            const rawQuery = ($('#searchVenueInput').val() || '').trim();
+            const query = rawQuery.toLowerCase();
+
+            if (!query) {
+                renderVenues(allVenues);
+                return;
+            }
+
+            const normalize = str => (str || '')
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase();
+
+            const normQuery = normalize(query);
+
+            const filtered = allVenues.filter(v => {
+                const name = (v.name || '').toLowerCase();
+                const address = (v.address || '').toLowerCase();
+                const phone = (v.phone || '').toLowerCase();
+                const amenities = (v.amenities || '').toLowerCase();
+                const sports = Array.isArray(v.sportsAvailable) ? v.sportsAvailable.join(' ').toLowerCase() : '';
+
+                return name.includes(query) ||
+                    address.includes(query) ||
+                    phone.includes(query) ||
+                    amenities.includes(query) ||
+                    sports.includes(query) ||
+                    normalize(name).includes(normQuery) ||
+                    normalize(address).includes(normQuery) ||
+                    normalize(sports).includes(normQuery);
+            });
+
+            renderVenues(filtered);
+        }
+
+        function previewSelectedVenueImage(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                $('#selectedFileName').text(file.name);
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#venueAvatarPreview').attr('src', e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function previewVenueAvatarUrl(url) {
+            if (url && url.trim()) {
+                $('#venueAvatarPreview').attr('src', url.trim());
+            } else {
+                $('#venueAvatarPreview').attr('src', 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=600&q=80');
+            }
+        }
+
+        let cachedProvinces = [];
+        let cachedWardsMap = {};
+
+        let venuePickerMap = null;
+        let venuePickerMarker = null;
+        let geocodeDebounceTimer = null;
+        const DEFAULT_LAT = 21.0339;
+        const DEFAULT_LNG = 105.7863;
+
+        function initVenueMapPicker(initialLat, initialLng) {
+            const lat = initialLat || DEFAULT_LAT;
+            const lng = initialLng || DEFAULT_LNG;
+
+            const mapContainer = document.getElementById('venueMapPicker');
+            if (!mapContainer) return;
+
+            if (!venuePickerMap) {
+                venuePickerMap = L.map('venueMapPicker', {
+                    center: [lat, lng],
+                    zoom: 16,
+                    zoomControl: true
+                });
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '© OpenStreetMap'
+                }).addTo(venuePickerMap);
+
+                const shopeeIcon = L.divIcon({
+                    className: 'custom-shopee-marker',
+                    html: `
+                    <div class="shopee-pin-container">
+                        <div class="shopee-pin-body"></div>
+                        <div class="shopee-pin-shadow"></div>
+                    </div>
+                `,
+                    iconSize: [36, 46],
+                    iconAnchor: [18, 44]
+                });
+
+                venuePickerMarker = L.marker([lat, lng], {
+                    icon: shopeeIcon,
+                    draggable: true
+                }).addTo(venuePickerMap);
+
+                venuePickerMarker.on('dragend', function (e) {
+                    const pos = e.target.getLatLng();
+                    updatePickerCoords(pos.lat, pos.lng);
+                });
+
+                venuePickerMap.on('click', function (e) {
+                    const clickLat = e.latlng.lat;
+                    const clickLng = e.latlng.lng;
+                    venuePickerMarker.setLatLng([clickLat, clickLng]);
+                    venuePickerMap.panTo([clickLat, clickLng]);
+                    updatePickerCoords(clickLat, clickLng);
+                });
+            } else {
+                venuePickerMap.setView([lat, lng], 16);
+                venuePickerMarker.setLatLng([lat, lng]);
+            }
+
+            updatePickerCoords(lat, lng);
+
+            setTimeout(function () {
+                if (venuePickerMap) {
+                    venuePickerMap.invalidateSize();
+                }
+            }, 250);
+        }
+
+        function updatePickerCoords(lat, lng) {
+            const fixedLat = parseFloat(lat).toFixed(6);
+            const fixedLng = parseFloat(lng).toFixed(6);
+            $('#venueLatitude').val(fixedLat);
+            $('#venueLongitude').val(fixedLng);
+            $('#mapPickerCoords').text(`Tọa độ: ${parseFloat(fixedLat).toFixed(4)}, ${parseFloat(fixedLng).toFixed(4)}`);
+
+            // Tự động đồng bộ link Google Maps nếu ô link đang trống hoặc là link google maps dạng tọa độ
+            const gmapsUrl = `https://www.google.com/maps?q=${fixedLat},${fixedLng}`;
+            const currentMapUrl = $('#venueMapUrl').val().trim();
+            if (!currentMapUrl || currentMapUrl.includes('google.com/maps?q=')) {
+                $('#venueMapUrl').val(gmapsUrl);
+            }
+        }
+
+        function geocodeCurrentAddress(isManual) {
+            const address = $('#venueAddress').val() ? $('#venueAddress').val().trim() : '';
+            if (!address) return;
+
+            if (isManual) {
+                $('#mapPickerCoords').html('<i class="fe fe-loader fe-spin mr-1 text-danger"></i> Đang tìm vị trí trên bản đồ...');
+            }
+
+            clearTimeout(geocodeDebounceTimer);
+            const delay = isManual ? 0 : 700;
+
+            geocodeDebounceTimer = setTimeout(function () {
+                // 1. Thử tìm qua Photon geocoder (OpenStreetMap, tốc độ cao)
+                $.ajax({
+                    url: `https://photon.komoot.io/api/?q=${encodeURIComponent(address)}&limit=1`,
+                    type: 'GET',
+                    timeout: 5000,
+                    success: function (res) {
+                        if (res && res.features && res.features.length > 0) {
+                            const coords = res.features[0].geometry.coordinates; // [lng, lat]
+                            applyGeocodedLocation(coords[1], coords[0]);
+                        } else {
+                            fallbackNominatim(address);
+                        }
+                    },
+                    error: function () {
+                        fallbackNominatim(address);
+                    }
+                });
+            }, delay);
+        }
+
+        function fallbackNominatim(address) {
+            $.ajax({
+                url: `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`,
+                type: 'GET',
+                headers: { 'User-Agent': 'LockPitchSportApp/1.0' },
+                timeout: 5000,
+                success: function (res) {
+                    if (res && res.length > 0) {
+                        const lat = parseFloat(res[0].lat);
+                        const lng = parseFloat(res[0].lon);
+                        applyGeocodedLocation(lat, lng);
+                    } else {
+                        fallbackBroadAddress();
+                    }
+                },
+                error: function () {
+                    fallbackBroadAddress();
+                }
+            });
+        }
+
+        function fallbackBroadAddress() {
+            const wardName = $('#venueWardSelect option:selected').data('name') || '';
+            const provName = $('#venueProvinceSelect option:selected').data('name') || '';
+            if (!provName) return;
+
+            const broadQuery = (wardName ? (wardName + ', ') : '') + provName;
+            $.ajax({
+                url: `https://photon.komoot.io/api/?q=${encodeURIComponent(broadQuery)}&limit=1`,
+                type: 'GET',
+                timeout: 5000,
+                success: function (res) {
+                    if (res && res.features && res.features.length > 0) {
+                        const coords = res.features[0].geometry.coordinates;
+                        applyGeocodedLocation(coords[1], coords[0]);
+                    }
+                }
+            });
+        }
+
+        function applyGeocodedLocation(lat, lng) {
+            if (venuePickerMap && venuePickerMarker) {
+                venuePickerMarker.setLatLng([lat, lng]);
+                venuePickerMap.flyTo([lat, lng], 16, { duration: 1.2 });
+                updatePickerCoords(lat, lng);
+            }
+        }
+
+        function loadProvincesApi(callback) {
+            if (cachedProvinces && cachedProvinces.length > 0) {
+                renderProvinceSelect();
+                if (typeof callback === 'function') callback();
+                return;
+            }
+
+            $('#venueProvinceSelect').html('<option value="">Đang tải danh sách tỉnh thành...</option>');
+
+            $.ajax({
+                url: 'https://provinces.open-api.vn/api/v2/p/',
+                type: 'GET',
+                timeout: 10000,
+                success: function (data) {
+                    cachedProvinces = data || [];
+                    renderProvinceSelect();
+                    if (typeof callback === 'function') callback();
+                },
+                error: function () {
+                    console.warn('Không thể tải API v2 tỉnh/thành từ provinces.open-api.vn');
+                    cachedProvinces = [
+                        { code: 1, name: 'Thành phố Hà Nội' },
+                        { code: 79, name: 'Thành phố Hồ Chí Minh' },
+                        { code: 31, name: 'Thành phố Hải Phòng' },
+                        { code: 48, name: 'Thành phố Đà Nẵng' },
+                        { code: 46, name: 'Thành phố Huế' },
+                        { code: 92, name: 'Thành phố Cần Thơ' }
+                    ];
+                    renderProvinceSelect();
+                    if (typeof callback === 'function') callback();
+                }
+            });
+        }
+
+        function renderProvinceSelect() {
+            const select = $('#venueProvinceSelect');
+            const currentVal = select.val();
+            select.empty();
+            select.append('<option value="">-- Chọn Tỉnh / Thành phố --</option>');
+            cachedProvinces.forEach(p => {
+                select.append(`<option value="${p.code}" data-name="${p.name}">${p.name}</option>`);
+            });
+            if (currentVal) {
+                select.val(currentVal);
+            }
+        }
+
+        function loadWardsByProvince(provinceCode, selectedWardName, callback) {
+            const wardSelect = $('#venueWardSelect');
+            if (!provinceCode) {
+                wardSelect.empty().append('<option value="">-- Chọn Phường / Xã --</option>');
+                $('#venueWard').val('');
+                if (typeof callback === 'function') callback();
+                return;
+            }
+
+            if (cachedWardsMap[provinceCode]) {
+                renderWardSelect(cachedWardsMap[provinceCode], selectedWardName);
+                if (typeof callback === 'function') callback();
+                return;
+            }
+
+            wardSelect.empty().append('<option value="">Đang tải danh sách phường/xã...</option>');
+            wardSelect.prop('disabled', true);
+
+            $.ajax({
+                url: `https://provinces.open-api.vn/api/v2/p/${provinceCode}?depth=2`,
+                type: 'GET',
+                timeout: 10000,
+                success: function (res) {
+                    wardSelect.prop('disabled', false);
+                    const wards = (res && res.wards) ? res.wards : [];
+                    cachedWardsMap[provinceCode] = wards;
+                    renderWardSelect(wards, selectedWardName);
+                    if (typeof callback === 'function') callback();
+                },
+                error: function () {
+                    wardSelect.prop('disabled', false);
+                    wardSelect.empty().append('<option value="">-- Không thể tải danh sách phường/xã --</option>');
+                    if (typeof callback === 'function') callback();
+                }
+            });
+        }
+
+        function renderWardSelect(wards, selectedWardName) {
+            const wardSelect = $('#venueWardSelect');
+            wardSelect.empty();
+            wardSelect.append('<option value="">-- Chọn Phường / Xã --</option>');
+
+            let foundCode = '';
+            wards.forEach(w => {
+                const isMatch = selectedWardName && (
+                    w.name.toLowerCase() === selectedWardName.toLowerCase() ||
+                    w.name.toLowerCase().includes(selectedWardName.toLowerCase()) ||
+                    selectedWardName.toLowerCase().includes(w.name.toLowerCase())
+                );
+                if (isMatch && !foundCode) {
+                    foundCode = w.code;
+                }
+                wardSelect.append(`<option value="${w.code}" data-name="${w.name}">${w.name}</option>`);
+            });
+
+            if (foundCode) {
+                wardSelect.val(foundCode);
+                const matchedName = wardSelect.find(`option[value="${foundCode}"]`).data('name');
+                $('#venueWard').val(matchedName || selectedWardName);
+            } else if (selectedWardName) {
+                wardSelect.append(`<option value="custom" data-name="${selectedWardName}" selected>${selectedWardName}</option>`);
+                $('#venueWard').val(selectedWardName);
+            }
+        }
+
+        function onProvinceChange() {
+            const provinceCode = $('#venueProvinceSelect').val();
+            const provinceName = $('#venueProvinceSelect option:selected').data('name') || '';
+            $('#venueProvince').val(provinceName);
+            $('#venueWard').val('');
+
+            loadWardsByProvince(provinceCode, '', function () {
+                autoAssembleAddress();
+            });
+        }
+
+        function onWardChange() {
+            const wardName = $('#venueWardSelect option:selected').data('name') || '';
+            $('#venueWard').val(wardName);
+            autoAssembleAddress();
+        }
+
+        function autoAssembleAddress() {
+            const street = $('#venueStreet').val() ? $('#venueStreet').val().trim() : '';
+            const wardName = $('#venueWard').val() ? $('#venueWard').val().trim() : ($('#venueWardSelect option:selected').data('name') || '');
+            const provinceName = $('#venueProvince').val() ? $('#venueProvince').val().trim() : ($('#venueProvinceSelect option:selected').data('name') || '');
+
+            const parts = [];
+            if (street) parts.push(street);
+            if (wardName) parts.push(wardName);
+            if (provinceName) parts.push(provinceName);
+
+            if (parts.length > 0) {
+                $('#venueAddress').val(parts.join(', '));
+                geocodeCurrentAddress(false);
+            }
+        }
+
+        function openAddVenueModal() {
+            $('#venueId').val('');
+            $('#venueName').val('');
+            $('#venuePhone').val('');
+            $('#venueStreet').val('');
+            $('#venueAddress').val('');
+            $('#venueProvince').val('Thành phố Hà Nội');
+            $('#venueDistrict').val('');
+            $('#venueWard').val('');
+            $('#venueMapUrl').val('');
+            $('#venueLatitude').val(DEFAULT_LAT);
+            $('#venueLongitude').val(DEFAULT_LNG);
+            $('#venueAvatarUrl').val('');
+            $('#venueAvatarFile').val('');
+            $('#selectedFileName').text('Chưa chọn tệp mới');
+            $('#venueAvatarPreview').attr('src', 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=600&q=80');
+            $('#venueAmenities').val('');
+            $('#venueDescription').val('');
+            $('#venueStatus').val('ACTIVE');
+            $('#venueModalLabel').text('Thêm cơ sở thể thao');
+
+            initVenueMapPicker(DEFAULT_LAT, DEFAULT_LNG);
+
+            // Mặc định chọn Hà Nội và tải danh sách phường xã
+            loadProvincesApi(function () {
+                let haNoiCode = 1;
+                const found = cachedProvinces.find(p => p.name.includes('Hà Nội'));
+                if (found) haNoiCode = found.code;
+
+                $('#venueProvinceSelect').val(haNoiCode);
+                $('#venueProvince').val(found ? found.name : 'Thành phố Hà Nội');
+                loadWardsByProvince(haNoiCode, '', function () {
+                    geocodeCurrentAddress(false);
+                });
+            });
+
+            $('#venueModal').modal('show');
+        }
+
+        function editVenue(id) {
+            const venue = allVenues.find(v => v.id === id);
+            if (!venue) return;
+
+            $('#venueId').val(venue.id);
+            $('#venueName').val(venue.name);
+            $('#venuePhone').val(venue.phone);
+            $('#venueAddress').val(venue.address);
+            $('#venueProvince').val(venue.province || '');
+            $('#venueDistrict').val(venue.district || '');
+            $('#venueWard').val(venue.ward || '');
+            $('#venueMapUrl').val(venue.mapUrl || '');
+            $('#venueAvatarUrl').val(venue.avatarUrl || '');
+            $('#venueAvatarFile').val('');
+            $('#selectedFileName').text('Chưa chọn tệp mới');
+            $('#venueAvatarPreview').attr('src', venue.avatarUrl || 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=600&q=80');
+            $('#venueAmenities').val(venue.amenities || '');
+            $('#venueDescription').val(venue.description || '');
+            $('#venueStatus').val(venue.status || 'ACTIVE');
+            $('#venueModalLabel').text('Cập nhật cơ sở thể thao');
+
+            // Tách số nhà / đường từ địa chỉ hiện tại nếu có
+            let streetVal = '';
+            if (venue.address) {
+                const parts = venue.address.split(',');
+                if (parts.length > 1) {
+                    streetVal = parts[0].trim();
+                } else {
+                    streetVal = venue.address;
+                }
+            }
+            $('#venueStreet').val(streetVal);
+
+            // Khởi tạo vị trí ghim map
+            let lat = venue.latitude;
+            let lng = venue.longitude;
+            if ((!lat || !lng) && venue.mapUrl) {
+                const coordMatch = venue.mapUrl.match(/@([0-9.-]+),([0-9.-]+)/) || venue.mapUrl.match(/!3d([0-9.-]+)!4d([0-9.-]+)/) || venue.mapUrl.match(/q=([0-9.-]+),([0-9.-]+)/);
+                if (coordMatch) {
+                    lat = parseFloat(coordMatch[1]);
+                    lng = parseFloat(coordMatch[2]);
+                }
+            }
+            $('#venueLatitude').val(lat || '');
+            $('#venueLongitude').val(lng || '');
+            initVenueMapPicker(lat || DEFAULT_LAT, lng || DEFAULT_LNG);
+
+            // Binding Tỉnh/Thành phố và Phường/Xã
+            loadProvincesApi(function () {
+                let matchedProvinceCode = null;
+                if (venue.province) {
+                    const targetProv = venue.province.toLowerCase().replace(/thành phố |tỉnh /g, '').trim();
+                    const foundProv = cachedProvinces.find(p =>
+                        p.name.toLowerCase().includes(targetProv) || targetProv.includes(p.name.toLowerCase())
+                    );
+                    if (foundProv) {
+                        matchedProvinceCode = foundProv.code;
+                        $('#venueProvinceSelect').val(matchedProvinceCode);
+                        $('#venueProvince').val(foundProv.name);
+                    }
+                }
+
+                if (matchedProvinceCode) {
+                    loadWardsByProvince(matchedProvinceCode, venue.ward || '');
+                } else {
+                    $('#venueProvinceSelect').val('');
+                    $('#venueWardSelect').empty().append('<option value="">-- Chọn Phường / Xã --</option>');
+                }
+
+                if (!lat || !lng) {
+                    geocodeCurrentAddress(false);
+                }
+            });
+
+            $('#venueModal').modal('show');
+        }
+
+        function closeVenueModal() {
+            const modalEl = document.getElementById('venueModal');
+            if (window.bootstrap && bootstrap.Modal) {
+                const modalInstance = bootstrap.Modal.getInstance(modalEl);
+                if (modalInstance) {
+                    modalInstance.hide();
+                }
+            }
+            $('#venueModal').modal('hide');
+            $('.modal-backdrop').remove();
+            $('body').removeClass('modal-open').css('overflow', '');
+        }
+
+        async function saveVenue() {
+            const id = $('#venueId').val();
+            const name = $('#venueName').val().trim();
+            const address = $('#venueAddress').val().trim();
+            const phone = $('#venuePhone').val() ? $('#venuePhone').val().trim() : '';
+            let mapUrl = $('#venueMapUrl').val().trim();
+
+            if (!name || !address) {
+                Swal.fire('Cảnh báo', 'Vui lòng nhập tên và địa chỉ cơ sở!', 'warning');
+                return;
+            }
+
+            if (name.length < 3 || name.length > 100) {
+                Swal.fire('Cảnh báo', 'Tên cơ sở thể thao phải có độ dài từ 3 đến 100 ký tự!', 'warning');
+                $('#venueName').focus();
+                return;
+            }
+
+            // Kiểm tra trùng tên cơ sở
+            const dupVenue = allVenues.find(v => v.name && v.name.trim().toLowerCase() === name.toLowerCase() && String(v.id) !== String(id));
+            if (dupVenue) {
+                Swal.fire('Cảnh báo', `Tên cơ sở "${name}" đã tồn tại trong danh sách!`, 'warning');
+                $('#venueName').focus();
+                return;
+            }
+
+            // Kiểm tra định dạng số điện thoại
+            if (phone && !/^(03|05|07|08|09)[0-9]{8}$/.test(phone)) {
+                Swal.fire('Cảnh báo', 'Số điện thoại cơ sở không đúng định dạng (gồm 10 chữ số bắt đầu bằng 03, 05, 07, 08, 09)!', 'warning');
+                $('#venuePhone').focus();
+                return;
+            }
+
+            // Tự động bóc tách src nếu dán thẻ iframe
+            if (mapUrl.includes('<iframe') && mapUrl.includes('src=')) {
+                const match = mapUrl.match(/src=["']([^"']+)["']/i);
+                if (match && match[1]) {
+                    mapUrl = match[1];
+                }
+            }
+
+            // Đọc lat/lng từ map picker hoặc URL Google Maps
+            let lat = $('#venueLatitude').val() ? parseFloat($('#venueLatitude').val()) : null;
+            let lng = $('#venueLongitude').val() ? parseFloat($('#venueLongitude').val()) : null;
+
+            if ((!lat || !lng) && mapUrl) {
+                const coordMatch = mapUrl.match(/@([0-9.-]+),([0-9.-]+)/) || mapUrl.match(/!3d([0-9.-]+)!4d([0-9.-]+)/) || mapUrl.match(/q=([0-9.-]+),([0-9.-]+)/);
+                if (coordMatch) {
+                    lat = parseFloat(coordMatch[1]);
+                    lng = parseFloat(coordMatch[2]);
+                }
+            }
+
+            // Nếu người dùng chưa có link map nhưng đã có tọa độ ghim -> Tự động sinh link Google Maps
+            if (!mapUrl && lat && lng) {
+                mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+            }
+
+            let finalAvatarUrl = $('#venueAvatarUrl').val().trim();
+
+            // Nếu người dùng chọn file ảnh từ máy tính -> Upload trước lên Cloudinary
+            const fileInput = document.getElementById('venueAvatarFile');
+            if (fileInput && fileInput.files && fileInput.files[0]) {
+                Swal.fire({
+                    title: 'Đang tải ảnh lên...',
+                    text: 'Vui lòng đợi trong giây lát',
+                    allowOutsideClick: false,
+                    didOpen: () => { Swal.showLoading(); }
+                });
+
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+
+                try {
+                    const uploadRes = await $.ajax({
+                        url: '/api/venues/upload-avatar',
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false
+                    });
+                    if (uploadRes && uploadRes.url) {
+                        finalAvatarUrl = uploadRes.url;
+                    }
+                } catch (err) {
+                    Swal.fire('Lỗi', 'Không thể tải ảnh lên hệ thống! ' + (err.responseJSON ? err.responseJSON.error : ''), 'error');
+                    return;
+                }
+            }
+
+            const provinceVal = $('#venueProvinceSelect option:selected').data('name') || $('#venueProvince').val().trim();
+            const wardVal = $('#venueWardSelect option:selected').data('name') || $('#venueWard').val().trim();
+
+            const payload = {
+                name: name,
+                phone: $('#venuePhone').val().trim(),
+                address: address,
+                province: provinceVal,
+                district: '', // Mô hình hành chính 2 cấp mới (không có quận huyện)
+                ward: wardVal,
+                mapUrl: mapUrl,
+                avatarUrl: finalAvatarUrl,
+                latitude: lat,
+                longitude: lng,
+                amenities: $('#venueAmenities').val().trim(),
+                description: $('#venueDescription').val().trim(),
+                status: $('#venueStatus').val()
+            };
+
+            const isUpdate = id && id !== '';
+            const url = isUpdate ? `/api/venues/${id}` : '/api/venues';
+            const method = isUpdate ? 'PUT' : 'POST';
+
+            $.ajax({
+                url: url,
+                type: method,
+                contentType: 'application/json',
+                data: JSON.stringify(payload),
+                success: function () {
+                    closeVenueModal();
+                    Swal.fire('Thành công', isUpdate ? 'Cập nhật cơ sở và ảnh thành công!' : 'Thêm mới cơ sở thành công!', 'success');
+                    loadVenues();
+                },
+                error: function (xhr) {
+                    const errMsg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Đã có lỗi xảy ra khi lưu cơ sở!';
+                    Swal.fire('Lỗi', errMsg, 'error');
+                }
+            });
+        }
+
+        function deleteVenue(id, courtsCount, venueName) {
+            if (courtsCount > 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Không thể xóa cơ sở!',
+                    html: `Cơ sở <b>"${venueName || ''}"</b> hiện đang có <b>${courtsCount}</b> sân bóng thuộc quyền quản lý.<br><br>Vui lòng chuyển hoặc xóa toàn bộ các sân bóng thuộc cơ sở này trước khi xóa cơ sở!`,
+                    confirmButtonText: 'Đã hiểu'
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: 'Xác nhận xóa?',
+                text: `Bạn có chắc chắn muốn xóa cơ sở "${venueName || ''}"?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Đồng ý xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `/api/venues/${id}`,
+                        type: 'DELETE',
+                        success: function () {
+                            Swal.fire('Đã xóa', 'Đã xóa cơ sở thành công!', 'success');
+                            loadVenues();
+                        },
+                        error: function (xhr) {
+                            const errorMsg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Không thể xóa cơ sở!';
+                            Swal.fire('Không thể xóa!', errorMsg, 'error');
+                        }
+                    });
+                }
+            });
+        }
+
+        // =================
+        // QUẢN LÝ SÂN THỂ THAO TRỰC THUỘC CƠ SỞ (COURTS & SPORTS MANAGEMENT)
+        // =================
+        let allSports = [];
+        let allLoaiSans = [];
+
+        function openManageCourtsModal(venueId, venueName, venueAddress) {
+            $('#currentVenueId').val(venueId);
+            $('#currentVenueNameTitle').text(venueName);
+            $('#currentVenueAddressSubtitle').text(venueAddress);
+            $('#courtNameInput').val('');
+
+            loadSportsAndLoaiSans();
+            loadCourtsForVenue(venueId);
+            loadUnassignedCourts();
+
+            $('#modalManageCourts').modal('show');
+        }
+
+        function closeCourtsModal() {
+            $('#modalManageCourts').modal('hide');
+            $('.modal-backdrop').remove();
+            $('body').removeClass('modal-open').css('overflow', '');
+            loadVenues();
+        }
+
+        function loadSportsAndLoaiSans() {
+            if (allSports.length === 0) {
+                $.ajax({
+                    url: '/api/sports/all',
+                    type: 'GET',
+                    success: function (data) {
+                        allSports = data || [];
+                        populateSportSelect();
+                    }
+                });
+            } else {
+                populateSportSelect();
+            }
+
+            if (allLoaiSans.length === 0) {
+                $.ajax({
+                    url: '/loai-san/hien-thi',
+                    type: 'GET',
+                    success: function (data) {
+                        allLoaiSans = data || [];
+                        onSportChangeForAddCourt();
+                    }
+                });
+            }
+        }
+
+        function populateSportSelect() {
+            const sportSelect = $('#courtSportSelect');
+            sportSelect.empty().append('<option value="">-- Chọn môn thể thao --</option>');
+            allSports.forEach(s => {
+                const isUrl = (s.icon || '').startsWith('http') || (s.icon || '').startsWith('/');
+                const iconStr = isUrl ? '' : (s.icon ? ' ' + s.icon : '');
+                sportSelect.append(`<option value="${s.id}">${s.name}${iconStr}</option>`);
+            });
+            if (allSports.length > 0) {
+                sportSelect.val(allSports[0].id);
+                onSportChangeForAddCourt();
+            }
+        }
+
+        function onSportChangeForAddCourt() {
+            const sportId = parseInt($('#courtSportSelect').val());
+            const typeSelect = $('#courtTypeSelect');
+            typeSelect.empty().append('<option value="">-- Chọn loại sân --</option>');
+
+            const filteredTypes = allLoaiSans.filter(ls => ls.idSport === sportId || (!ls.idSport && sportId === 1));
+            if (filteredTypes.length > 0) {
+                filteredTypes.forEach(t => {
+                    typeSelect.append(`<option value="${t.id}">${t.tenLoaiSan}</option>`);
+                });
+                typeSelect.val(filteredTypes[0].id);
+            } else {
+                typeSelect.append('<option value="" disabled>Chưa có loại sân cho môn này</option>');
+            }
+        }
+
+        function loadCourtsForVenue(venueId) {
+            $('#courtsTableBody').html('<tr><td colspan="6" class="text-center py-3 text-muted">Đang tải danh sách sân</td></tr>');
+            $.ajax({
+                url: `/san-bong/findByVenue/${venueId}`,
+                type: 'GET',
+                success: function (data) {
+                    const courts = data || [];
+                    $('#courtsListCount').text(courts.length);
+                    const tbody = $('#courtsTableBody');
+                    tbody.empty();
+
+                    if (courts.length === 0) {
+                        tbody.append('<tr><td colspan="6" class="text-center py-4 text-muted">Cơ sở này hiện chưa có sân nào. Thêm sân mới ở khung phía trên!</td></tr>');
+                        return;
+                    }
+
+                    courts.forEach((c, index) => {
+                        const statusBadge = c.trangThai === 'Hoạt động'
+                            ? '<span class="badge custom-4">Hoạt động</span>'
+                            : '<span class="badge custom-3">Bảo trì</span>';
+
+                        const row = `
+                        <tr>
+                            <td class="text-center font-weight-bold text-muted">${index + 1}</td>
+                            <td><strong class="text-dark">${c.tenSanBong}</strong></td>
+                            <td><span class="badge" style="background: #e8f0fe !important; color: #1a73e8 !important; border: 1px solid #d2e3fc !important; border-radius: 9999px; padding: 4px 10px; font-size: 11.5px; font-weight: 600;">${c.tenSport || 'Thể thao'}</span></td>
+                            <td class="text-muted font-weight-semibold">${c.tenLoaiSan || 'Chưa phân loại'}</td>
+                            <td>${statusBadge}</td>
+                            <td class="text-center">
+                                <button class="btn btn-sm ${c.trangThai === 'Hoạt động' ? 'btn-outline-warning' : 'btn-outline-success'} mr-1"
+                                        onclick="toggleCourtStatus(${c.id}, '${c.trangThai}')" title="${c.trangThai === 'Hoạt động' ? 'Tạm ngưng hoạt động' : 'Kích hoạt hoạt động'}"
+                                        style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; padding: 0;">
+                                    <i class="fe ${c.trangThai === 'Hoạt động' ? 'fe-pause' : 'fe-play'}"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteCourt(${c.id})" title="Xóa sân"
+                                        style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; padding: 0;">
+                                    <i class="fe fe-trash-2"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                        tbody.append(row);
+                    });
+                },
+                error: function () {
+                    $('#courtsTableBody').html('<tr><td colspan="6" class="text-center text-danger py-3">Lỗi tải danh sách sân!</td></tr>');
+                }
+            });
+        }
+
+        function submitAddCourtToVenue() {
+            const venueId = parseInt($('#currentVenueId').val());
+            const sportId = parseInt($('#courtSportSelect').val());
+            const loaiSanId = parseInt($('#courtTypeSelect').val());
+            const tenSanBong = $('#courtNameInput').val().trim();
+
+            if (!sportId) {
+                Swal.fire('Cảnh báo', 'Vui lòng chọn Môn thể thao!', 'warning');
+                return;
+            }
+            if (!loaiSanId) {
+                Swal.fire('Cảnh báo', 'Vui lòng chọn Loại sân!', 'warning');
+                return;
+            }
+            if (!tenSanBong) {
+                Swal.fire('Cảnh báo', 'Vui lòng nhập Tên sân!', 'warning');
+                return;
+            }
+
+            const payload = {
+                tenSanBong: tenSanBong,
+                idLoaiSan: loaiSanId,
+                idVenue: venueId,
+                idSport: sportId,
+                trangThai: 'Hoạt động'
+            };
+
+            $.ajax({
+                url: '/san-bong',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(payload),
+                success: function () {
+                    $('#courtNameInput').val('');
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Thành công',
+                        text: `Đã thêm ${tenSanBong} vào cơ sở!`,
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                    loadCourtsForVenue(venueId);
+                },
+                error: function (xhr) {
+                    Swal.fire('Lỗi', 'Không thể thêm sân: ' + (xhr.responseText || 'Lỗi server'), 'error');
+                }
+            });
+        }
+
+        function loadUnassignedCourts() {
+            const select = $('#unassignedCourtsSelect');
+            select.empty().append('<option value="">-- Đang tải danh sách sân... --</option>');
+            $.ajax({
+                url: '/san-bong/hien-thi',
+                type: 'GET',
+                success: function (data) {
+                    select.empty().append('<option value="">-- Chọn sân cần gán vào cơ sở này --</option>');
+                    const unassigned = (data || []).filter(sb => !sb.idVenue || sb.idVenue === 0);
+                    if (unassigned.length === 0) {
+                        select.append('<option value="" disabled>Tất cả các sân hiện tại đều đã được gắn cơ sở!</option>');
+                    } else {
+                        unassigned.forEach(sb => {
+                            select.append(`<option value="${sb.id}">${sb.tenSanBong} (${sb.tenLoaiSan || 'Chưa phân loại'})</option>`);
+                        });
+                    }
+                }
+            });
+        }
+
+        function submitAssignExistingCourt() {
+            const courtId = parseInt($('#unassignedCourtsSelect').val());
+            const venueId = parseInt($('#currentVenueId').val());
+            if (!courtId) {
+                Swal.fire('Chưa chọn sân', 'Vui lòng chọn một sân trong danh sách!', 'warning');
+                return;
+            }
+
+            $.ajax({
+                url: `/san-bong/${courtId}`,
+                type: 'GET',
+                success: function (courtData) {
+                    courtData.idVenue = venueId;
+                    $.ajax({
+                        url: `/san-bong/${courtId}`,
+                        type: 'PUT',
+                        contentType: 'application/json',
+                        data: JSON.stringify(courtData),
+                        success: function () {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công',
+                                text: `Đã gán "${courtData.tenSanBong}" vào cơ sở này!`,
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+                            loadCourtsForVenue(venueId);
+                            loadUnassignedCourts();
+                            loadVenues();
+                        },
+                        error: function () {
+                            Swal.fire('Lỗi', 'Không thể gán sân vào cơ sở!', 'error');
+                        }
+                    });
+                },
+                error: function () {
+                    Swal.fire('Lỗi', 'Không tìm thấy thông tin sân bóng!', 'error');
+                }
+            });
+        }
+
+        function toggleCourtStatus(courtId, currentStatus) {
+            const nextStatus = (currentStatus === 'Hoạt động') ? 'Bảo trì' : 'Hoạt động';
+            $.ajax({
+                url: `/san-bong/updateTrangThai/${courtId}?status=${encodeURIComponent(nextStatus)}`,
+                type: 'PUT',
+                success: function () {
+                    const venueId = parseInt($('#currentVenueId').val());
+                    loadCourtsForVenue(venueId);
+                },
+                error: function () {
+                    Swal.fire('Lỗi', 'Không thể cập nhật trạng thái sân!', 'error');
+                }
+            });
+        }
+
+        function deleteCourt(courtId) {
+            Swal.fire({
+                title: 'Xóa sân này?',
+                text: 'Bạn có chắc chắn muốn xóa sân khỏi cơ sở?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `/san-bong/${courtId}`,
+                        type: 'DELETE',
+                        success: function () {
+                            Swal.fire('Đã xóa', 'Sân đã được xóa thành công!', 'success');
+                            const venueId = parseInt($('#currentVenueId').val());
+                            loadCourtsForVenue(venueId);
+                        },
+                        error: function (xhr) {
+                            const errorMsg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Không thể xóa sân!';
+                            Swal.fire('Không thể xóa!', errorMsg, 'error');
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

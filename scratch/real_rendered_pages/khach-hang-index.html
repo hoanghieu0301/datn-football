@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="headClient">
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="author" content="LockPitch">
+  <meta name="description" content="Hệ thống đặt sân thể thao trực tuyến, tìm kiếm và đặt lịch sân nhanh chóng">
+  <title>LockPitch - Hệ thống đặt sân thể thao</title>
+  <link rel="icon" href="/static/img/favicon.ico" type="image/x-icon">
+
+  <!-- Simple bar css -->
+  <link rel="stylesheet" href="/static/css/simplebar.css">
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons: Feather, FontAwesome, Bootstrap Icons -->
+  <link rel="stylesheet" href="/static/css/feather.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- SweetAlert2 và Toastify -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+  <!-- App Light CSS (Standard Layout & Components) -->
+  <link rel="stylesheet" href="/static/css/app-light.css" id="lightTheme">
+
+  <!-- Modern Enterprise Theme CSS (Loaded to guarantee exact font, cards, inputs, pills, tables) -->
+  <link rel="stylesheet" href="/static/css/modern-theme.css">
+
+  <!-- LockPitch Modern Client CSS (Client-specific adjustments) -->
+  <link rel="stylesheet" href="/static/client/css/modern-client.css">
+
+  <style>
+    /* Global scrollbar and baseline */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+
+    <style>
+        body { visibility: visible !important; opacity: 1 !important; display: block !important; }
+        #preloader, .loading-overlay { display: none !important; }
+        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; }
+        .main-content { margin-left: 250px; }
+    </style>
+    
+</head>
+
+<head>
+    <title>Đặt sân thể thao trực tuyến - LockPitch</title>
+    <style>
+        /* Hero section */
+        .portal-hero {
+            position: relative;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(22, 101, 52, 0.78) 100%),
+                        url('https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=1600&auto=format&fit=crop&q=80') center/cover no-repeat;
+            padding: 60px 0 68px 0;
+            color: #ffffff;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+            padding: 5px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #f0fdf4;
+            margin-bottom: 16px;
+        }
+        .hero-title {
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1.25;
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+        .hero-subtitle {
+            font-size: 15.5px;
+            color: rgba(255, 255, 255, 0.85);
+            max-width: 640px;
+            margin-bottom: 26px;
+            line-height: 1.5;
+        }
+
+        /* Floating Search Card */
+        .hero-search-card {
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 20px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .search-field-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .search-input-wrap {
+            position: relative;
+        }
+        .search-input-wrap i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 15px;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .search-input-wrap .form-control,
+        .search-input-wrap .form-select {
+            padding-left: 38px !important;
+            height: 46px !important;
+            border-radius: 10px !important;
+            border: 1px solid #cbd5e1 !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+        }
+        .search-input-wrap .form-control:focus,
+        .search-input-wrap .form-select:focus {
+            border-color: #16a34a !important;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15) !important;
+        }
+        .btn-search-hero {
+            height: 46px;
+            background-color: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .btn-search-hero:hover {
+            background-color: #15803d;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+        }
+
+        /* Location bar under search */
+        .hero-location-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+            font-size: 13.5px;
+            color: #ffffff;
+        }
+        .hero-loc-label {
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 500;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+        }
+        .hero-loc-value {
+            color: #fef08a !important; /* Radiant amber gold - ultra legible on dark green */
+            font-weight: 700;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 3px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(254, 240, 138, 0.35);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+            display: inline-block;
+            max-width: 320px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            vertical-align: middle;
+        }
+        .btn-hero-gps {
+            background: rgba(255, 255, 255, 0.16) !important;
+            border: 1px solid rgba(255, 255, 255, 0.5) !important;
+            color: #ffffff !important;
+            border-radius: 999px !important;
+            padding: 3px 12px !important;
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
+            backdrop-filter: blur(6px);
+            transition: all 0.2s ease;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+        .btn-hero-gps:hover {
+            background: rgba(255, 255, 255, 0.3) !important;
+            border-color: #ffffff !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+        .hero-trust-badges span {
+            color: #ffffff !important;
+            font-weight: 500;
+            font-size: 13.5px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+        }
+        .text-success-bright {
+            color: #4ade80 !important; /* Bright vivid emerald green */
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+        }
+
+        /* Sport categories section */
+        .sport-pill {
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+            transition: all 0.2s ease;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+        .sport-pill:hover {
+            border-color: #16a34a;
+            background: #f0fdf4;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(22, 163, 74, 0.1);
+        }
+        .sport-pill.active {
+            background: #16a34a;
+            color: #ffffff !important;
+            border-color: #15803d;
+            box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25);
+        }
+        .sport-pill.active .sport-name,
+        .sport-pill.active .sport-icon {
+            color: #ffffff !important;
+        }
+        .sport-icon {
+            font-size: 24px;
+            margin-bottom: 6px;
+            line-height: 1;
+            color: #16a34a;
+        }
+        .sport-name {
+            font-weight: 600;
+            font-size: 13.5px;
+            color: #1e293b;
+        }
+
+        /* Venue Cards */
+        .venue-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #ffffff;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            transition: all 0.25s ease;
+        }
+        .venue-card:hover {
+            transform: translateY(-3px);
+            border-color: #86efac;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+        }
+        .venue-card-img-wrap {
+            position: relative;
+            height: 185px;
+            overflow: hidden;
+            background-color: #e2e8f0;
+        }
+        .venue-card-img {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.3s ease;
+        }
+        .venue-card:hover .venue-card-img {
+            transform: scale(1.04);
+        }
+        .venue-distance-badge {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #ffffff;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+        }
+        .venue-rating-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ffffff;
+            color: #d97706;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        .venue-status-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #16a34a;
+            color: #ffffff;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Trust and Features Section */
+        .feature-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px 20px;
+            height: 100%;
+            transition: all 0.2s ease;
+        }
+        .feature-box:hover {
+            border-color: #86efac;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+        }
+        .feature-icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: #f0fdf4;
+            color: #16a34a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 14px;
+        }
+    </style>
+
+    <style>
+        body { visibility: visible !important; opacity: 1 !important; display: block !important; }
+        #preloader, .loading-overlay { display: none !important; }
+        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; }
+        .main-content { margin-left: 250px; }
+    </style>
+    
+</head>
+
+<body>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="contentHeaderClient">
+  <style>
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Modal Login & Auth Form Modern Polish */
+    .auth-input-modern {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #0f172a;
+      transition: all 0.15s ease;
+      background-color: #ffffff;
+      margin-top: 0.75rem;
+    }
+    .auth-input-modern:focus {
+      background-color: #ffffff;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+      outline: none;
+    }
+  </style>
+
+  <!-- SVG Symbols -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+    <symbol xmlns="http://www.w3.org/2000/svg" id="shopping-carriage" viewBox="0 0 24 24" fill="none">
+      <path d="M5 22H19C20.103 22 21 21.103 21 20V9C21 8.73478 20.8946 8.48043 20.7071 8.29289C20.5196 8.10536 20.2652 8 20 8H17V7C17 4.243 14.757 2 12 2C9.243 2 7 4.243 7 7V8H4C3.73478 8 3.48043 8.10536 3.29289 8.29289C3.10536 8.48043 3 8.73478 3 9V20C3 21.103 3.897 22 5 22ZM9 7C9 5.346 10.346 4 12 4C13.654 4 15 5.346 15 7V8H9V7ZM5 10H7V12H9V10H15V12H17V10H19L19.002 20H5V10Z" fill="black" />
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" id="quick-view" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M10 18a7.952 7.952 0 0 0 4.897-1.688l4.396 4.396l1.414-1.414l-4.396-4.396A7.952 7.952 0 0 0 18 10c0-4.411-3.589-8-8-8s-8 3.589-8 8s3.589 8 8 8zm0-14c3.309 0 6 2.691 6 6s-2.691 6-6 6s-6-2.691-6-6s2.691-6 6-6z" />
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" id="shopping-cart" viewBox="0 0 24 24" fill="none">
+      <path d="M21 4H2V6H4.3L7.582 15.025C7.79362 15.6029 8.1773 16.1021 8.68134 16.4552C9.18539 16.8083 9.78556 16.9985 10.401 17H19V15H10.401C9.982 15 9.604 14.735 9.461 14.342L8.973 13H18.246C19.136 13 19.926 12.402 20.169 11.549L21.962 5.275C22.0039 5.12615 22.0109 4.96962 21.9823 4.81763C21.9537 4.66565 21.8904 4.52234 21.7973 4.39889C21.7041 4.27544 21.5837 4.1752 21.4454 4.106C21.3071 4.0368 21.1546 4.00053 21 4ZM18.246 11H8.246L6.428 6H19.675L18.246 11Z" fill="black" />
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" id="close" viewBox="0 0 16 16">
+      <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z" />
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" id="user" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2a5 5 0 1 0 5 5a5 5 0 0 0-5-5zm0 8a3 3 0 1 1 3-3a3 3 0 0 1-3 3zm9 11v-1a7 7 0 0 0-7-7h-4a7 7 0 0 0-7 7v1h2v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1z" />
+    </symbol>
+  </svg>
+
+  <!-- Preloader -->
+  <div id="lpPreloader" class="preloader"
+       style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #ffffff; display: flex; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.3s ease, visibility 0.3s ease;">
+    <div class="d-flex flex-column align-items-center gap-2">
+      <div class="spinner-border text-success" role="status" style="width: 2.5rem; height: 2.5rem;"></div>
+      <span class="mt-2 text-muted fw-semibold" style="font-size: 0.95rem;">Đang tải LockPitch...</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      function dismissLpPreloader() {
+        var p = document.getElementById('lpPreloader') || document.querySelector('.preloader');
+        if (p && p.style.display !== 'none') {
+          p.style.opacity = '0';
+          p.style.pointerEvents = 'none';
+          setTimeout(function () {
+            if (p) p.style.display = 'none';
+          }, 350);
+        }
+      }
+      if (document.readyState === 'complete') {
+        dismissLpPreloader();
+      } else {
+        window.addEventListener('load', dismissLpPreloader);
+        document.addEventListener('DOMContentLoaded', function () {
+          setTimeout(dismissLpPreloader, 300);
+        });
+      }
+      // Safety fallback: Never block user screen longer than 1s under any circumstance
+      setTimeout(dismissLpPreloader, 1000);
+    })();
+  </script>
+
+  <!-- Terms Modal -->
+  <div class="modal fade" id="terms-modal" data-bs-keyboard="false" tabindex="-1" aria-hidden="true" style="z-index: 10000">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+      <div class="modal-content p-4" style="max-height: 85vh; border-radius: 8px;">
+        <div class="modal-header border-bottom pb-3">
+          <h5 class="modal-title fw-bold m-0 text-dark">Điều khoản sử dụng - LockPitch</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="overflow-y: auto; padding-right: 15px; font-size: 0.95rem; line-height: 1.7;">
+          <h6 class="fw-bold text-dark mt-2">1. Giới thiệu</h6>
+          <p class="text-muted">Chào mừng bạn đến với <strong>LockPitch</strong>. Trước khi sử dụng dịch vụ của chúng tôi, vui lòng đọc kỹ các điều khoản và điều kiện dưới đây. Việc bạn đăng ký tài khoản và sử dụng dịch vụ đồng nghĩa với việc bạn chấp thuận các điều khoản này.</p>
+
+          <h6 class="fw-bold text-dark mt-3">2. Điều kiện sử dụng</h6>
+          <ul class="text-muted ps-3">
+            <li>Cung cấp thông tin đăng ký chính xác, đầy đủ và cập nhật.</li>
+            <li>Sử dụng dịch vụ hợp pháp, không thực hiện hành vi gian lận hoặc phá hoại hệ thống.</li>
+            <li>Bảo mật tài khoản cá nhân và mật khẩu đăng nhập.</li>
+          </ul>
+
+          <h6 class="fw-bold text-dark mt-3">3. Quy định đặt sân và hủy lịch</h6>
+          <ul class="text-muted ps-3">
+            <li>Quý khách vui lòng đến đúng giờ đã đăng ký để đảm bảo quyền lợi thi đấu.</li>
+            <li>Việc hủy lịch hoặc hoàn cọc tuân theo chính sách khung giờ được quy định bởi từng cơ sở sân bóng.</li>
+          </ul>
+
+          <h6 class="fw-bold text-dark mt-3">4. Cam kết bảo mật thông tin</h6>
+          <p class="text-muted">LockPitch cam kết bảo mật tuyệt đối dữ liệu người dùng theo quy định pháp luật.</p>
+
+          <div class="mt-4 text-center">
+            <p class="mb-1 text-muted">Mọi thắc mắc vui lòng liên hệ:</p>
+            <p class="fw-bold text-success">support@lockpitch.vn</p>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-3 justify-content-center">
+          <button type="button" class="btn btn-success px-4 rounded-2" id="dongDKSD" data-bs-dismiss="modal">Đồng ý và đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Auth (Login, Register, Forgot Password) -->
+  <div class="modal fade" id="modallogin" tabindex="-1" aria-modal="true" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-md" role="document">
+      <div class="modal-content p-4" style="border-radius: 8px;">
+        <div class="modal-header border-0 pb-0 justify-content-between align-items-center">
+          <div>
+            <h4 id="titleModal" class="modal-title fw-bold text-dark mb-1">Đăng nhập</h4>
+            <p class="text-muted small mb-0">Truy cập hệ thống đặt sân LockPitch</p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body pt-3">
+          <div class="login-detail">
+            <div class="login-form p-0">
+              <form id="login-form">
+                <input id="customerName" type="text" name="customerName" placeholder="Họ và tên" class="auth-input-modern text-input">
+                <input id="userNameCustomer" type="text" name="usernameC" placeholder="Tên tài khoản" class="auth-input-modern text-input">
+                <input id="otp" type="text" name="otp" placeholder="Nhập mã OTP xác thực" class="auth-input-modern text-input">
+                <input id="userEmailCustomer" type="text" name="username" placeholder="Email đăng nhập" class="auth-input-modern text-input">
+                <input id="passCustomer" autocomplete="off" type="password" name="password" placeholder="Mật khẩu" class="auth-input-modern text-input">
+                <input id="confirm-password" autocomplete="off" type="password" name="confirm-password" placeholder="Nhập lại mật khẩu" class="auth-input-modern text-input">
+                <input id="phoneNumber" type="number" name="phoneNumber" placeholder="Số điện thoại liên hệ" class="auth-input-modern text-input">
+                
+                <div class="checkbox d-flex justify-content-between align-items-center mt-3" id="checkboxContainer">
+                  <div id="checkboxForm"></div>
+                  <p class="lost-password mb-0" id="forgotPass">
+                    <a class="text-success text-decoration-none fw-semibold small" href="#">Quên mật khẩu?</a>
+                  </p>
+                </div>
+              </form>
+
+              <div class="mt-4">
+                <button id="btnLogin" type="button" class="btn btn-success w-100 py-2 fw-semibold rounded-2">
+                  Đăng nhập
+                </button>
+              </div>
+            </div>
+
+            <div class="modal-footer border-0 mt-3 p-0 justify-content-center">
+              <p class="lost-password d-flex gap-2 small text-muted m-0">
+                <span id="textQuestion">Chưa có tài khoản?</span>
+                <a id="changeSign" class="text-success fw-bold text-decoration-none" href="#">Đăng ký ngay</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.1/dist/js.cookie.min.js"></script>
+  <script src="/static/client/js/customerLogin.js"></script>
+</div>
+
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<header id="header" class="site-header" th:fragment="headerClient">
+    <nav id="header-nav" class="navbar navbar-expand-lg py-2">
+        <div class="container-lg">
+            <!-- Brand logo -->
+            <a class="navbar-brand text-decoration-none" href="/static/khach-hang/trang-chu">
+                <span class="fw-bold fs-4 text-dark">Lock<span class="text-success">Pitch</span></span>
+            </a>
+
+            <!-- Mobile Offcanvas Toggler -->
+            <button class="navbar-toggler border-0 p-2 text-dark" type="button"
+                    data-bs-toggle="offcanvas" data-bs-target="#bdNavbar" aria-controls="bdNavbar" aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <i class="bi bi-list fs-3"></i>
+            </button>
+
+            <!-- Nav Links -->
+            <div class="offcanvas offcanvas-end" tabindex="-1" id="bdNavbar">
+                <div class="offcanvas-header px-4 pb-0">
+                    <a class="navbar-brand text-decoration-none" href="/static/khach-hang/trang-chu">
+                        <span class="fw-bold fs-4 text-dark">Lock<span class="text-success">Pitch</span></span>
+                    </a>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" data-bs-target="#bdNavbar"></button>
+                </div>
+                <div class="offcanvas-body">
+                    <ul id="navbar" class="navbar-nav justify-content-center align-items-center flex-grow-1">
+                        <li id="trangChu" class="nav-item">
+                            <a class="nav-link me-3 fw-medium" href="/static/khach-hang/trang-chu">Trang chủ</a>
+                        </li>
+                        <li id="danhSachSan" class="nav-item">
+                            <a class="nav-link me-3 fw-medium" href="/static/khach-hang/danh-sach-san">Danh sách sân</a>
+                        </li>
+                        <li id="noiquy" class="nav-item">
+                            <a class="nav-link me-3 fw-medium" href="/static/khach-hang-noi-quy3">Nội quy</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- User Menu Actions -->
+            <div class="user-items ps-0 ps-md-4">
+                <!-- Guest View: Đăng nhập và đăng ký -->
+                <div id="customerAuthGuest" class="align-items-center gap-2" style="display: none !important;">
+                    <button type="button" id="btnHeaderLogin" class="btn btn-outline-success btn-sm rounded-2 px-3 py-1 fw-medium">
+                        Đăng nhập
+                    </button>
+                    <button type="button" id="btnHeaderRegister" class="btn btn-success btn-sm rounded-2 px-3 py-1 fw-medium text-white">
+                        Đăng ký
+                    </button>
+                </div>
+
+                <!-- Logged-in View: Chào khách hàng và menu -->
+                <div id="customerAuthUser" class="align-items-center gap-2" style="display: none !important;">
+                    <ul class="d-flex justify-content-end list-unstyled align-items-center m-0" id="customerSider">
+                        <li class="nav-item d-flex align-items-center me-2" id="greetingContainer">
+                            <span class="text-muted small">Xin chào, <strong class="text-dark" id="userNameLabel">Khách hàng</strong></span>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a href="#" id="userMenuLink" class="btn btn-outline-secondary btn-sm rounded-2 py-1 px-2 text-dark text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person me-1"></i>
+                                <span class="d-none d-sm-inline">Tài khoản</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-2 py-2 mt-2" style="font-family: inherit;">
+                                <li>
+                                  <a href="/customer" class="dropdown-item py-2 px-3">Hồ sơ tài khoản</a>
+                                </li>
+                                <li>
+                                  <a href="/history-book" class="dropdown-item py-2 px-3">Lịch sử đặt sân</a>
+                                </li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li>
+                                  <a class="dropdown-item py-2 px-3 text-danger" href="/static/client/logout">Đăng xuất</a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.1/dist/js.cookie.min.js"></script>
+    <script src="/static/client/js/customerHeader.js"></script>
+</header>
+
+
+<!-- HERO BANNER -->
+<section class="portal-hero">
+    <div class="container">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-9">
+                <div class="hero-badge">
+                    <i class="bi bi-shield-check text-success"></i> Nền tảng đặt sân thể thao trực tuyến
+                </div>
+                <h1 class="hero-title">Tìm và đặt sân thể thao nhanh chóng</h1>
+                <p class="hero-subtitle mx-auto">
+                    Kết nối hơn 1.000 cụm sân bóng đá, cầu lông, tennis và pickleball trên toàn quốc. Tra cứu lịch trống theo thời gian thực và đặt sân dễ dàng.
+                </p>
+            </div>
+        </div>
+
+        <!-- SEARCH FORM CARD -->
+        <div class="row justify-content-center">
+            <div class="col-lg-11 col-xl-10">
+                <div class="hero-search-card">
+                    <form id="heroSearchForm" onsubmit="handleHeroSearch(event)">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-3">
+                                <div class="search-field-label">Môn thể thao</div>
+                                <div class="search-input-wrap">
+                                    <i class="bi bi-trophy"></i>
+                                    <select class="form-select form-control" id="heroSportSelect" onchange="onHeroSportChange(this.value)">
+                                        <option value="1">Bóng đá</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="search-field-label">Tên sân hoặc địa chỉ</div>
+                                <div class="search-input-wrap">
+                                    <i class="bi bi-search"></i>
+                                    <input type="text" class="form-control" id="heroKeywordInput" placeholder="Ví dụ: Sân Thủy Lợi, Chùa Bộc...">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="search-field-label">Khu vực quận, huyện</div>
+                                <div class="search-input-wrap">
+                                    <i class="bi bi-geo-alt"></i>
+                                    <input type="text" class="form-control" id="heroAreaInput" list="districtSuggestions" placeholder="Chọn khu vực..." autocomplete="off">
+                                    <datalist id="districtSuggestions">
+                                        <option value="Cầu Giấy, Hà Nội">
+                                        <option value="Thanh Xuân, Hà Nội">
+                                        <option value="Nam Từ Liêm, Hà Nội">
+                                        <option value="Mỹ Đình, Hà Nội">
+                                        <option value="Đống Đa, Hà Nội">
+                                        <option value="Ba Đình, Hà Nội">
+                                        <option value="Hai Bà Trưng, Hà Nội">
+                                        <option value="Hà Đông, Hà Nội">
+                                        <option value="Tây Hồ, Hà Nội">
+                                        <option value="Hoàng Mai, Hà Nội">
+                                        <option value="Quận 1, TP. Hồ Chí Minh">
+                                        <option value="Quận 7, TP. Hồ Chí Minh">
+                                        <option value="Bình Thạnh, TP. Hồ Chí Minh">
+                                    </datalist>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn-search-hero w-100" id="btnHeroSearch">
+                                    <i class="bi bi-search"></i> Tìm kiếm
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- GPS and Quick location line -->
+                <div class="hero-location-bar">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <i class="bi bi-geo-alt-fill text-warning fs-6"></i>
+                        <span class="hero-loc-label">Khu vực của bạn: <strong id="currentAreaName" class="hero-loc-value">Hà Nội (Cầu Giấy)</strong></span>
+                        <button type="button" class="btn btn-sm btn-hero-gps" onclick="requestUserLocation(true)" id="btnGpsAction">
+                            <i class="bi bi-crosshair me-1"></i> <span id="gpsBtnText">Định vị GPS</span>
+                        </button>
+                    </div>
+                    <div class="d-none d-md-flex align-items-center gap-3 hero-trust-badges">
+                        <span><i class="bi bi-check-circle-fill text-success-bright me-1"></i> Giá minh bạch</span>
+                        <span><i class="bi bi-check-circle-fill text-success-bright me-1"></i> Lịch trống tức thì</span>
+                        <span><i class="bi bi-check-circle-fill text-success-bright me-1"></i> Không phí đặt chỗ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<div class="container my-5">
+    <!-- SPORT SELECTION -->
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <div>
+                <h5 class="fw-bold text-dark mb-1">Môn thể thao phổ biến</h5>
+                <p class="text-muted small mb-0">Chọn môn thể thao để hiển thị danh sách sân phù hợp</p>
+            </div>
+            <a href="/khach-hang/danh-sach-san" class="text-success small fw-semibold text-decoration-none">
+                Xem toàn bộ danh sách sân <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+        <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-7 g-3" id="sportsContainer">
+            <!-- Dynamic Sports will load here -->
+        </div>
+    </div>
+
+    <!-- NEARBY VENUES SECTION -->
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h4 class="fw-bold text-dark mb-1" id="nearbyTitle">
+                    Sân thể thao gần bạn
+                </h4>
+                <p class="text-muted small mb-0" id="nearbySubtitle">Sắp xếp theo khoảng cách từ vị trí hiện tại của bạn</p>
+            </div>
+            <a href="/khach-hang/danh-sach-san" class="btn btn-outline-success btn-sm px-3 py-2 fw-medium rounded-2">
+                Xem tất cả sân <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4" id="nearbyVenuesContainer">
+            <!-- Dynamic Venues will load here -->
+        </div>
+    </div>
+
+    <!-- VALUE PROPOSITIONS -->
+    <div class="pt-4 border-top">
+        <div class="text-center mb-4 pt-2">
+            <h5 class="fw-bold text-dark mb-1">Tại sao nên đặt sân trên LockPitch?</h5>
+            <p class="text-muted small mb-0">Hệ thống tiện lợi và an tâm dành cho cộng đồng thể thao</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="feature-box">
+                    <div class="feature-icon-wrap">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-2">Tìm sân gần nhất</h6>
+                    <p class="text-muted small mb-0">Tự động định vị và gợi ý các cụm sân có khoảng cách gần bạn nhất.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="feature-box">
+                    <div class="feature-icon-wrap">
+                        <i class="bi bi-calendar2-check"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-2">Lịch trống thời gian thực</h6>
+                    <p class="text-muted small mb-0">Theo dõi ca thi đấu còn trống chính xác, không lo bị trùng lịch.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="feature-box">
+                    <div class="feature-icon-wrap">
+                        <i class="bi bi-tag"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-2">Giá niêm yết minh bạch</h6>
+                    <p class="text-muted small mb-0">Bảng giá minh bạch theo từng khung giờ và loại sân từ ban quản lý.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="feature-box">
+                    <div class="feature-icon-wrap">
+                        <i class="bi bi-headset"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-2">Hỗ trợ chu đáo</h6>
+                    <p class="text-muted small mb-0">Đội ngũ hỗ trợ nhiệt tình, giải quyết thắc mắc đặt sân nhanh chóng.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragment/client/footerClient :: footerClient}"></div>
+<script src="/static/client/js/jquery-1.11.0.min.js"></script>
+<script src="/static/client/js/plugins.js"></script>
+<script src="/static/client/js/script.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    let currentSportId = 1; // Default: Bóng đá
+    let userLat = 21.028511; // Default Cau Giay
+    let userLng = 105.789230;
+    let hasUserLocation = false;
+    let sportsList = [];
+
+    const districtCoords = {
+        'cau_giay': { lat: 21.028511, lng: 105.789230, name: 'Cầu Giấy, Hà Nội' },
+        'thanh_xuan': { lat: 20.998412, lng: 105.805214, name: 'Thanh Xuân, Hà Nội' },
+        'my_dinh': { lat: 21.018241, lng: 105.766128, name: 'Mỹ Đình, Hà Nội' },
+        'dong_da': { lat: 21.018072, lng: 105.829949, name: 'Đống Đa, Hà Nội' },
+        'ba_dinh': { lat: 21.034120, lng: 105.823901, name: 'Ba Đình, Hà Nội' },
+        'hai_ba_trung': { lat: 21.006230, lng: 105.852441, name: 'Hai Bà Trưng, Hà Nội' },
+        'ha_dong': { lat: 20.972300, lng: 105.776100, name: 'Hà Đông, Hà Nội' },
+        'hcm_q1': { lat: 10.776889, lng: 106.700806, name: 'Quận 1, TP. HCM' },
+        'hcm_q7': { lat: 10.732952, lng: 106.719639, name: 'Quận 7, TP. HCM' }
+    };
+
+    $(document).ready(function () {
+        const savedLoc = localStorage.getItem('userLocation');
+        if (savedLoc) {
+            try {
+                const parsed = JSON.parse(savedLoc);
+                userLat = parsed.lat;
+                userLng = parsed.lng;
+                if (parsed.name && parsed.name !== 'GPS của bạn') {
+                    $('#currentAreaName').text(parsed.name).attr('title', parsed.name);
+                    $('#heroAreaInput').val(parsed.name);
+                    $('#gpsBtnText').text('GPS đã bật');
+                }
+            } catch(e){}
+        }
+
+        loadSports();
+        tryAutoLocationSilent();
+
+        let debounceTimer;
+        $('#heroKeywordInput, #heroAreaInput').on('input', function() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(function() {
+                loadNearbyVenues();
+            }, 400);
+        });
+    });
+
+    async function reverseGeocodeUserAddress(lat, lng) {
+        // 1. Try OpenStreetMap Nominatim with Vietnamese language
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 4000);
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=vi`, {
+                signal: controller.signal,
+                headers: { 'Accept-Language': 'vi' }
+            });
+            clearTimeout(timeoutId);
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.address) {
+                    const a = data.address;
+                    const road = a.road || a.pedestrian || a.street || '';
+                    const ward = a.suburb || a.quarter || a.neighbourhood || a.village || a.town || '';
+                    const district = a.city_district || a.district || a.county || '';
+                    const city = a.city || a.state || a.province || '';
+
+                    const parts = [road, ward, district, city].filter(Boolean);
+                    if (parts.length >= 2) {
+                        return parts.slice(0, 3).join(', ');
+                    }
+                    if (data.display_name) {
+                        return data.display_name.split(',').slice(0, 3).join(', ').trim();
+                    }
+                }
+            }
+        } catch (e) {
+            console.warn('Nominatim reverse geocode error or timeout:', e);
+        }
+
+        // 2. Fallback to BigDataCloud
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 3500);
+            const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=vi`, {
+                signal: controller.signal
+            });
+            clearTimeout(timeoutId);
+            if (res.ok) {
+                const bdc = await res.json();
+                const ward = bdc.locality || '';
+                const district = bdc.city || '';
+                const province = bdc.principalSubdivision || '';
+                const parts = [ward, district, province].filter(Boolean);
+                if (parts.length > 0) {
+                    return parts.join(', ');
+                }
+            }
+        } catch (e) {
+            console.warn('BigDataCloud reverse geocode error or timeout:', e);
+        }
+
+        return null;
+    }
+
+    function handleHeroSearch(e) {
+        if (e) e.preventDefault();
+        const sportId = $('#heroSportSelect').val() || currentSportId || '';
+        const keyword = $('#heroKeywordInput').val().trim();
+        const area = $('#heroAreaInput').val().trim();
+
+        const params = new URLSearchParams();
+        if (sportId) params.append('sportId', sportId);
+        if (keyword) params.append('keyword', keyword);
+        if (area) params.append('area', area);
+
+        window.location.href = `/khach-hang/danh-sach-san?` + params.toString();
+    }
+
+    function onHeroSportChange(sportId) {
+        currentSportId = parseInt(sportId);
+        $('.sport-pill').removeClass('active');
+        $(`.sport-pill[data-sport-id="${currentSportId}"]`).addClass('active');
+
+        const selectedSport = sportsList.find(s => s.id === currentSportId);
+        if (selectedSport) {
+            $('#nearbyTitle').html(`<i class="bi bi-geo-alt-fill text-success me-2"></i>Sân <strong>${selectedSport.name}</strong> gần bạn`);
+        }
+        loadNearbyVenues();
+    }
+
+    function tryAutoLocationSilent() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                async function (position) {
+                    userLat = position.coords.latitude;
+                    userLng = position.coords.longitude;
+                    hasUserLocation = true;
+
+                    let resolvedAddress = await reverseGeocodeUserAddress(userLat, userLng);
+                    if (!resolvedAddress) {
+                        resolvedAddress = 'Hà Nội (Gần bạn)';
+                    }
+                    $('#currentAreaName').text(resolvedAddress).attr('title', resolvedAddress);
+                    $('#heroAreaInput').val(resolvedAddress);
+                    $('#gpsBtnText').text('GPS đã bật');
+                    localStorage.setItem('userLocation', JSON.stringify({
+                        lat: userLat,
+                        lng: userLng,
+                        name: resolvedAddress,
+                        address: resolvedAddress
+                    }));
+                    loadNearbyVenues();
+                },
+                function () {
+                    loadNearbyVenues();
+                },
+                { timeout: 6000, maximumAge: 60000, enableHighAccuracy: false }
+            );
+        } else {
+            loadNearbyVenues();
+        }
+    }
+
+    function requestUserLocation(isUserClick) {
+        if (navigator.geolocation) {
+            $('#gpsBtnText').text('Đang định vị...');
+            navigator.geolocation.getCurrentPosition(
+                async function (position) {
+                    userLat = position.coords.latitude;
+                    userLng = position.coords.longitude;
+                    hasUserLocation = true;
+                    $('#gpsBtnText').text('Đang tìm địa chỉ...');
+
+                    let resolvedAddress = await reverseGeocodeUserAddress(userLat, userLng);
+                    if (!resolvedAddress) {
+                        resolvedAddress = 'Vị trí GPS của bạn';
+                    }
+
+                    $('#currentAreaName').text(resolvedAddress).attr('title', resolvedAddress);
+                    $('#heroAreaInput').val(resolvedAddress);
+                    $('#gpsBtnText').text('GPS đã bật');
+                    localStorage.setItem('userLocation', JSON.stringify({
+                        lat: userLat,
+                        lng: userLng,
+                        name: resolvedAddress,
+                        address: resolvedAddress
+                    }));
+
+                    if (isUserClick) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Đã xác định vị trí của bạn!',
+                            html: `Vị trí hiện tại:<br><strong class="text-success fs-6">${resolvedAddress}</strong><br><small class="text-muted mt-2 d-inline-block">Danh sách sân đã tự động sắp xếp theo khoảng cách gần bạn nhất.</small>`,
+                            timer: 3000,
+                            showConfirmButton: false
+                        });
+                    }
+                    loadNearbyVenues();
+                },
+                function (error) {
+                    $('#gpsBtnText').text('Định vị GPS');
+                    if (isUserClick) {
+                        Swal.fire({
+                            icon: 'info',
+                            title: 'Chưa thể lấy vị trí GPS',
+                            text: 'Trình duyệt chưa được cấp quyền vị trí. Bạn có thể nhập quận/huyện trực tiếp vào ô tìm kiếm.',
+                            confirmButtonText: 'Đã hiểu'
+                        });
+                    }
+                    loadNearbyVenues();
+                },
+                { timeout: 8000, maximumAge: 60000, enableHighAccuracy: true }
+            );
+        }
+    }
+
+    function loadSports() {
+        $.ajax({
+            url: '/api/sports',
+            type: 'GET',
+            success: function (data) {
+                sportsList = data || [];
+                renderSportsSelector(sportsList);
+            },
+            error: function () {
+                console.error('Không thể tải danh sách môn thể thao.');
+            }
+        });
+    }
+
+    function renderSportsSelector(sports) {
+        const container = $('#sportsContainer');
+        const sportSelect = $('#heroSportSelect');
+        container.empty();
+        sportSelect.empty();
+        sportSelect.append('<option value="">Tất cả môn thể thao</option>');
+
+        sports.forEach((s, idx) => {
+            const isSelected = (s.id === currentSportId);
+            if (isSelected) currentSportId = s.id;
+
+            const iconHtml = s.icon && s.icon.trim() !== '' ? s.icon : '<i class="bi bi-circle text-success"></i>';
+
+            const pill = `
+                <div class="col">
+                    <div class="sport-pill ${isSelected ? 'active' : ''}" data-sport-id="${s.id}" onclick="selectSport(${s.id}, this)">
+                        <span class="sport-icon">${iconHtml}</span>
+                        <div class="sport-name">${s.name}</div>
+                    </div>
+                </div>
+            `;
+            container.append(pill);
+
+            sportSelect.append(`<option value="${s.id}" ${isSelected ? 'selected' : ''}>${s.name}</option>`);
+        });
+
+        loadNearbyVenues();
+    }
+
+    function selectSport(sportId, elem) {
+        currentSportId = sportId;
+        $('.sport-pill').removeClass('active');
+        $(elem).addClass('active');
+        $('#heroSportSelect').val(sportId);
+
+        const selectedSport = sportsList.find(s => s.id === sportId);
+        if (selectedSport) {
+            $('#nearbyTitle').html(`<i class="bi bi-geo-alt-fill text-success me-2"></i>Sân <strong>${selectedSport.name}</strong> gần bạn`);
+        }
+
+        loadNearbyVenues();
+    }
+
+    function loadNearbyVenues() {
+        const container = $('#nearbyVenuesContainer');
+        container.html(`
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-success" role="status">
+                    <span class="visually-hidden">Đang tìm sân gần bạn...</span>
+                </div>
+                <div class="mt-2 text-muted fw-semibold">Đang tìm kiếm cơ sở thể thao phù hợp...</div>
+            </div>
+        `);
+
+        const keyword = $('#heroKeywordInput').val() ? $('#heroKeywordInput').val().trim() : '';
+        const area = $('#heroAreaInput').val() ? $('#heroAreaInput').val().trim() : '';
+
+        $.ajax({
+            url: `/api/venues/search?latitude=${userLat}&longitude=${userLng}&sportId=${currentSportId}&keyword=${encodeURIComponent(keyword)}&area=${encodeURIComponent(area)}`,
+            type: 'GET',
+            success: function (venues) {
+                renderVenues(venues);
+            },
+            error: function () {
+                $.ajax({
+                    url: `/api/venues/nearby?latitude=${userLat}&longitude=${userLng}&sportId=${currentSportId}`,
+                    type: 'GET',
+                    success: function (venues) {
+                        renderVenues(venues);
+                    },
+                    error: function () {
+                        container.html(`
+                            <div class="col-12 text-center py-5">
+                                <p class="text-muted">Không thể tải dữ liệu sân thể thao.</p>
+                            </div>
+                        `);
+                    }
+                });
+            }
+        });
+    }
+
+    function renderVenues(venues) {
+        const container = $('#nearbyVenuesContainer');
+        container.empty();
+
+        if (!venues || venues.length === 0) {
+            container.html(`
+                <div class="col-12 text-center py-5">
+                    <i class="bi bi-geo-alt text-muted" style="font-size: 40px;"></i>
+                    <h6 class="mt-3 text-dark fw-bold">Không tìm thấy sân phù hợp trong khu vực này</h6>
+                    <p class="text-muted small">Bạn có thể thử chọn môn thể thao khác hoặc mở rộng khu vực tìm kiếm.</p>
+                </div>
+            `);
+            return;
+        }
+
+        venues.forEach(v => {
+            const distanceText = v.distanceKm !== null ? `${v.distanceKm} km` : 'Gần bạn';
+            const rating = v.avgRating ? v.avgRating.toFixed(1) : '4.8';
+            const totalReviews = v.totalReviews || 12;
+            const amenities = v.amenities ? v.amenities.split(',').slice(0, 3) : ['Đèn chiếu sáng', 'Bãi đỗ xe', 'Wifi'];
+            const amenityBadges = amenities.map(a => `<span class="badge bg-light text-dark me-1 mb-1 border">${a.trim()}</span>`).join('');
+            const imgUrl = (v.avatarUrl && v.avatarUrl.trim() !== '') ? v.avatarUrl : 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=600&q=80';
+            const openTimeStr = (v.openingTime || '06:00').substring(0, 5);
+            const closeTimeStr = (v.closingTime || '21:00').substring(0, 5);
+            const priceFormatted = v.minPrice ? v.minPrice.toLocaleString('vi-VN') + 'đ' : '70.000đ';
+
+            const card = `
+                <div class="col-md-6 col-lg-4">
+                    <div class="venue-card">
+                        <div class="venue-card-img-wrap">
+                            <div class="venue-card-img" style="background-image: url('${imgUrl}');"></div>
+                            <span class="venue-status-badge">Đang mở cửa</span>
+                            <span class="venue-distance-badge"><i class="bi bi-geo-alt me-1"></i>${distanceText}</span>
+                        </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <h6 class="fw-bold text-dark mb-1 text-truncate" title="${v.name}">${v.name}</h6>
+                            <p class="text-muted small mb-2 text-truncate" title="${v.address}">
+                                <i class="bi bi-geo-alt me-1 text-secondary"></i>${v.address}
+                            </p>
+                            <div class="text-muted small mb-3">
+                                <span><i class="bi bi-clock me-1"></i>${openTimeStr} - ${closeTimeStr}</span>
+                            </div>
+                            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small" style="font-size: 11px;">Giá từ</div>
+                                    <div class="text-success fw-bold fs-6">${priceFormatted} <small class="text-muted fw-normal">/ ca</small></div>
+                                </div>
+                                <a href="/khach-hang/dat-san?sportId=${currentSportId}&venueId=${v.id}" class="btn btn-success btn-sm px-3 py-1 fw-semibold rounded-2">
+                                    <i class="bi bi-calendar2-check me-1"></i> Đặt sân
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.append(card);
+        });
+    }
+</script>
+
+</body>
+</html>

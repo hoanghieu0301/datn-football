@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>LockPitch - Quản Trị Hệ Thống</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="icon" href="/static/img/favicon.ico" href="/static/img/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="/static/img/favicon.ico" href="/static/img/favicon.ico" type="image/x-icon">
+    <!-- Simple bar css -->
+    <link rel="stylesheet" href="/static/css/simplebar.css">
+    <!-- Fonts css -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/feather.css">
+    <link rel="stylesheet" href="/static/css/select2.css">
+    <link rel="stylesheet" href="/static/css/dropzone.css">
+    <link rel="stylesheet" href="/static/css/uppy.min.css">
+    <link rel="stylesheet" href="/static/css/jquery.steps.css">
+    <link rel="stylesheet" href="/static/css/jquery.timepicker.css">
+    <link rel="stylesheet" href="/static/css/quill.snow.css">
+
+    <!-- App css -->
+    <link rel="stylesheet" href="/static/css/app-light.css" id="lightTheme">
+<!--    <link rel="stylesheet" th:href="@{css/app-dark.css}" id="darkTheme" disabled>-->
+
+    <script src="/static/js/jquery.min.js"></script>
+
+<!--    Toastify -->
+    <link href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrious/dist/qrious.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+            crossorigin="anonymous"></script>
+
+    <!-- CSS của FilePond -->
+    <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
+
+    <!-- Thư viện FilePond -->
+    <script src="https://unpkg.com/filepond/dist/filepond.js"></script>
+
+    <!-- Các plugin của FilePond -->
+    <script src="https://unpkg.com/filepond-plugin-file-validate-type/dist/filepond-plugin-file-validate-type.js"></script>
+    <script src="https://unpkg.com/filepond-plugin-image-exif-orientation/dist/filepond-plugin-image-exif-orientation.js"></script>
+    <script src="https://unpkg.com/filepond-plugin-image-preview/dist/filepond-plugin-image-preview.js"></script>
+    <script src="https://unpkg.com/filepond-plugin-image-crop/dist/filepond-plugin-image-crop.js"></script>
+    <script src="https://unpkg.com/filepond-plugin-image-resize/dist/filepond-plugin-image-resize.js"></script>
+    <script src="https://unpkg.com/filepond-plugin-image-transform/dist/filepond-plugin-image-transform.js"></script>
+    <script src="https://unpkg.com/filepond-plugin-image-edit/dist/filepond-plugin-image-edit.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        .swal-gc {
+            z-index: 11000;
+        }
+    </style>
+
+    <!-- Modern Enterprise Theme CSS (Loaded LAST to guarantee override over Bootstrap and vendor CSS) -->
+    <link rel="stylesheet" href="/static/css/modern-theme.css">
+
+    <style>
+        body { visibility: visible !important; opacity: 1 !important; display: block !important; }
+        #preloader, .loading-overlay { display: none !important; }
+        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; }
+        .main-content { margin-left: 250px; }
+    </style>
+    
+</head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  /* Switch styling */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 32px;
+    height: 18px;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #cbd5e1;
+    transition: .3s;
+    border-radius: 34px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 12px;
+    width: 12px;
+    border-radius: 50%;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s;
+  }
+
+  input:checked+.slider {
+    background-color: #1a73e8;
+  }
+
+  input:checked+.slider:before {
+    transform: translateX(14px);
+  }
+
+  /* Table styling */
+  #parameterTable th,
+  #parameterTable td {
+    vertical-align: middle !important;
+    padding: 10px 10px;
+    font-size: 13px;
+  }
+
+  #parameterTable th {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background-color: #f8fafc;
+    color: #475569;
+  }
+
+  #parameterTable th.text-center,
+  #parameterTable td.text-center {
+    text-align: center !important;
+  }
+
+  .action-btn-group {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    white-space: nowrap !important;
+  }
+
+  .court-row.selected-court-row {
+    background-color: #e8f0fe !important;
+  }
+
+  .court-row.selected-court-row td {
+    background-color: #e8f0fe !important;
+  }
+
+  /* Scrollable tabs */
+  .nav-tabs-scrollable {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 2px;
+  }
+
+  .nav-tabs-scrollable::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .nav-tabs-scrollable::-webkit-scrollbar-thumb {
+    background-color: #1a73e8;
+    border-radius: 4px;
+  }
+
+  .nav-tabs-scrollable .nav-link {
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: #475569;
+    border: 1px solid transparent;
+    border-radius: 8px 8px 0 0;
+    padding: 9px 18px;
+    margin-right: 4px;
+    transition: all 0.15s ease-in-out;
+  }
+
+  .nav-tabs-scrollable .nav-link:hover {
+    color: #1a73e8;
+    background-color: #f8fafc;
+  }
+
+  .nav-tabs-scrollable .nav-link.active {
+    color: #1a73e8;
+    background-color: #e8f0fe;
+    border-color: #bfdbfe #bfdbfe #e8f0fe;
+    border-bottom: 3px solid #1a73e8;
+    font-weight: 700;
+  }
+
+  /* Day Chip buttons */
+  .day-chip-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .day-chip {
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 0;
+  }
+
+  .day-chip input {
+    display: none;
+  }
+
+  .day-chip .chip-label {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    transition: all 0.2s;
+  }
+
+  .day-chip:hover .chip-label {
+    border-color: #1a73e8;
+    color: #1a73e8;
+  }
+
+  .day-chip input:checked+.chip-label {
+    background: #1a73e8;
+    color: #fff;
+    border-color: #1a73e8;
+    box-shadow: 0 2px 6px rgba(26, 115, 232, 0.3);
+  }
+
+  /* Ca Chip buttons */
+  .ca-chip-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ca-chip {
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 0;
+  }
+
+  .ca-chip input {
+    display: none;
+  }
+
+  .ca-chip .chip-label {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    transition: all 0.2s;
+  }
+
+  .ca-chip:hover .chip-label {
+    border-color: #1a73e8;
+    color: #1a73e8;
+  }
+
+  .ca-chip input:checked+.chip-label {
+    background: #1a73e8;
+    color: #fff;
+    border-color: #1a73e8;
+    box-shadow: 0 2px 6px rgba(26, 115, 232, 0.25);
+  }
+
+  /* Sport Filter Pills */
+  .sport-pill-btn {
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 14px;
+    transition: all 0.2s;
+  }
+</style>
+
+<body class="vertical  light  ">
+  <div class="wrapper">
+    <div th:fragment="navbar">
+<nav class="topnav navbar navbar-light">
+    <div class="topbar-left">
+        <button type="button" class="topbar-toggler collapseSidebar" title="Thu gọn menu">
+            <i class="fe fe-menu"></i>
+        </button>
+        <div class="topbar-breadcrumb-box d-none d-md-flex">
+            <div class="topbar-breadcrumb-top">
+                <span>Workspace</span>
+                <span class="mx-1 text-muted">/</span>
+                <span id="breadcrumbCategory">LockPitch</span>
+            </div>
+            <div class="topbar-breadcrumb-bottom" id="topbarCurrentPage">Quản lý sân ca</div>
+        </div>
+    </div>
+
+    <!-- Center Search Bar (Pill style matching screenshot) -->
+    <div class="topbar-search-container d-none d-lg-block">
+        <div class="topbar-search-wrapper">
+            <i class="fe fe-search topbar-search-icon"></i>
+            <input type="text" class="topbar-search-input" id="topbarSearchInput" placeholder="Tìm kiếm trang, chức năng...">
+        </div>
+    </div>
+
+    <!-- Right Quick Actions -->
+    <div class="topbar-right-actions">
+        <div class="d-flex align-items-center">
+            <div class="topbar-user-avatar" id="userAvatarCircle" title="Tài khoản">
+                NV
+            </div>
+            <span class="user-display-name ml-2 font-weight-bold text-dark d-none d-lg-inline-block" id="userDisplayName" style="font-size: 13.5px;">Nhân viên</span>
+        </div>
+    </div>
+</nav>
+<script src="/static/js/navbar.js"></script>
+</div>
+    <html lang="en" xmlns:th="http://www.thymeleaf.org">
+<style>
+    #preloader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #f8fafc;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        font-size: 16px;
+        font-weight: 600;
+        color: #475569;
+        font-family: var(--font-primary, sans-serif);
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: none;
+    }
+    body {
+        visibility: hidden;
+    }
+</style>
+<div th:fragment="sidebar">
+    <div id="preloader">
+        <div class="d-flex flex-column align-items-center gap-2">
+            <div class="spinner-border text-primary" role="status" style="width: 2.2rem; height: 2.2rem;"></div>
+            <span class="mt-2" style="font-size: 0.92rem;">Đang tải hệ thống...</span>
+        </div>
+    </div>
+
+    <aside class="sidebar-left border-right bg-white shadow-none" data-simplebar id="leftSidebar">
+        <nav class="vertnav navbar navbar-light p-0">
+            <!-- Brand Logo header: Original user logo -->
+            <div class="w-100 d-flex sidebar-brand-wrapper">
+                <a class="navbar-brand mx-auto flex-fill text-center d-flex align-items-center justify-content-center" href="/static/dich-vu">
+                    <img alt="Logo" class="navbar-brand-img brand-sm" src="/static/img/logo.png">
+                </a>
+            </div>
+
+            <!-- Dynamic sidebar menu container -->
+            <div class="sidebar-nav-container w-100" id="sidebarMenuContainer"></div>
+        </nav>
+    </aside>
+    <script src="/static/js/sideBar.js"></script>
+</div>
+    <main role="main" class="main-content">
+      <div class="container-fluid">
+        <div class="row justify-content-center">
+          <div class="col-12">
+            <h2 class="mb-2 page-title">Quản lý sân và giá</h2>
+
+            <div class="row">
+              <div class="col-md-12">
+                <div class="card shadow mb-4">
+                  <div class="card-body">
+
+                    <!-- Top Bar: Bộ lọc Cơ sở thể thao & Điều hướng -->
+                    <div
+                      class="d-flex justify-content-between align-items-center flex-wrap mb-3 p-3 bg-light rounded border">
+                      <div class="d-flex align-items-center flex-grow-1 mr-3 mb-2 mb-md-0" style="max-width: 500px;">
+                        <span class="text-muted mr-2 font-weight-bold text-nowrap">
+                          <i class="fe fe-map-pin text-success mr-1"></i> Cơ sở thể thao:
+                        </span>
+                        <select id="globalVenueFilter" class="form-control font-weight-bold"
+                          onchange="filterSanBongByVenue()">
+                          <option value="">-- Tất cả cơ sở thể thao --</option>
+                          <option th:each="v : ${listVenues}" th:value="${v.id}"
+                            th:text="${v.name + ' (' + v.district + ')'}"></option>
+                        </select>
+                      </div>
+                      <div class="d-flex align-items-center">
+                        <button type="button" class="btn btn-success font-weight-bold mr-2 shadow-sm"
+                          onclick="openModalAddLoaiSan()">
+                          <i class="fe fe-plus-circle mr-1"></i> Thêm loại sân
+                        </button>
+                        <a href="/venues" class="btn btn-outline-success font-weight-bold">
+                          <i class="fe fe-layers mr-1"></i> Quản lý cơ sở thể thao
+                        </a>
+                      </div>
+                    </div>
+
+                    <!-- Thanh phân loại Môn thể thao (Sport Pills) -->
+                    <div class="sport-filter-bar mb-3 d-flex align-items-center flex-wrap">
+                      <span class="text-muted small font-weight-bold mr-2 text-uppercase">
+                        <i class="fe fe-activity mr-1 text-success"></i> Môn thể thao:
+                      </span>
+                      <button type="button" class="btn btn-sm btn-success mr-2 mb-1 sport-pill-btn active"
+                        data-sport-id="all" onclick="filterTabsBySport('all', this)">
+                        Tất cả (<span th:text="${#lists.size(listLS)}"></span>)
+                      </button>
+                      <button th:each="s : ${listSports}" type="button"
+                        class="btn btn-sm btn-outline-secondary mr-2 mb-1 sport-pill-btn d-inline-flex align-items-center"
+                        th:data-sport-id="${s.id}" th:onclick="'filterTabsBySport(' + ${s.id} + ', this)'">
+                        <img
+                          th:if="${s.icon != null and (#strings.startsWith(s.icon, 'http') or #strings.startsWith(s.icon, '/'))}"
+                          th:src="${s.icon}" style="width:16px;height:16px;object-fit:contain;margin-right:4px;"
+                          alt="Icon">
+                        <span
+                          th:if="${s.icon == null or (!#strings.startsWith(s.icon, 'http') and !#strings.startsWith(s.icon, '/'))}"
+                          th:text="${(s.icon ?: '') + ' '}"></span>
+                        <span th:text="${s.name}"></span>
+                      </button>
+                    </div>
+
+                    <!-- Tabs Loại Sân (Gọn gàng, sạch sẽ) -->
+                    <div class="tabs-scroll-wrapper mb-3 position-relative">
+                      <ul class="nav nav-tabs nav-tabs-scrollable" id="loaiSanTab" role="tablist">
+                        <!-- Chuyển tab theo idLoaiSan -->
+                        <li class="nav-item tab-loai-san-item" th:each="loaiSan, iterStat : ${listLS}"
+                          th:data-sport-id="${loaiSan.idSport ?: 1}">
+                          <a class="nav-link" th:id="'tab-' + ${loaiSan.id}" data-bs-toggle="tab"
+                            th:attr="href='#loaiSan-' + ${loaiSan.id}, aria-controls='loaiSan-' + ${loaiSan.id}, aria-selected=${iterStat.index == 0 ? 'true' : 'false'}"
+                            th:classappend="${iterStat.index == 0} ? 'active' : ''">
+                            <span th:text="${loaiSan.tenLoaiSan}"></span>
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div class="tab-content" id="myTabContent">
+
+                      <div class="tab-pane fade show" role="tabpanel" th:each="loaiSan : ${listLS}"
+                        th:id="'loaiSan-' + ${loaiSan.id}" th:aria-labelledby="'tab-' + ${loaiSan.id}">
+                        <div class="row">
+                          <!-- CỘT TRÁI: QUẢN LÝ SÂN (RỘNG 7/12) -->
+                          <div class="col-xl-7 col-lg-7 col-md-12 mb-4">
+                            <div class="card h-100 border shadow-sm" style="border-radius: 8px;">
+                              <div
+                                class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                                <h6 class="font-weight-bold text-success mb-0">
+                                  <i class="fe fe-list mr-1"></i> Danh sách sân thuộc loại sân này
+                                </h6>
+                              </div>
+                              <div class="card-body p-3">
+                                <!-- Form thêm sân -->
+                                <form id="formAddSanBong" class="bg-light p-3 rounded mb-3 border">
+                                  <div class="form-row align-items-end">
+                                    <div class="form-group col-md-5 mb-2">
+                                      <label for="tenSanBong" class="font-weight-bold small text-muted">Tên sân <span
+                                          class="text-danger">*</span></label>
+                                      <input type="text" class="form-control" id="tenSanBong" name="tenSanBong"
+                                        placeholder="VD: Sân 1, Sân VIP...">
+                                    </div>
+                                    <div class="form-group col-md-5 mb-2">
+                                      <label for="selectVenue" class="font-weight-bold small text-muted">Cơ sở thể thao
+                                        <span class="text-danger">*</span></label>
+                                      <select class="form-control selectVenue" id="selectVenue" name="idVenue" required>
+                                        <option value="">-- Chọn cơ sở --</option>
+                                        <option th:each="v : ${listVenues}" th:value="${v.id}"
+                                          th:text="${v.name + ' (' + v.district + ')'}"></option>
+                                      </select>
+                                    </div>
+                                    <div class="form-group col-md-2 mb-2">
+                                      <input type="hidden" id="idLoaiSanInput" name="idLoaiSan"
+                                        th:value="${loaiSan.id}">
+                                      <input type="hidden" class="idSportInput" name="idSport"
+                                        th:value="${loaiSan.idSport}">
+                                      <button type="submit" onclick="submitSanBong()"
+                                        class="btn btn-success btn-block font-weight-bold">
+                                        <i class="fe fe-plus"></i> Thêm
+                                      </button>
+                                    </div>
+                                  </div>
+                                </form>
+
+                                <!-- Thanh công cụ chọn nhanh sân -->
+                                <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                                  <div>
+                                    <span class="small font-weight-bold text-muted text-uppercase">Đã chọn: </span>
+                                    <span class="badge badge-success px-2 py-1 selected-count-badge font-weight-bold"
+                                      style="font-size: 12px;">0 sân</span>
+                                  </div>
+                                  <div class="d-flex align-items-center">
+                                    <button type="button"
+                                      class="btn btn-sm btn-outline-success py-1 px-2 mr-1 font-weight-bold"
+                                      onclick="selectAllCourtsInCurrentTab(true)">
+                                      <i class="fe fe-check-square mr-1"></i> Chọn tất cả
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 mr-2"
+                                      onclick="selectAllCourtsInCurrentTab(false)">
+                                      <i class="fe fe-square mr-1"></i> Bỏ chọn
+                                    </button>
+                                    <button type="button"
+                                      class="btn btn-sm btn-primary py-1 px-2 font-weight-bold text-white shadow-sm"
+                                      onclick="quickAssignVenueToSelectedCourts()"
+                                      title="Gán cơ sở cho các sân đang được tick chọn">
+                                      <i class="fe fe-map-pin mr-1"></i> Gán cơ sở
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <!-- Bảng danh sách sân -->
+                                <div class="table-responsive">
+                                  <table id="parameterTable" class="table table-hover table-bordered mb-0 align-middle">
+                                    <thead class="thead-light">
+                                      <tr>
+                                        <th style="width: 38px;" class="text-center align-middle">
+                                          <input type="checkbox" class="select-all-courts" title="Chọn tất cả sân"
+                                            onchange="toggleSelectAllCourts(this)"
+                                            style="cursor: pointer; width: 16px; height: 16px;">
+                                        </th>
+                                        <th style="width: 40px;" class="text-center">#</th>
+                                        <th style="min-width: 130px;">Tên sân</th>
+                                        <th style="min-width: 150px;">Cơ sở (Địa chỉ)</th>
+                                        <th style="min-width: 125px;" class="text-center">Giá thuê / Ca</th>
+                                        <th style="width: 100px;" class="text-center">Trạng thái</th>
+                                        <th style="width: 135px;" class="text-center">Hành động</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+
+    <tr><td>1</td><td><strong>Sân 7A Mỹ Đình</strong></td><td>Sân 7 người</td><td>Cụm sân Mỹ Đình Star</td><td>Cỏ nhân tạo kim cương FIFA</td><td><span class="badge bg-success text-white">Đang hoạt động</span></td><td class="text-center"><button class="btn btn-sm btn-outline-primary me-1"><i class="fe fe-edit"></i></button><button class="btn btn-sm btn-outline-danger"><i class="fe fe-trash-2"></i></button></td></tr>
+    <tr><td>2</td><td><strong>Sân 7B Cầu Giấy</strong></td><td>Sân 7 người</td><td>Cụm sân Cầu Giấy Arena</td><td>Cỏ nhân tạo sợi đúc cao cấp</td><td><span class="badge bg-success text-white">Đang hoạt động</span></td><td class="text-center"><button class="btn btn-sm btn-outline-primary me-1"><i class="fe fe-edit"></i></button><button class="btn btn-sm btn-outline-danger"><i class="fe fe-trash-2"></i></button></td></tr>
+    <tr><td>3</td><td><strong>Sân 5A Thanh Xuân</strong></td><td>Sân 5 người</td><td>Cụm sân Thành Phát Sport</td><td>Cỏ nhân tạo tiêu chuẩn</td><td><span class="badge bg-warning text-dark">Bảo trì cỏ</span></td><td class="text-center"><button class="btn btn-sm btn-outline-primary me-1"><i class="fe fe-edit"></i></button><button class="btn btn-sm btn-outline-danger"><i class="fe fe-trash-2"></i></button></td></tr>
+    <tr><td>4</td><td><strong>Sân 11A Hoàng Mai</strong></td><td>Sân 11 người</td><td>Cụm sân PVV Football</td><td>Cỏ nhân tạo chuẩn thi đấu</td><td><span class="badge bg-success text-white">Đang hoạt động</span></td><td class="text-center"><button class="btn btn-sm btn-outline-primary me-1"><i class="fe fe-edit"></i></button><button class="btn btn-sm btn-outline-danger"><i class="fe fe-trash-2"></i></button></td></tr>
+    
+                                      <tr th:each="sanBong, stat : ${listSB}" th:if="${loaiSan.id == sanBong.idLoaiSan}"
+                                        th:data-id-loai-san="${sanBong.id}" th:data-id-venue="${sanBong.idVenue}"
+                                        class="court-row">
+                                        <td class="text-center align-middle">
+                                          <input type="checkbox" class="court-checkbox" th:value="${sanBong.id}"
+                                            th:attr="data-name=${sanBong.tenSanBong}, data-price=${sanBong.giaFormatted != null ? sanBong.giaFormatted : 'Chưa có giá'}"
+                                            onchange="onCourtCheckboxChange(this)"
+                                            style="cursor: pointer; width: 16px; height: 16px;">
+                                        </td>
+                                        <td class="text-center font-weight-bold text-muted align-middle"></td>
+                                        <td class="align-middle" style="white-space: nowrap;">
+                                          <strong class="text-dark" th:text="${sanBong.tenSanBong}"></strong>
+                                        </td>
+                                        <td class="align-middle">
+                                          <span th:if="${sanBong.tenVenue != null}"
+                                            class="badge badge-light border text-dark py-1 px-2 text-left"
+                                            th:title="${sanBong.tenVenue}">
+                                            <i class="fe fe-map-pin text-danger mr-1"></i>
+                                            <span th:text="${sanBong.tenVenue}"></span>
+                                          </span>
+                                          <span th:if="${sanBong.tenVenue == null}" class="text-muted small">Chưa gắn cơ
+                                            sở</span>
+                                        </td>
+                                        <td class="text-center align-middle" style="white-space: nowrap;">
+                                          <span
+                                            th:if="${sanBong.giaFormatted != null and sanBong.giaFormatted != 'Chưa có giá'}"
+                                            class="badge badge-light border text-success font-weight-bold px-2 py-1"
+                                            style="font-size: 12px;" th:text="${sanBong.giaFormatted}"></span>
+                                          <span
+                                            th:if="${sanBong.giaFormatted == null or sanBong.giaFormatted == 'Chưa có giá'}"
+                                            class="badge badge-light border text-muted px-2 py-1"
+                                            style="font-size: 11px;">Chưa có giá</span>
+                                        </td>
+                                        <td class="text-center align-middle" style="white-space: nowrap;">
+                                          <span th:if="${sanBong.trangThai == 'Hoạt động'}"
+                                            class="badge badge-success py-1 px-2 font-weight-normal"
+                                            style="font-size: 12px;">Hoạt động</span>
+                                          <span th:if="${sanBong.trangThai != 'Hoạt động'}"
+                                            class="badge badge-warning py-1 px-2 text-white font-weight-normal"
+                                            style="font-size: 12px;">Bảo trì</span>
+                                        </td>
+                                        <td class="text-center align-middle" style="white-space: nowrap;">
+                                          <div class="action-btn-group">
+                                            <button onclick="editSanBongs(this)" class="btn btn-sm btn-outline-primary"
+                                              style="padding: 4px 7px; border-radius: 4px; line-height: 1;"
+                                              title="Chỉnh sửa">
+                                              <span class="fe fe-edit-3" style="font-size: 13px;"></span>
+                                            </button>
+
+                                            <label class="switch mb-0 mx-1 align-middle" style="flex-shrink: 0;">
+                                              <input type="checkbox" class="status-switch"
+                                                th:attr="checked=${sanBong.trangThai == 'Hoạt động'}">
+                                              <span class="slider round"></span>
+                                            </label>
+
+                                            <button onclick="deletedSanBong(this)" class="btn btn-sm btn-outline-danger"
+                                              style="padding: 4px 7px; border-radius: 4px; line-height: 1;" title="Xóa">
+                                              <span class="fe fe-trash-2" style="font-size: 13px;"></span>
+                                            </button>
+                                          </div>
+                                        </td>
+                                      </tr>
+                                    </tbody>
+                                  </table>
+                                </div>
+
+                              </div>
+                            </div>
+                          </div>
+
+                          <!-- CỘT PHẢI: CÀI ĐẶT CA & GIÁ (RỘNG 5/12) -->
+                          <div class="col-xl-5 col-lg-5 col-md-12 mb-4">
+                            <div class="card h-100 border shadow-sm" style="border-radius: 8px;">
+                              <div
+                                class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                                <h6 class="font-weight-bold text-success mb-0">
+                                  <i class="fe fe-calendar mr-1"></i> Cài đặt Ca & Giá theo Ngày
+                                </h6>
+                                <button onclick="deleteTabActive()" class="btn btn-sm btn-outline-danger"
+                                  title="Xóa loại sân này">
+                                  <i class="fe fe-trash mr-1"></i> Xóa loại sân
+                                </button>
+                              </div>
+                              <div class="card-body p-3">
+                                <!-- Hiển thị các sân đang được chọn để cài đặt -->
+                                <div
+                                  class="alert alert-warning border d-flex align-items-center py-2 px-3 mb-3 selected-courts-alert"
+                                  style="border-radius: 6px;">
+                                  <div class="mr-2">
+                                    <i class="fe fe-grid text-success font-weight-bold" style="font-size: 18px;"></i>
+                                  </div>
+                                  <div class="flex-grow-1">
+                                    <div class="small font-weight-bold text-uppercase text-muted">Sân áp dụng cài đặt:
+                                    </div>
+                                    <strong class="selected-courts-text text-danger font-weight-bold"
+                                      style="font-size: 13px;">
+                                      Chưa chọn sân nào
+                                    </strong>
+                                  </div>
+                                </div>
+
+                                <!-- Form Chọn Ngày -->
+                                <form id="formAddNgayTrongTuan" class="mb-3">
+                                  <input type="hidden" name="id" value="1" id="addId">
+                                  <label class="font-weight-bold text-muted small mb-2 d-block">
+                                    <i class="fe fe-check-square mr-1"></i> BƯỚC 1: CHỌN CÁC NGÀY TRONG TUẦN
+                                  </label>
+                                  <div class="day-chip-container mb-3">
+                                    <label th:each="ntt : ${listNTT}" class="day-chip"
+                                      th:for="'dayCheckbox-' + ${loaiSan.id} + '-' + ${ntt.id}">
+                                      <input class="dayCheckbox" type="checkbox" th:value="${ntt.id}"
+                                        th:id="'dayCheckbox-' + ${loaiSan.id} + '-' + ${ntt.id}" name="days">
+                                      <span class="chip-label" th:text="${ntt.thuTrongTuan}"></span>
+                                    </label>
+                                  </div>
+                                  <button type="button" class="btn btn-success btn-sm font-weight-bold"
+                                    onclick="displaySelectedDays(this)">
+                                    <i class="fe fe-check mr-1"></i> Xác nhận ngày đã chọn
+                                  </button>
+                                </form>
+
+                                <!-- Hiển thị ngày đã chọn -->
+                                <div class="alert alert-light border d-flex align-items-center py-2 px-3 mb-3">
+                                  <span class="text-muted small mr-2 font-weight-bold">ÁP DỤNG CHO:</span>
+                                  <strong id="selectedDays" class="text-success font-weight-bold">Chưa chọn ngày nào
+                                    (Vui lòng chọn ngày ở trên)</strong>
+                                </div>
+
+                                <hr class="my-3">
+
+                                <!-- Form Chọn Ca & Giá -->
+                                <form id="formSanCa" style="display: none;">
+                                  <label class="font-weight-bold text-muted small mb-2 d-block">
+                                    <i class="fe fe-clock mr-1"></i> BƯỚC 2: CHỌN CÁC CA VÀ ĐẶT GIÁ
+                                  </label>
+                                  <div class="ca-chip-container mb-3">
+                                    <label th:each="ca : ${listC}" class="ca-chip"
+                                      th:for="'caCheckboxs-' + ${loaiSan.id} + '-' + ${ca.id}">
+                                      <input class="caCheckboxs" type="checkbox" th:value="${ca.id}"
+                                        th:id="'caCheckboxs-' + ${loaiSan.id} + '-' + ${ca.id}" name="cas">
+                                      <span class="chip-label">
+                                        <strong th:text="${ca.tenCa}"></strong>
+                                        <small class="d-block"
+                                          th:text="${ca.formattedThoiGianBatDau} + ' - ' + ${ca.formattedThoiGianKetThuc}"></small>
+                                      </span>
+                                    </label>
+                                  </div>
+
+                                  <div class="form-row align-items-end">
+                                    <div class="form-group col-md-8 mb-2">
+                                      <label class="font-weight-bold small text-muted">Giá thuê sân (VNĐ) <span
+                                          class="text-danger">*</span></label>
+                                      <div class="input-group">
+                                        <input type="number" name="gia"
+                                          class="form-control font-weight-bold text-success" placeholder="VD: 250000"
+                                          min="0" step="10000" required>
+                                        <div class="input-group-append">
+                                          <span class="input-group-text font-weight-bold">VNĐ</span>
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <div class="form-group col-md-4 mb-2">
+                                      <input type="hidden" name="idSanBong" id="selectedSanBongId">
+                                      <input type="hidden" name="idNgayTrongTuan" id="selectedDaysIds">
+                                      <button type="submit" onclick="submitSanCa()"
+                                        class="btn btn-success btn-block font-weight-bold">
+                                        <i class="fe fe-save mr-1"></i> Lưu giá Ca
+                                      </button>
+                                    </div>
+                                  </div>
+                                </form>
+
+                              </div>
+                            </div>
+                          </div>
+
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mt-3">
+                      <div class="modal fade" id="myModalEdit" tabindex="-1" role="dialog" aria-labelledby="myModalEdit"
+                        aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                          <div class="modal-content">
+                            <div class="modal-header">
+                              <h5 class="modal-title" id="editModalLabel2">Chỉnh sửa sân
+                                bóng</h5>
+                              <button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal"
+                                aria-label="Close" onclick="$('#myModalEdit').modal('hide')">
+                                <span aria-hidden="true">&times;</span>
+                              </button>
+                            </div>
+                            <div class="modal-body">
+                              <form>
+                                <input type="hidden" name="id" id="editId">
+
+                                <div class="form-row">
+                                  <div class="form-group col-md-12">
+                                    <label for="editTenSanBong">Tên sân</label>
+                                    <input type="text" class="form-control" id="editTenSanBong" name="tenSanBong">
+                                  </div>
+                                </div>
+
+                                <div class="form-row">
+                                  <div class="form-group col-md-12">
+                                    <label for="editVenue" class="font-weight-bold">Cơ sở thể thao</label>
+                                    <select id="editVenue" class="form-control" name="idVenue">
+                                      <option value="">-- Chọn cơ sở thể thao --</option>
+                                      <option th:each="v: ${listVenues}" th:value="${v.id}"
+                                        th:text="${v.name + ' (' + v.district + ')'}"></option>
+                                    </select>
+                                  </div>
+                                </div>
+
+                                <div class="form-row">
+                                  <div class="form-group col-md-12">
+                                    <label for="editTrangThai">Trạng thái</label>
+                                    <select id="editTrangThai" class="form-control" name="trangThai">
+                                      <option th:each="a: ${listTTSB}" th:value="${a}" th:text="${a}"></option>
+                                    </select>
+                                  </div>
+                                </div>
+
+                                <div class="form-row">
+                                  <div class="form-group col-md-6">
+                                    <label for="editLoaiSan" hidden>Loại sân</label>
+                                    <select id="editLoaiSan" class="form-control" name="idLoaiSan" disabled hidden>
+                                      <option th:each="a: ${listLS}" th:value="${a.id}" th:text="${a.tenLoaiSan}">
+                                      </option>
+                                    </select>
+                                  </div>
+                                </div>
+
+                                <div class="modal-footer">
+                                  <button type="button" class="btn mb-2 btn-outline-secondary" data-dismiss="modal"
+                                    data-bs-dismiss="modal" onclick="$('#myModalEdit').modal('hide')">Đóng
+                                  </button>
+                                  <button onclick="updateSanBong()" type="submit" class="btn mb-2 btn-success">Cập nhật
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- MODAL THÊM LOẠI SÂN TIỆN LỢI (POPUP NHANH) -->
+                    <div class="modal fade" id="modalAddLoaiSan" tabindex="-1" role="dialog"
+                      aria-labelledby="modalAddLoaiSanLabel" aria-hidden="true">
+                      <div class="modal-dialog modal-dialog-centered" role="document">
+                        <div class="modal-content shadow-lg border-0" style="border-radius: 16px; overflow: hidden;">
+                          <div class="modal-header bg-white py-3 px-4" style="border-bottom: 1px solid #edf2f7;">
+                            <h5 class="modal-title font-weight-bold text-dark mb-0" id="modalAddLoaiSanLabel"
+                              style="font-size: 1.2rem;">
+                              <i class="fe fe-plus-circle text-primary mr-2"></i> Thêm loại sân mới
+                            </h5>
+                            <button type="button" class="close text-muted" data-dismiss="modal" data-bs-dismiss="modal"
+                              aria-label="Close" onclick="$('#modalAddLoaiSan').modal('hide')"
+                              style="font-size: 24px; opacity: 0.7;">
+                              <span aria-hidden="true">&times;</span>
+                            </button>
+                          </div>
+                          <div class="modal-body p-4">
+                            <form id="formAddLoaiSanQuick" onsubmit="submitAddLoaiSanQuick(event)">
+                              <div class="form-group mb-3">
+                                <label for="modalInputLoaiSan" class="font-weight-bold small text-muted mb-1">
+                                  Tên loại sân <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control bg-white" id="modalInputLoaiSan"
+                                  placeholder="VD: Sân Bóng đá 7 người VIP, Sân Pickleball ngoài trời..." required
+                                  autofocus style="height: 40px; border-radius: 8px; border-color: #cbd5e1;">
+                                <small class="form-text text-muted">Tên loại sân sẽ xuất hiện trên danh mục khi khách
+                                  đặt lịch.</small>
+                              </div>
+                              <div class="form-group mb-4">
+                                <label for="modalSelectSportForLoaiSan" class="font-weight-bold small text-muted mb-1">
+                                  Môn thể thao áp dụng <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-control bg-white font-weight-bold" id="modalSelectSportForLoaiSan"
+                                  required style="height: 40px; border-radius: 8px; border-color: #cbd5e1;">
+                                  <option th:each="s : ${listSports}" th:value="${s.id}"
+                                    th:text="${(s.icon != null and !#strings.startsWith(s.icon, 'http') and !#strings.startsWith(s.icon, '/') ? s.icon + ' ' : '') + s.name}">
+                                  </option>
+                                </select>
+                              </div>
+                              <div class="d-flex justify-content-end pt-3 border-top"
+                                style="border-color: #edf2f7 !important;">
+                                <button type="button" class="btn btn-outline-secondary mr-2 font-weight-bold px-3"
+                                  data-dismiss="modal" data-bs-dismiss="modal"
+                                  onclick="$('#modalAddLoaiSan').modal('hide')"
+                                  style="height: 38px; border-radius: 8px;">Hủy</button>
+                                <button type="submit" class="btn btn-primary font-weight-bold shadow-sm px-4"
+                                  style="height: 38px; border-radius: 8px;">
+                                  <i class="fe fe-check mr-1"></i> Lưu loại sân
+                                </button>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <div th:replace="~{fragment/modal :: modal}"></div>
+    </main>
+  </div>
+
+
+  <!-- JavaScript -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+
+  <script>
+
+    function loadTable() {
+      const tables = document.querySelectorAll('#parameterTable');
+      tables.forEach(function (table) {
+        const rows = table.querySelectorAll('tbody tr');
+        let stt = 1;
+        rows.forEach(function (row) {
+          if ($(row).is(':visible')) {
+            const sttCell = row.querySelector('td:nth-child(2)');
+            if (sttCell) {
+              sttCell.textContent = stt++;
+            }
+          }
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      loadTable();
+      document.querySelectorAll('.status-switch').forEach(switchElement => {
+        switchElement.addEventListener('change', function () {
+          const id = $(this).closest('tr').data('id-loai-san');
+          const status = this.checked ? 'Hoạt động' : 'Bảo trì';
+
+          if (status === 'Bảo trì') {
+            Swal.fire({
+              title: 'Bạn có chắc chắn?',
+              text: "Bạn có muốn vô hiệu hoá sân bóng này?",
+              icon: 'warning',
+              showCancelButton: true,
+              confirmButtonText: 'Có, vô hiệu hoá',
+              cancelButtonText: 'Không, quay lại',
+            }).then((result) => {
+              if (result.isConfirmed) {
+                updateTrangThai(id, status, this);
+              } else {
+                this.checked = true;
+              }
+            });
+          } else {
+            updateTrangThai(id, status, this);
+          }
+        });
+      });
+
+      function updateTrangThai(id, status, switchElement) {
+        fetch(`http://localhost:8080/san-bong/updateTrangThai/${id}?status=${status}`, {
+          method: 'PUT',
+        })
+          .then(response => {
+            if (response.ok) {
+              Swal.fire({
+                icon: 'success',
+                title: 'Thành công!',
+                text: 'Trạng thái đã được cập nhật thành công.',
+                timer: 1500,
+                showConfirmButton: false
+              });
+
+
+              const row = switchElement.closest('tr');
+              const statusCell = row.querySelector('td:nth-child(3)');
+              if (statusCell) {
+                statusCell.textContent = status;
+              }
+            } else {
+              Swal.fire({
+                icon: 'error',
+                title: 'Lỗi!',
+                text: 'Có lỗi xảy ra khi cập nhật trạng thái.',
+              });
+              switchElement.checked = (status === 'Hoạt động');
+            }
+          })
+          .catch(error => {
+            console.error('Có lỗi xảy ra:', error);
+            Swal.fire({
+              icon: 'error',
+              title: 'Lỗi!',
+              text: 'Có lỗi xảy ra khi cập nhật trạng thái.',
+            });
+            switchElement.checked = (status === 'Hoạt động');
+          });
+      }
+    });
+
+
+
+    $(document).ready(function () {
+
+      var $firstTab = $('#loaiSanTab .nav-link').first();
+      $firstTab.addClass('active');
+
+      var firstTabContentId = $firstTab.attr('href');
+      $(firstTabContentId).addClass('show active');
+
+      $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+        let idLoaiSan = $(e.target).attr('href').replace('#loaiSan-', '');
+        $('#idLoaiSanInput').val(idLoaiSan);
+
+        $('#tenSanBong').val('');
+
+        $('tbody .btn-edit').off('click').on('click', function () {
+          editSanBongs(this);
+        });
+      });
+
+      $('form').off('submit').on('submit', submitSanBong);
+    });
+
+
+    function editSanBongs(button) {
+      const sanBongId = $(button).closest('tr').data('id-loai-san');
+
+      $.ajax({
+        type: 'GET',
+        url: 'http://localhost:8080/san-bong/' + sanBongId,
+        success: function (data) {
+          $('#editId').val(data.id);
+          $('#editTenSanBong').val(data.tenSanBong);
+          $('#editTrangThai').val(data.trangThai);
+          $('#editLoaiSan').val(data.idLoaiSan);
+          $('#editVenue').val(data.idVenue || '');
+          $('#myModalEdit').modal('show');
+        },
+        error: function (xhr, status, error) {
+          console.error("Error fetching san bong data:", error);
+        }
+      });
+    }
+
+
+    function updateSanBong() {
+      $('form').off('submit').on('submit', function (event) {
+        event.preventDefault();
+
+        function updateIdLoaiSanInput() {
+          var activeTab = $('#loaiSanTab .nav-link.active');
+          var activeTabContentId = activeTab.attr('href');
+          var idLoaiSan = activeTabContentId.replace('#loaiSan-', '');
+          $('#idLoaiSanInput').val(idLoaiSan);
+        }
+
+        updateIdLoaiSanInput();
+
+        $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function () {
+          updateIdLoaiSanInput();
+        });
+
+        const id = document.getElementById('editId').value;
+        const tenSanBong = document.getElementById('editTenSanBong').value.trim();
+        const trangThai = document.getElementById('editTrangThai').value;
+        const idLoaiSan = document.getElementById('editLoaiSan').value;
+        const editVenueVal = document.getElementById('editVenue').value;
+        const idVenue = editVenueVal ? parseInt(editVenueVal) : null;
+
+        if (!tenSanBong || tenSanBong.trim() === '') {
+          Swal.fire({
+            icon: "error",
+            title: "Đã xảy ra lỗi",
+            text: "Bạn vui lòng nhập tên sân"
+          });
+          return;
+        }
+
+        $.ajax({
+          url: `http://localhost:8080/san-bong/checkTrungSanBong?idLoaiSan=${idLoaiSan}&tenSanBong=${encodeURIComponent(tenSanBong)}&id=${id}`,
+          method: 'GET',
+          success: function (response) {
+            if (response) {
+              Swal.fire({
+                icon: "error",
+                title: "Tên sân đã tồn tại",
+                text: "Vui lòng nhập tên sân khác."
+              });
+            } else {
+              const sanBong = {
+                tenSanBong: tenSanBong,
+                trangThai: trangThai,
+                idLoaiSan: idLoaiSan,
+                idVenue: idVenue
+              };
+
+              $.ajax({
+                type: 'PUT',
+                url: 'http://localhost:8080/san-bong/' + id,
+                data: JSON.stringify(sanBong),
+                contentType: 'application/json',
+                success: function (data) {
+                  $('#myModalEdit').modal('hide');
+
+                  const updatedRow = $('#parameterTable tbody tr[data-id-loai-san="' + id + '"]');
+
+                  if (updatedRow.length > 0) {
+                    updatedRow.find('td:nth-child(3) strong').text(data.tenSanBong);
+                    updatedRow.find('.court-checkbox').attr('data-name', data.tenSanBong);
+                    if (data.tenVenue) {
+                      updatedRow.find('td:nth-child(4)').html(`<span class="badge badge-light border text-dark py-1 px-2 text-left" title="${data.tenVenue}"><i class="fe fe-map-pin text-danger mr-1"></i>${data.tenVenue}</span>`);
+                    } else {
+                      updatedRow.find('td:nth-child(4)').html(`<span class="text-muted small">Chưa gắn cơ sở</span>`);
+                    }
+                    updatedRow.attr('data-id-venue', data.idVenue || '');
+                    if (data.giaFormatted && data.giaFormatted !== 'Chưa có giá') {
+                      updatedRow.find('td:nth-child(5)').html(`<span class="badge badge-light border text-success font-weight-bold px-2 py-1" style="font-size: 12px;">${data.giaFormatted}</span>`);
+                      updatedRow.find('.court-checkbox').attr('data-price', data.giaFormatted);
+                    }
+                    updatedRow.find('td:nth-child(6)').html(data.trangThai === 'Hoạt động' ? '<span class="badge badge-success py-1 px-2 font-weight-normal" style="font-size: 12px;">Hoạt động</span>' : '<span class="badge badge-warning py-1 px-2 text-white font-weight-normal" style="font-size: 12px;">Bảo trì</span>');
+
+                    const statusSwitch = updatedRow.find('.status-switch');
+                    statusSwitch.prop('checked', data.trangThai === 'Hoạt động');
+                  }
+
+                  Swal.fire('Thành công!', 'Cập nhật sân thành công!', 'success');
+                },
+                error: function (xhr, status, error) {
+                  Swal.fire('Lỗi!', 'Có lỗi xảy ra khi cập nhật sân.', 'error');
+                }
+              });
+            }
+          },
+          error: function (xhr, status, error) {
+            console.error("Lỗi khi kiểm tra tên sân:", error);
+          }
+        });
+
+      });
+    }
+
+    function deletedSanBong(button) {
+      const sanBongId = $(button).closest('tr').data('id-loai-san');
+      if (!sanBongId) {
+        Swal.fire({
+          icon: "error",
+          title: "Lỗi!",
+          text: "Không thể xác định sân bóng cần xóa."
+        });
+        return;
+      }
+
+      Swal.fire({
+        title: "Xóa bản ghi?",
+        text: "Bạn có chắc chắn muốn xóa bản ghi này?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Xóa",
+        cancelButtonText: "Hủy"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            type: "DELETE",
+            url: "http://localhost:8080/san-bong/" + sanBongId,
+            success: function () {
+              Swal.fire({
+                icon: "success",
+                title: "Thành công!",
+                text: "Bản ghi đã được xóa thành công!"
+              });
+              refreshCurrentTab();
+            },
+            error: function (xhr, status, error) {
+              const msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : ("Lỗi xóa bản ghi: " + error);
+              Swal.fire({
+                icon: "error",
+                title: "Không thể xóa!",
+                text: msg
+              });
+              refreshCurrentTab();
+            }
+          });
+        }
+      });
+    }
+
+
+    function deleteTabActive() {
+      Swal.fire({
+        title: 'Xoá tab hiện tại?',
+        text: 'Bạn chắc chắn muốn xoá tab này?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Xoá',
+        cancelButtonText: 'Hủy'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          var activeTab = $('#loaiSanTab .nav-link.active');
+          var tabId = activeTab.attr('href').replace('#', '');
+          var id = tabId.split('-')[1];
+
+          // Send DELETE request to API
+          $.ajax({
+            type: 'DELETE',
+            url: `http://localhost:8080/loai-san/${id}`,
+            success: function () {
+              $(`#${tabId}`).remove(); // Remove the tab content
+              activeTab.remove(); // Remove the tab link
+              Swal.fire('Tab đã được xoá!', '', 'success');
+
+              var currentTab = $('ul.nav-tabs li a.active');
+              var tabContentId = currentTab.attr('href');
+              $(tabContentId).load(location.href + ' ' + tabContentId);
+
+              setTimeout(function () {
+                window.location.reload();
+              }, 1000);
+
+            },
+            error: function (xhr, status, error) {
+              const msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Xoá tab thất bại!';
+              Swal.fire('Không thể xóa!', msg, 'error');
+            }
+          });
+        }
+      });
+
+
+    }
+
+    function submitSanCa() {
+      $('form').off('submit').on('submit', function (event) {
+        event.preventDefault();
+
+        var activeTab = $('#loaiSanTab .nav-link.active');
+        var formSanCa = $(activeTab.attr('href')).find('#formSanCa');
+        var giaInput = formSanCa.find('input[name="gia"]');
+        var gia = giaInput.val();
+
+        updateIdLoaiSanInput2();
+        var idLoaiSan = $('#idLoaiSanInput').val();
+        var activeTabPane = $(activeTab.attr('href'));
+
+        var idNgayTrongTuan = activeTabPane.find('.dayCheckbox:checked').map(function () {
+          return parseInt($(this).val());
+        }).get();
+
+        var idCa = activeTabPane.find('.caCheckboxs:checked').map(function () {
+          return parseInt($(this).val());
+        }).get();
+
+        if (idCa.length === 0) {
+          Swal.fire({
+            icon: "error",
+            title: "Đã xảy ra lỗi",
+            text: "Vui lòng chọn ít nhất một ca."
+          });
+          return;
+        }
+
+        if (idNgayTrongTuan.length === 0 || idCa.length === 0 || !gia || isNaN(parseFloat(gia)) || (parseFloat(gia)) <= 0) {
+          Swal.fire({
+            icon: "error",
+            title: "Đã xảy ra lỗi",
+            text: "Vui lòng nhâp giá."
+          });
+          return;
+        }
+
+        // Lấy danh sách các sân đang được tick chọn
+        var activeTabPane = $(activeTab.attr('href'));
+        var selectedCourtCheckboxes = activeTabPane.find('.court-checkbox:checked');
+
+        if (selectedCourtCheckboxes.length === 0) {
+          Swal.fire({
+            icon: "warning",
+            title: "Chưa chọn sân bóng",
+            text: "Vui lòng tick chọn ít nhất một sân ở bảng bên trái (hoặc bấm 'Chọn tất cả') để cài đặt ca và giá!"
+          });
+          return;
+        }
+
+        var selectedCourtIds = selectedCourtCheckboxes.map(function () {
+          return parseInt($(this).val());
+        }).get();
+
+        var idSanBong = selectedCourtIds.join(',');
+
+        // Kiểm tra xem SanCa đã tồn tại hay chưa
+        $.ajax({
+          url: `http://localhost:8080/san-ca/listSanCaExists/${idLoaiSan}/${idSanBong}/${idNgayTrongTuan.join(',')}/${idCa.join(',')}`,
+          method: 'GET',
+          success: function (data) {
+            if (data && data.length > 0) {
+              Swal.fire({
+                icon: "info",
+                title: "SanCa đã tồn tại",
+                text: "Đã có dữ liệu sân ca cho một số sân được chọn. Giá hiện tại: " + Number(data[0].gia).toLocaleString('vi-VN') + " đ. Bạn có muốn cập nhật giá mới?",
+                showCancelButton: true,
+                confirmButtonText: 'Có, cập nhật!',
+                cancelButtonText: 'Không, hủy bỏ'
+              }).then((result) => {
+                if (result.isConfirmed) {
+                  giaInput.val(data[0].gia);
+                  giaInput.prop('disabled', false);
+
+                  var formData = {
+                    idNgayTrongTuanList: idNgayTrongTuan,
+                    idCaList: idCa,
+                    idSanBongList: selectedCourtIds,
+                    gia: parseFloat(gia),
+                    trangThai: 'active2'
+                  };
+
+                  $.ajax({
+                    url: `http://localhost:8080/san-ca/add/${idLoaiSan}`,
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(formData),
+                    success: function (response) {
+                      Swal.fire({
+                        icon: "success",
+                        title: "Cập nhật sân ca thành công",
+                        showConfirmButton: false,
+                        timer: 1000
+                      });
+                      var currentTab = $('ul.nav-tabs li a.active');
+                      var tabContentId = currentTab.attr('href');
+                      $(tabContentId).load(location.href + ' ' + tabContentId);
+                      clearFormSanCa();
+                      $('#formSanCa').hide();
+                    },
+                    error: function (xhr) {
+                      Swal.fire({
+                        icon: "error",
+                        title: "Đã xảy ra lỗi",
+                        text: xhr.responseText
+                      });
+                    }
+                  });
+                }
+              });
+            } else {
+              var formData = {
+                idNgayTrongTuanList: idNgayTrongTuan,
+                idCaList: idCa,
+                idSanBongList: selectedCourtIds,
+                gia: parseFloat(gia)
+              };
+
+              $.ajax({
+                url: `http://localhost:8080/san-ca/add/${idLoaiSan}`,
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function (response) {
+                  Swal.fire({
+                    icon: "success",
+                    title: "Thêm sân ca thành công",
+                    showConfirmButton: false,
+                    timer: 1500
+                  });
+                  var currentTab = $('ul.nav-tabs li a.active');
+                  var tabContentId = currentTab.attr('href');
+                  $(tabContentId).load(location.href + ' ' + tabContentId);
+                  clearFormSanCa();
+                  $('#formSanCa').hide();
+                },
+                error: function (xhr) {
+                  Swal.fire({
+                    icon: "error",
+                    title: "Đã xảy ra lỗi",
+                    text: xhr.responseText
+                  });
+                }
+              });
+            }
+          },
+          error: function (err) {
+            Swal.fire({
+              icon: "error",
+              title: "Đã xảy ra lỗi khi kiểm tra sân ca",
+              text: err.responseText
+            });
+          }
+        });
+      });
+
+      // Cập nhật idLoaiSanInput khi chuyển tab
+      $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function () {
+        updateIdLoaiSanInput2();
+      });
+    }
+
+    function updateIdLoaiSanInput2() {
+      var activeTab = $('#loaiSanTab .nav-link.active');
+      var activeTabContentId = activeTab.attr('href');
+      var idLoaiSan = activeTabContentId.replace('#loaiSan-', '');
+      $('#idLoaiSanInput').val(idLoaiSan);
+      // location.reload();
+    }
+
+
+
+
+    function clearFormSanCa() {
+
+      $('#formSanCa input[type="text"], #formSanCa input[type="number"]').val('');
+
+      $('#formAddNgayTrongTuan .dayCheckbox, #formSanCa .caCheckboxs').prop('checked', false);
+
+      $('#selectedDays').text('');
+
+      location.reload();
+    }
+
+    function filterTabsBySport(sportId, btn) {
+      $('.sport-pill-btn').removeClass('btn-success active').addClass('btn-outline-secondary');
+      $(btn).removeClass('btn-outline-secondary').addClass('btn-success active');
+
+      let firstVisibleTab = null;
+      $('.tab-loai-san-item').each(function () {
+        const itemSportId = $(this).attr('data-sport-id');
+        if (sportId === 'all' || itemSportId == sportId) {
+          $(this).show();
+          if (!firstVisibleTab) firstVisibleTab = $(this).find('.nav-link');
+        } else {
+          $(this).hide();
+        }
+      });
+
+      if (firstVisibleTab && firstVisibleTab.length > 0) {
+        firstVisibleTab.tab('show');
+      }
+    }
+
+    function filterSanBongByVenue() {
+      const selectedVenueId = $('#globalVenueFilter').val();
+      $('#parameterTable tbody tr').each(function () {
+        const rowVenueId = $(this).attr('data-id-venue');
+        if (!selectedVenueId || rowVenueId === selectedVenueId) {
+          $(this).show();
+        } else {
+          $(this).hide();
+        }
+      });
+      loadTable();
+    }
+
+    function submitSanBong() {
+      $('form').off('submit').on('submit', function (event) {
+        event.preventDefault();
+
+        function updateIdLoaiSanInput() {
+          var activeTab = $('#loaiSanTab .nav-link.active');
+          var activeTabContentId = activeTab.attr('href');
+          var idLoaiSan = activeTabContentId.replace('#loaiSan-', '');
+          $('#idLoaiSanInput').val(idLoaiSan);
+        }
+
+        updateIdLoaiSanInput();
+
+        $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function () {
+          updateIdLoaiSanInput();
+        });
+
+        var form = $(this);
+        var tenSanBong = form.find('#tenSanBong').val() ? form.find('#tenSanBong').val().trim() : '';
+        var idLoaiSan = $('#idLoaiSanInput').val();
+        var venueSelect = form.find('.selectVenue').val();
+        var idVenue = venueSelect ? parseInt(venueSelect) : null;
+        var sportInput = form.find('.idSportInput').val();
+        var idSport = sportInput ? parseInt(sportInput) : null;
+
+        if (!tenSanBong || tenSanBong === '') {
+          Swal.fire({
+            icon: "error",
+            title: "Đã xảy ra lỗi",
+            text: "Bạn vui lòng nhập tên sân"
+          });
+          return;
+        }
+
+        if (!idVenue) {
+          Swal.fire({
+            icon: "warning",
+            title: "Chưa chọn cơ sở",
+            text: "Vui lòng chọn Cơ sở thể thao cho sân này."
+          });
+          return;
+        }
+
+        // Gọi API để kiểm tra tên sân bóng có trùng không
+        $.ajax({
+          url: `http://localhost:8080/san-bong/checkTrungSanBong?idLoaiSan=${idLoaiSan}&tenSanBong=${encodeURIComponent(tenSanBong)}`,
+          method: 'GET',
+          success: function (response) {
+            if (response) {
+              Swal.fire({
+                icon: "error",
+                title: "Tên sân đã tồn tại",
+                text: "Vui lòng nhập tên sân khác."
+              });
+            } else {
+              var formData = {
+                tenSanBong: tenSanBong,
+                idLoaiSan: idLoaiSan,
+                idVenue: idVenue,
+                idSport: idSport
+              };
+
+              $.ajax({
+                url: 'http://localhost:8080/san-bong',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function (response) {
+                  Swal.fire({
+                    icon: "success",
+                    title: "Thêm sân thành công",
+                    showConfirmButton: false,
+                    timer: 1500
+                  });
+
+                  clearFormSanBong();
+                  setTimeout(function () {
+                    window.location.reload();
+                  }, 1000);
+                },
+                error: function (xhr, status, error) {
+                  Swal.fire('Lỗi', 'Đã xảy ra lỗi khi thêm sân: ' + (xhr.responseText || error), 'error');
+                }
+              });
+            }
+          },
+          error: function (xhr, status, error) {
+            console.error("Lỗi khi kiểm tra tên sân:", error);
+          }
+        });
+      });
+
+      function clearFormSanBong() {
+        $('form').trigger('reset'); // Reset form fields
+      }
+    }
+
+
+    function refreshCurrentTab() {
+      // Lưu trạng thái của tab đang active
+      var currentTab = $('ul.nav-tabs li a.active');
+      var tabContentId = currentTab.attr('href');
+      localStorage.setItem('activeTab', tabContentId);
+      location.reload();
+    }
+
+    $(document).ready(function () {
+
+      var activeTab = localStorage.getItem('activeTab');
+      if (activeTab) {
+        $('ul.nav-tabs li a[href="' + activeTab + '"]').tab('show');
+      }
+    });
+
+
+
+
+
+    function displaySelectedDays(btn) {
+      var selectedDays = [];
+      var activeTabHref = getActiveTabHref();
+      var activePane = btn ? $(btn).closest('.tab-pane') : $(activeTabHref);
+      if (!activePane.length) {
+        activePane = $(activeTabHref);
+      }
+
+      var checkedCheckboxes = activePane.find('.dayCheckbox:checked');
+
+      if (checkedCheckboxes.length === 0) {
+        Swal.fire({
+          icon: "warning",
+          title: "Chưa chọn ngày",
+          text: "Vui lòng chọn ít nhất một ngày trong tuần.",
+          confirmButtonText: "Đồng ý"
+        });
+        return;
+      }
+
+      checkedCheckboxes.each(function () {
+        selectedDays.push($(this).closest('.day-chip').find('.chip-label').text().trim());
+      });
+
+      activePane.find('#selectedDays').text(selectedDays.join(', '));
+      activePane.find('#formSanCa').css('display', 'block');
+    }
+
+
+    // Hàm để lấy href của tab đang active
+    function getActiveTabHref() {
+      var activeTab = document.querySelector('#loaiSanTab .nav-link.active');
+      if (!activeTab) {
+        activeTab = document.querySelector('#loaiSanTab .nav-link');
+      }
+      return activeTab ? activeTab.getAttribute('href') : '';
+    }
+
+
+    function selectAllCourtsInCurrentTab(isSelectAll) {
+      const href = getActiveTabHref();
+      if (!href) return;
+      const activeTabPane = $(href);
+      activeTabPane.find('.court-checkbox:visible').each(function () {
+        $(this).prop('checked', isSelectAll);
+        updateCourtRowStyle(this);
+      });
+      activeTabPane.find('.select-all-courts').prop('checked', isSelectAll);
+      updateSelectedCourtsUI();
+    }
+
+    function toggleSelectAllCourts(headerCheckbox) {
+      const isChecked = $(headerCheckbox).is(':checked');
+      const href = getActiveTabHref();
+      if (!href) return;
+      const activeTabPane = $(href);
+      activeTabPane.find('.court-checkbox:visible').each(function () {
+        $(this).prop('checked', isChecked);
+        updateCourtRowStyle(this);
+      });
+      updateSelectedCourtsUI();
+    }
+
+    function onCourtCheckboxChange(checkbox) {
+      updateCourtRowStyle(checkbox);
+      updateSelectedCourtsUI();
+    }
+
+    function updateCourtRowStyle(checkbox) {
+      const row = $(checkbox).closest('tr');
+      if ($(checkbox).is(':checked')) {
+        row.addClass('selected-court-row');
+      } else {
+        row.removeClass('selected-court-row');
+      }
+    }
+
+    function updateSelectedCourtsUI() {
+      const href = getActiveTabHref();
+      if (!href) return;
+      const activeTabPane = $(href);
+      if (!activeTabPane.length) return;
+      const checkedCourts = activeTabPane.find('.court-checkbox:checked');
+      const visibleCourts = activeTabPane.find('.court-checkbox:visible');
+      const count = checkedCourts.length;
+
+      // Cập nhật badge số lượng
+      activeTabPane.find('.selected-count-badge').text(count + ' sân');
+
+      // Cập nhật checkbox chọn tất cả ở header
+      const selectAllCb = activeTabPane.find('.select-all-courts');
+      if (count === 0) {
+        selectAllCb.prop('checked', false).prop('indeterminate', false);
+      } else if (count === visibleCourts.length && visibleCourts.length > 0) {
+        selectAllCb.prop('checked', true).prop('indeterminate', false);
+      } else {
+        selectAllCb.prop('checked', false).prop('indeterminate', true);
+      }
+
+      // Cập nhật thông báo ở Cột Phải
+      const displayTextEl = activeTabPane.find('.selected-courts-text');
+      const alertEl = activeTabPane.find('.selected-courts-alert');
+      if (count === 0) {
+        displayTextEl.text('Chưa chọn sân nào (Vui lòng tick chọn sân ở bảng bên trái hoặc bấm "Chọn tất cả")')
+          .removeClass('text-dark').addClass('text-danger');
+        alertEl.removeClass('alert-success').addClass('alert-warning');
+      } else {
+        const courtDetails = checkedCourts.map(function () {
+          const name = $(this).attr('data-name');
+          const price = $(this).attr('data-price');
+          if (price && price !== 'Chưa có giá') {
+            return `<span class="mr-2"><strong>${name}</strong> <span class="badge badge-light border text-success font-weight-bold" style="font-size: 11px;">${price}</span></span>`;
+          } else {
+            return `<span class="mr-2"><strong>${name}</strong> <span class="badge badge-light border text-muted" style="font-size: 11px;">Chưa có giá</span></span>`;
+          }
+        }).get().join(' ');
+
+        displayTextEl.html(`<span class="badge badge-success mr-2 font-weight-bold">${count} sân</span> ${courtDetails}`)
+          .removeClass('text-danger').addClass('text-dark');
+        alertEl.removeClass('alert-warning').addClass('alert-success');
+      }
+    }
+
+    function quickAssignVenueToSelectedCourts() {
+      const activeTabPane = $(getActiveTabHref());
+      const checkedCourts = activeTabPane.find('.court-checkbox:checked');
+      if (checkedCourts.length === 0) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Chưa chọn sân',
+          text: 'Vui lòng tick chọn ít nhất 1 sân ở bảng (hoặc bấm "Chọn tất cả") để gán cơ sở!'
+        });
+        return;
+      }
+
+      const courtIds = checkedCourts.map(function () { return parseInt($(this).val()); }).get();
+      const courtNames = checkedCourts.map(function () { return $(this).attr('data-name'); }).get().join(', ');
+
+      // Gọi API lấy danh sách cơ sở để luôn có đủ dữ liệu chính xác
+      $.ajax({
+        url: '/api/venues/all',
+        type: 'GET',
+        success: function (venues) {
+          let venueOptionsHtml = '<option value="">-- Chọn cơ sở thể thao --</option>';
+          if (venues && venues.length > 0) {
+            venues.forEach(v => {
+              venueOptionsHtml += `<option value="${v.id}">${v.name} (${v.district || v.address || ''})</option>`;
+            });
+          } else {
+            // Fallback đọc từ select trên giao diện
+            $('#globalVenueFilter option').each(function () {
+              const val = $(this).val();
+              const text = $(this).text();
+              if (val && val !== '') {
+                venueOptionsHtml += `<option value="${val}">${text}</option>`;
+              }
+            });
+          }
+
+          Swal.fire({
+            title: `Gán cơ sở cho ${courtIds.length} sân`,
+            html: `
+            <div class="text-left small mb-3">
+              <p class="mb-1 text-muted font-weight-bold">Danh sách sân được chọn:</p>
+              <div class="p-2 bg-light border rounded mb-3 text-dark font-weight-bold" style="max-height: 80px; overflow-y: auto;">
+                ${courtNames}
+              </div>
+              <label class="font-weight-bold text-dark mb-1">Chọn cơ sở thể thao muốn gán vào:</label>
+              <select id="swalVenueSelect" class="form-control font-weight-bold">
+                ${venueOptionsHtml}
+              </select>
+            </div>
+          `,
+            showCancelButton: true,
+            confirmButtonText: '<i class="fe fe-check mr-1"></i> Xác nhận gán',
+            cancelButtonText: 'Hủy',
+            preConfirm: () => {
+              const venueId = $('#swalVenueSelect').val();
+              if (!venueId) {
+                Swal.showValidationMessage('Vui lòng chọn cơ sở thể thao!');
+                return false;
+              }
+              return venueId;
+            }
+          }).then((result) => {
+            if (result.isConfirmed) {
+              const venueId = parseInt(result.value);
+              const venueName = $(`#swalVenueSelect option[value="${venueId}"]`).text();
+
+              Swal.fire({
+                title: 'Đang cập nhật...',
+                text: 'Vui lòng chờ trong giây lát',
+                allowOutsideClick: false,
+                didOpen: () => { Swal.showLoading(); }
+              });
+
+              let updatePromises = courtIds.map(id => {
+                return $.ajax({
+                  url: `http://localhost:8080/san-bong/${id}`,
+                  type: 'GET'
+                }).then(sanBongData => {
+                  sanBongData.idVenue = venueId;
+                  return $.ajax({
+                    url: `http://localhost:8080/san-bong/${id}`,
+                    type: 'PUT',
+                    contentType: 'application/json',
+                    data: JSON.stringify(sanBongData)
+                  });
+                });
+              });
+
+              Promise.all(updatePromises).then(() => {
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Thành công!',
+                  text: `Đã gán ${courtIds.length} sân vào cơ sở "${venueName}"`,
+                  timer: 1500,
+                  showConfirmButton: false
+                }).then(() => {
+                  location.reload();
+                });
+              }).catch(err => {
+                Swal.fire('Lỗi', 'Có lỗi xảy ra khi cập nhật cơ sở cho các sân!', 'error');
+              });
+            }
+          });
+        },
+        error: function () {
+          Swal.fire('Lỗi', 'Không thể tải danh sách cơ sở thể thao!', 'error');
+        }
+      });
+    }
+
+    $(document).ready(function () {
+      // Khởi tạo trạng thái sân ban đầu
+      updateSelectedCourtsUI();
+
+      // Xử lý sự kiện khi chuyển tab
+      $('#loaiSanTab .nav-link').on('shown.bs.tab', function (e) {
+        updateIdLoaiSanInput2();
+        updateSelectedCourtsUI();
+        loadTable();
+      });
+    });
+
+
+    <!-- Mở Modal Thêm Loại Sân -->
+    function openModalAddLoaiSan() {
+      $('#modalInputLoaiSan').val('');
+      $('#modalAddLoaiSan').modal('show');
+      setTimeout(function () {
+        $('#modalInputLoaiSan').focus();
+      }, 450);
+    }
+
+    function addNewTab() {
+      openModalAddLoaiSan();
+    }
+
+    function submitAddLoaiSanQuick(event) {
+      if (event) event.preventDefault();
+      var tenLoaiSan = $('#modalInputLoaiSan').val();
+      var idSport = $('#modalSelectSportForLoaiSan').val() ? parseInt($('#modalSelectSportForLoaiSan').val()) : 1;
+
+      if (!tenLoaiSan || tenLoaiSan.trim() === '') {
+        Swal.fire({
+          icon: "warning",
+          title: "Chưa nhập tên",
+          text: "Bạn vui lòng nhập tên loại sân!"
+        });
+        return;
+      }
+
+      // Kiểm tra trùng tên loại sân
+      $.ajax({
+        type: "GET",
+        url: `/loai-san/exists?tenLoaiSan=${encodeURIComponent(tenLoaiSan.trim())}`,
+        success: function (exists) {
+          if (exists) {
+            Swal.fire({
+              icon: "error",
+              title: "Trùng loại sân",
+              text: "Loại sân này đã tồn tại trong hệ thống. Vui lòng đặt tên khác!"
+            });
+            return;
+          }
+
+          executeSaveLoaiSan(tenLoaiSan.trim(), idSport);
+        },
+        error: function () {
+          // Nếu API exists không phản hồi, vẫn thực hiện tạo trực tiếp
+          executeSaveLoaiSan(tenLoaiSan.trim(), idSport);
+        }
+      });
+    }
+
+    function executeSaveLoaiSan(tenLoaiSan, idSport) {
+      var data = {
+        tenLoaiSan: tenLoaiSan,
+        idSport: idSport
+      };
+
+      $.ajax({
+        type: "POST",
+        url: "/loai-san",
+        contentType: "application/json",
+        data: JSON.stringify(data),
+        success: function (response) {
+          $('#modalAddLoaiSan').modal('hide');
+          Swal.fire({
+            icon: "success",
+            title: "Thành công!",
+            text: "Đã thêm loại sân '" + tenLoaiSan + "' thành công.",
+            showConfirmButton: false,
+            timer: 1300
+          }).then(function () {
+            window.location.reload();
+          });
+        },
+        error: function (err) {
+          Swal.fire({
+            icon: "error",
+            title: "Lỗi khi thêm loại sân",
+            text: err.responseText || "Không thể tạo loại sân lúc này!"
+          });
+        }
+      });
+    }
+
+
+    function addLoaiSanBong() {
+      $('form').off('submit').on('submit', function (event) {
+        event.preventDefault();
+        var tenLoaiSan = $('#inputLoaiSan').val();
+        var idSport = $('#selectSportForLoaiSan').val() ? parseInt($('#selectSportForLoaiSan').val()) : 1;
+
+        if (!tenLoaiSan || tenLoaiSan.trim() === '') {
+          Swal.fire({
+            icon: "error",
+            title: "Đã xảy ra lỗi",
+            text: "Bạn vui lòng nhập tên loại sân"
+          });
+          return; // Dừng hàm nếu không hợp lệ
+        }
+
+        // Kiểm tra xem loại sân đã tồn tại hay chưa
+        $.ajax({
+          type: "GET",
+          url: `http://localhost:8080/loai-san/exists?tenLoaiSan=${encodeURIComponent(tenLoaiSan)}`,
+          success: function (exists) {
+            if (exists) {
+              // Nếu loại sân đã tồn tại
+              Swal.fire({
+                icon: "error",
+                title: "Đã xảy ra lỗi",
+                text: "Loại sân này đã tồn tại."
+              });
+              return; // Dừng hàm nếu đã tồn tại
+            }
+
+            // Tạo dữ liệu để gửi lên server
+            var data = {
+              tenLoaiSan: tenLoaiSan,
+              idSport: idSport
+            };
+
+            // Gọi API POST
+            $.ajax({
+              type: "POST",
+              url: "http://localhost:8080/loai-san",
+              contentType: "application/json",
+              data: JSON.stringify(data),
+              success: function (response) {
+                $('#idLoaiSanInput').val(response.id);
+                Swal.fire({
+                  icon: "success",
+                  title: "Thêm loại sân thành công",
+                  showConfirmButton: false,
+                  timer: 1500
+                });
+
+                var currentTab = $('ul.nav-tabs li a.active');
+                var tabContentId = currentTab.attr('href');
+                $(tabContentId).load(location.href + ' ' + tabContentId);
+
+                setTimeout(function () {
+                  reloadLoaiSanTabs(response.id);
+                }, 1000);
+              },
+              error: function (err) {
+                Swal.fire({
+                  icon: "error",
+                  title: "Lỗi khi thêm loại sân",
+                  text: err.responseText
+                });
+              }
+            });
+          },
+          error: function (err) {
+            Swal.fire({
+              icon: "error",
+              title: "Lỗi khi kiểm tra loại sân",
+              text: err.responseText
+            });
+          }
+        });
+      });
+    }
+
+
+    function reloadLoaiSanTabs(newTabId) {
+      // Gửi request GET để lấy danh sách loại sân từ server
+      $.get('http://localhost:8080/loai-san/hien-thi', function (data) {
+        // Xóa các tab hiện tại
+        $('#loaiSanTab .nav-item').not('#addTab').remove();
+
+        // Thêm lại các tab từ dữ liệu mới nhận được
+        $.each(data, function (index, loaiSan) {
+          var isActive = loaiSan.id === newTabId ? 'active' : ''; // Kiểm tra nếu là tab mới thì gán active
+          var tabHtml = '<li class="nav-item">' +
+            '<a class="nav-link ' + isActive + '" id="tab-' + loaiSan.id + '" ' +
+            'data-bs-toggle="tab" ' +
+            'href="#loaiSan-' + loaiSan.id + '" ' +
+            'role="tab" ' +
+            'aria-controls="loaiSan-' + loaiSan.id + '" ' +
+            'aria-selected="' + (index === 0 ? 'true' : 'false') + '">' +
+            loaiSan.tenLoaiSan +
+            '</a>' +
+            '</li>';
+          $('#loaiSanTab').append(tabHtml);
+        });
+
+        // Kích hoạt tab mới nếu có newTabId
+        if (newTabId) {
+          $('#tab-' + newTabId).tab('show');
+        }
+      });
+    }
+
+  </script>
+
+
+</body>
+<div th:insert="~{fragment/script :: script}"></div>
+
+</html>

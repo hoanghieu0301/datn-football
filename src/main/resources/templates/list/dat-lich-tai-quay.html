@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:include="~{fragment/head :: head}">
+</head>
+<style>
+    /* Styling đồng bộ với hệ thống LockPitch */
+    .page-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #1e293b;
+        letter-spacing: -0.5px;
+    }
+
+    .card-pos {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+    }
+
+    .card-pos-header {
+        padding: 14px 18px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-pos-body {
+        padding: 18px;
+    }
+
+    /* Bảng hóa đơn */
+    .table-pos {
+        margin-bottom: 0;
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    .table-pos thead th {
+        background-color: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        border-top: none;
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 8px 6px;
+        vertical-align: middle;
+    }
+
+    .table-pos tbody td {
+        padding: 8px 6px;
+        vertical-align: middle;
+        border-top: 1px solid #f1f5f9;
+        font-size: 13px;
+    }
+
+    .table-pos .btn-checkin-action {
+        padding: 5px 12px !important;
+        font-size: 11.5px !important;
+        font-weight: 600 !important;
+        border-radius: 6px !important;
+        white-space: nowrap !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: auto !important;
+        height: 28px !important;
+        line-height: 1 !important;
+        border: none !important;
+        box-shadow: 0 1px 2px rgba(16, 185, 129, 0.25) !important;
+        margin: 0 auto !important;
+    }
+
+    .table-pos .btn-checkin-action:hover {
+        background-color: #059669 !important;
+    }
+
+    .table-pos tbody tr {
+        transition: all 0.15s ease-in-out;
+    }
+
+    .table-pos tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    /* Active row: Xanh ngọc nhẹ nhàng, không chói */
+    .table-pos tbody tr.table-active,
+    .table-pos tbody tr.table-active:hover {
+        background-color: #ecfdf5 !important;
+        border-left: 4px solid #10b981;
+    }
+
+    .table-pos tbody tr.table-active td {
+        background-color: transparent !important;
+    }
+
+    /* Tabs pill chuyển trạng thái */
+    .btn-tab-pill {
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 6px 14px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-tab-pill.active {
+        background-color: #10b981 !important;
+        color: #ffffff !important;
+        border-color: #10b981 !important;
+        box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Form controls bên thanh toán */
+    .pos-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 4px;
+    }
+
+    .pos-input {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 13px;
+        background-color: #ffffff;
+        padding: 7px 12px;
+        height: 38px;
+    }
+
+    .pos-input:focus {
+        border-color: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+
+    .pos-input:disabled,
+    .pos-input[readonly] {
+        background-color: #f8fafc;
+        color: #1e293b;
+        cursor: default;
+    }
+
+    /* Bảng kê tài chính POS */
+    .breakdown-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        font-size: 13px;
+        color: #475569;
+    }
+
+    .breakdown-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0 6px 0;
+        border-top: 2px dashed #cbd5e1;
+        margin-top: 8px;
+    }
+
+    /* Product card trong dịch vụ đã thuê */
+    .product-card {
+        transition: all 0.15s ease-in-out;
+    }
+
+    .product-card:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+</style>
+<body class="vertical light">
+<div class="wrapper">
+    <div th:include="~{fragment/navbar :: navbar}"></div>
+    <div th:include="~{fragment/sidebar :: sidebar}"></div>
+
+    <!-- Main Content -->
+    <main class="main-content" role="main">
+        <div class="container-fluid">
+            <!-- Header Section -->
+            <div class="row align-items-center mb-4">
+                <div class="col-12 col-md-7">
+                    <h2 class="page-title mb-1">Đặt lịch tại quầy</h2>
+                    <p class="text-muted small mb-0">Quản lý lượt đá, tiếp nhận check-in, thêm dịch vụ và thanh toán tại quầy.</p>
+                </div>
+                <div class="col-12 col-md-5 text-md-right mt-3 mt-md-0 d-flex align-items-center justify-content-md-end">
+                    <!-- Badge cơ sở thể thao -->
+                    <span id="currentVenueBadge" class="badge badge-light border text-success px-3 py-2 mr-2 shadow-sm" style="font-size: 13px; font-weight: 600; border-radius: 8px; display: none;">
+                        <i class="fe fe-map-pin mr-1"></i> <span id="currentVenueText">Cơ sở thể thao</span>
+                    </span>
+                    <!-- Nút Đặt sân mới -->
+                    <a href="/list-san-ca" id="btnDatSanMoi" class="btn btn-success font-weight-bold shadow-sm" style="border-radius: 8px; padding: 7px 16px;">
+                        <i class="fe fe-plus-circle mr-1"></i> Đặt sân mới
+                    </a>
+                </div>
+            </div>
+
+            <!-- Layout 2 cột: Trái (Lượt đặt sân + Dịch vụ), Phải (Hóa đơn & Thanh toán) -->
+            <div class="row" id="content-dat-lich">
+                <!-- Cột trái: Quản lý lượt đặt sân & Dịch vụ đã thuê -->
+                <div class="col-12 col-lg-7">
+                    <!-- Card 1: Danh sách lượt đặt sân -->
+                    <div class="card card-pos">
+                        <div class="card-pos-header">
+                            <!-- Tabs chuyển trạng thái lượt đặt sân -->
+                            <div class="d-flex align-items-center" style="gap: 10px;">
+                                <button type="button" class="btn btn-sm btn-outline-success btn-tab-pill active" id="tabBtnDangHoatDong" onclick="switchOrderTab('Đang hoạt động')">
+                                    <i class="fe fe-play-circle mr-1"></i> Đang hoạt động
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary btn-tab-pill text-muted" id="tabBtnChoNhanSan" onclick="switchOrderTab('Chờ nhận sân')">
+                                    <i class="fe fe-clock mr-1"></i> Chờ nhận sân
+                                </button>
+                            </div>
+                            <span class="small text-muted font-italic">Nhấn vào hàng để chọn đơn thanh toán</span>
+                        </div>
+                        <div class="card-pos-body pb-2 pt-3">
+                            <!-- Ô tìm kiếm trực tiếp -->
+                            <div class="mb-3">
+                                <input class="form-control pos-input w-100" id="search" placeholder="Tìm theo mã hóa đơn, SĐT hoặc tên khách..." type="text" style="border-radius: 8px;">
+                            </div>
+
+                            <!-- Bảng lượt đặt sân -->
+                            <div class="table-responsive">
+                                <table class="table table-pos table-hover" style="width: 100%; table-layout: fixed;">
+                                    <thead>
+                                    <tr>
+                                        <th style="width: 28px;" class="text-center px-1">#</th>
+                                        <th style="width: 37%;">Khách hàng & Đơn</th>
+                                        <th style="width: 39%;">Sân & Thời gian</th>
+                                        <th style="width: 110px;" class="text-center px-1" id="thActionOrStatus">Trạng thái</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="dang-hoat-dong-table">
+                                    <!-- Nạp động qua JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Phân trang -->
+                            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                                <small class="text-muted font-italic">Nhấn vào hàng để chọn hóa đơn và thanh toán</small>
+                                <div class="pagination-container" id="pagination-container"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Dịch vụ & Nước uống đã thuê -->
+                    <div class="card card-pos">
+                        <div class="card-pos-header">
+                            <div class="d-flex align-items-center">
+                                <i class="fe fe-shopping-bag mr-2 text-success" style="font-size: 18px;"></i>
+                                <h6 class="font-weight-bold text-dark mb-0">Dịch vụ đã thuê</h6>
+                            </div>
+                            <button class="btn btn-sm btn-outline-success font-weight-bold" title="Thêm dịch vụ vào hóa đơn" type="button" id="openServiceModal" style="border-radius: 8px;">
+                                <i class="fe fe-plus mr-1"></i> Thêm dịch vụ
+                            </button>
+                        </div>
+                        <div class="card-pos-body">
+                            <div id="dichVuDaThueContainer">
+                                <div id="dichVuThueList" class="row">
+                                    <div class="col-12 text-center py-4 text-muted font-italic">
+                                        <i class="fe fe-coffee d-block mb-2" style="font-size: 32px; color: #cbd5e1;"></i>
+                                        Vui lòng chọn một lượt đặt sân ở trên để quản lý dịch vụ.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Thông tin hóa đơn & POS Checkout -->
+                <div class="col-12 col-lg-5">
+                    <div class="card card-pos">
+                        <div class="card-pos-header">
+                            <div class="d-flex align-items-center">
+                                <i class="fe fe-file-text mr-2 text-success" style="font-size: 18px;"></i>
+                                <h6 class="font-weight-bold text-dark mb-0">Thông tin hóa đơn</h6>
+                            </div>
+                            <span class="badge badge-secondary px-2 py-1" id="invoiceStatusBadge" style="border-radius: 6px; font-size: 11px;">Chưa chọn</span>
+                        </div>
+                        <div class="card-pos-body">
+                            <!-- Placeholder khi chưa chọn hóa đơn -->
+                            <div id="noInvoiceSelectedPlaceholder" class="text-center py-5 text-muted">
+                                <i class="fe fe-inbox d-block mb-3" style="font-size: 44px; color: #cbd5e1;"></i>
+                                <h6 class="font-weight-bold text-secondary mb-1">Chưa chọn hóa đơn</h6>
+                                <p class="small text-muted mb-0">Vui lòng chọn một lượt đặt sân ở danh sách bên trái để xem chi tiết và thanh toán.</p>
+                            </div>
+
+                            <!-- Form thanh toán -->
+                            <form id="paymentForm" style="display: none;">
+                                <!-- Banner nhận sân nổi bật ngay đầu panel khi đơn ở trạng thái Chờ nhận sân -->
+                                <div id="checkInTopBanner" class="alert alert-warning border-warning d-flex align-items-center justify-content-between p-3 mb-3 shadow-sm" style="border-radius: 10px; display: none;">
+                                    <div>
+                                        <div class="font-weight-bold text-dark" style="font-size: 14px;"><i class="fe fe-clock mr-1 text-warning"></i> Đơn đặt chờ nhận sân</div>
+                                        <small class="text-muted">Nhấn nút bên cạnh để check-in cho khách vào sân</small>
+                                    </div>
+                                    <button type="button" class="btn btn-success font-weight-bold px-3 py-2 shadow-sm" onclick="handlePanelCheckIn()" style="border-radius: 8px; font-size: 13px;">
+                                        <i class="fe fe-check-circle mr-1"></i> Xác nhận nhận sân
+                                    </button>
+                                </div>
+
+                                <!-- Hidden ID fields -->
+                                <input type="hidden" id="id">
+                                <input type="hidden" id="idHoaDon">
+                                <input type="hidden" id="maHoaDon">
+                                <input type="hidden" id="maHoaDonChiTiet">
+                                <input type="hidden" id="idKhachHang">
+                                <input type="hidden" id="idPhieuGiamGia">
+                                <input type="hidden" id="idPhieuGiamGiaChiTiet">
+                                <input type="hidden" id="soLuongPhieuGiamGia">
+                                <input type="hidden" id="trangThaiPhieuGiamGia">
+
+                                <!-- Block 1: Chi tiết khách hàng & sân -->
+                                <div class="bg-light p-3 rounded mb-3 border" style="border-radius: 10px;">
+                                    <div class="row">
+                                        <div class="col-6 mb-2">
+                                            <label class="pos-label">Tên khách hàng</label>
+                                            <input type="text" id="hoVaTenKhachHang" class="form-control pos-input font-weight-bold text-dark" readonly>
+                                        </div>
+                                        <div class="col-6 mb-2">
+                                            <label class="pos-label">Số điện thoại</label>
+                                            <input type="text" id="soDienThoaiKhachHang" class="form-control pos-input" readonly placeholder="Chưa có dữ liệu">
+                                        </div>
+                                        <div class="col-12 mb-2">
+                                            <label class="pos-label">Sân thi đấu</label>
+                                            <input type="text" id="tenSanBong" class="form-control pos-input font-weight-bold text-success" readonly>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="pos-label">Giờ bắt đầu</label>
+                                            <input type="text" id="thoiGianBatDauCa" class="form-control pos-input" readonly>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="pos-label">Giờ kết thúc</label>
+                                            <input type="text" id="thoiGianKetThucCa" class="form-control pos-input" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="display: none;">
+                                        <div class="col-6">
+                                            <input type="text" id="ngayTaoHoaDon" readonly>
+                                        </div>
+                                        <div class="col-6">
+                                            <input type="text" id="ngayDenSan" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Block 2: Phụ phí & Phiếu giảm giá -->
+                                <div class="mb-3">
+                                    <div class="form-group mb-3">
+                                        <label class="pos-label" for="phuPhiSelect">Phụ phí phát sinh</label>
+                                        <div class="d-flex align-items-center" style="gap: 8px;">
+                                            <select id="phuPhiSelect" class="form-control pos-input flex-fill" style="border-radius: 8px !important;">
+                                                <option value="">Không có phụ phí nào</option>
+                                            </select>
+                                            <button class="btn btn-outline-success d-flex align-items-center justify-content-center" type="button" id="btnAddPhuPhi" title="Thêm phụ phí" style="width: 38px; height: 38px; border-radius: 8px !important; flex-shrink: 0;">
+                                                <i class="fe fe-plus" style="font-size: 16px;"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group mb-0">
+                                        <label class="pos-label" for="phieuGiamGia">Phiếu giảm giá (Voucher)</label>
+                                        <div class="d-flex align-items-center" style="gap: 8px;">
+                                            <input class="form-control pos-input font-weight-bold text-primary flex-fill" id="phieuGiamGia" type="text" placeholder="Chưa áp dụng voucher" readonly style="border-radius: 8px !important;">
+                                            <button class="btn btn-outline-primary d-flex align-items-center justify-content-center" id="btnShowModal" type="button" title="Chọn voucher" style="width: 38px; height: 38px; border-radius: 8px !important; flex-shrink: 0;">
+                                                <i class="fe fe-tag" style="font-size: 16px;"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger d-flex align-items-center justify-content-center" id="khongApDungPGG" type="button" title="Bỏ áp dụng voucher" style="width: 38px; height: 38px; border-radius: 8px !important; flex-shrink: 0;">
+                                                <i class="fe fe-x" style="font-size: 16px;"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Block 3: Bảng kê chi phí thanh toán (Dạng hóa đơn chuẩn) -->
+                                <div class="p-3 rounded mb-3 border bg-light shadow-none" style="border-radius: 10px;">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-muted small">Tiền thuê sân</span>
+                                        <span class="font-weight-bold text-dark" id="dispTienSan">0 đ</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-muted small">Tiền đã đặt cọc (trừ)</span>
+                                        <span class="font-weight-bold text-info" id="dispTienCoc">- 0 đ</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-muted small">Tiền dịch vụ & nước uống</span>
+                                        <span class="font-weight-bold text-dark" id="dispGiaDichVu">0 đ</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-muted small">Tiền phụ phí</span>
+                                        <span class="font-weight-bold text-dark" id="dispTienPhuPhi">0 đ</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-muted small">Giảm giá voucher</span>
+                                        <span class="font-weight-bold text-danger" id="dispTienGiam">- 0 đ</span>
+                                    </div>
+
+                                    <!-- Hidden inputs để JavaScript xử lý tính toán -->
+                                    <input type="hidden" id="tienSan" value="0 VND">
+                                    <input type="hidden" id="tienCoc" value="0 VND">
+                                    <input type="hidden" id="giaDichVu" value="0 VND">
+                                    <input type="hidden" id="tienPhuPhi" value="0 VND">
+                                    <input type="hidden" id="tienGiam" value="0 VND">
+                                    <input type="hidden" id="tongTien" value="0 VND">
+
+                                    <hr class="my-2" style="border-top: 1px dashed #cbd5e1;">
+
+                                    <div class="d-flex justify-content-between align-items-center pt-1">
+                                        <span class="font-weight-bold text-dark" style="font-size: 14px;">Khách cần thanh toán</span>
+                                        <span class="font-weight-bold text-success" id="dispTongTienPhaiTra" style="font-size: 18px;">0 đ</span>
+                                    </div>
+                                    <input type="hidden" id="tongTienPhaiTra" value="0 VND">
+                                </div>
+
+                                <!-- Block 4: Tiền khách đưa & Tiền trả lại -->
+                                <div class="row mb-3">
+                                    <div class="col-6">
+                                        <label class="pos-label">Tiền khách đưa</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control pos-input font-weight-bold text-dark text-right" id="tienKhachDua" readonly value="0 VND" style="border-radius: 8px 0 0 8px !important;">
+                                            <div class="input-group-append">
+                                                <button type="button" class="btn btn-outline-warning font-weight-bold px-3 d-flex align-items-center justify-content-center" id="btnTienKhachDua" title="Ghi nhận tiền thanh toán" style="border-radius: 0 8px 8px 0 !important;">
+                                                    <i class="fe fe-credit-card"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="pos-label">Tiền trả lại khách</label>
+                                        <input type="text" class="form-control pos-input font-weight-bold text-primary text-right" id="tienTraLai" readonly value="0 VND" style="border-radius: 8px !important;">
+                                    </div>
+                                </div>
+
+                                <!-- Nút Thanh toán (chỉ hiển thị khi đơn đang hoạt động) -->
+                                <button class="btn btn-success btn-block py-2 font-weight-bold shadow-sm mt-3" type="button" onclick="thanhToan()" id="thanhToanHoaDon" style="border-radius: 8px; font-size: 15px;">
+                                    <i class="fe fe-credit-card mr-1"></i> Thanh toán hóa đơn
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal 1: Thêm Dịch Vụ -->
+    <div class="modal fade" id="serviceModal" tabindex="-1" role="dialog" aria-labelledby="serviceModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content" style="border-radius: 12px; border: none; overflow: hidden;">
+                <div class="modal-header bg-white border-bottom py-3">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-light p-2 mr-2 text-success d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                            <i class="fe fe-shopping-cart" style="font-size: 18px;"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title font-weight-bold text-dark mb-0" id="serviceModalLabel">Thêm dịch vụ & nước uống</h5>
+                            <small class="text-muted">Chọn dịch vụ cần thêm vào hóa đơn đặt sân</small>
+                        </div>
+                    </div>
+                    <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close" style="font-size: 1.5rem; outline: none;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4" style="background-color: #f8fafc;">
+                    <ul class="nav nav-tabs nav-tabs-custom mb-3" id="serviceTabs" role="tablist">
+                        <li class="nav-item flex-fill text-center">
+                            <a class="nav-link active font-weight-bold" id="tab1" data-toggle="tab" href="#doThueTab" role="tab">
+                                <i class="fe fe-shield mr-1 text-success"></i> Đồ thuê thi đấu
+                            </a>
+                        </li>
+                        <li class="nav-item flex-fill text-center">
+                            <a class="nav-link font-weight-bold" id="tab2" data-toggle="tab" href="#nuocUongTab" role="tab">
+                                <i class="fe fe-coffee mr-1 text-primary"></i> Nước uống giải khát
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="serviceTabContent" style="max-height: 520px; overflow-y: auto;">
+                        <div class="tab-pane fade show active" id="doThueTab" role="tabpanel"></div>
+                        <div class="tab-pane fade" id="nuocUongTab" role="tabpanel"></div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-white border-top py-2">
+                    <button type="button" class="btn btn-outline-secondary font-weight-bold" data-dismiss="modal" style="border-radius: 8px;">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Quản lý & Thêm Phụ Phí -->
+    <div id="phuPhiModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="phuPhiModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="border-radius: 12px; border: none; overflow: hidden;">
+                <div class="modal-header bg-white border-bottom py-3">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-light p-2 mr-2 text-warning d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                            <i class="fe fe-plus-circle" style="font-size: 18px;"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title font-weight-bold text-dark mb-0" id="phuPhiModalLabel">Phụ phí hóa đơn</h5>
+                            <small class="text-muted">Thêm khoản phụ phí phát sinh cho hóa đơn này</small>
+                        </div>
+                    </div>
+                    <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close" style="font-size: 1.5rem; outline: none;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4" style="background-color: #f8fafc;">
+                    <form id="phuPhiForm" class="bg-white p-3 rounded border mb-3">
+                        <div class="form-group mb-2">
+                            <label for="tenPhuPhi" class="pos-label">Tên phụ phí <span class="text-danger">*</span></label>
+                            <input type="text" id="tenPhuPhi" class="form-control pos-input" placeholder="VD: Đá thêm giờ, Vệ sinh sân...">
+                            <small id="errorTenPhuPhi" class="text-danger" style="display: none;">Vui lòng nhập tên phụ phí.</small>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="giaPhuPhi" class="pos-label">Số tiền phụ phí (VNĐ) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="number" id="giaPhuPhi" class="form-control pos-input" placeholder="VD: 50000" style="border-radius: 8px 0 0 8px;">
+                                <div class="input-group-append">
+                                    <span class="input-group-text font-weight-bold text-muted small" style="border-radius: 0 8px 8px 0;">VNĐ</span>
+                                </div>
+                            </div>
+                            <small id="errorGiaPhuPhi" class="text-danger" style="display: none;">Vui lòng nhập số tiền phụ phí hợp lệ.</small>
+                        </div>
+                        <button type="button" class="btn btn-success btn-block font-weight-bold" id="btnThemPhuPhi" style="border-radius: 8px;">
+                            <i class="fe fe-plus mr-1"></i> Thêm phụ phí vào hóa đơn
+                        </button>
+                    </form>
+
+                    <h6 class="font-weight-bold text-dark mb-2">Danh sách phụ phí của đơn</h6>
+                    <div class="table-responsive bg-white rounded border">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="bg-light">
+                            <tr>
+                                <th class="text-center" style="width: 40px;">#</th>
+                                <th>Tên phụ phí</th>
+                                <th>Số tiền</th>
+                                <th class="text-center" style="width: 60px;">Xóa</th>
+                            </tr>
+                            </thead>
+                            <tbody id="phuPhiList">
+                            <!-- Nạp động qua JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer bg-white border-top py-2">
+                    <button type="button" class="btn btn-outline-secondary font-weight-bold" data-dismiss="modal" style="border-radius: 8px;">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Chọn Phiếu Giảm Giá -->
+    <div class="modal fade" id="modalPhieuGiamGia" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content" style="border-radius: 12px; border: none; overflow: hidden;">
+                <div class="modal-header bg-white border-bottom py-3">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-light p-2 mr-2 text-primary d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                            <i class="fe fe-tag" style="font-size: 18px;"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title font-weight-bold text-dark mb-0" id="modalLabel">Chọn phiếu giảm giá</h5>
+                            <small class="text-muted">Áp dụng voucher ưu đãi cho lượt đặt sân này</small>
+                        </div>
+                    </div>
+                    <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close" style="font-size: 1.5rem; outline: none;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4" style="background-color: #f8fafc;">
+                    <div class="table-responsive bg-white rounded border">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                            <tr>
+                                <th class="text-center" style="width: 40px;">#</th>
+                                <th>Mã voucher</th>
+                                <th>Tên chương trình</th>
+                                <th>Hình thức</th>
+                                <th>Mức giảm</th>
+                                <th>Tối đa</th>
+                                <th class="text-center" style="width: 80px;">Áp dụng</th>
+                            </tr>
+                            </thead>
+                            <tbody id="tablePhieuGiamGiaBody">
+                            <!-- Nạp động qua JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer bg-white border-top py-2">
+                    <button type="button" class="btn btn-outline-secondary font-weight-bold" data-dismiss="modal" style="border-radius: 8px;">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Hình Thức Thanh Toán & Tiền Khách Đưa -->
+    <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="border-radius: 12px; border: none; overflow: hidden;">
+                <div class="modal-header bg-white border-bottom py-3">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-light p-2 mr-2 text-success d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                            <i class="fe fe-dollar-sign" style="font-size: 18px;"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title font-weight-bold text-dark mb-0" id="exampleModalLabel">Ghi nhận tiền thanh toán</h5>
+                            <small class="text-muted">Chọn phương thức và nhập số tiền khách thanh toán</small>
+                        </div>
+                    </div>
+                    <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close" style="font-size: 1.5rem; outline: none;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4" style="background-color: #f8fafc;">
+                    <div class="bg-white p-3 rounded border mb-3 text-center">
+                        <span class="small text-muted font-weight-bold text-uppercase d-block mb-1">Tổng tiền cần thanh toán</span>
+                        <h3 class="font-weight-bold text-success mb-0"><span id="tongTienHang">0</span> VND</h3>
+                    </div>
+
+                    <!-- Nút chọn phương thức -->
+                    <div class="d-flex mb-3" style="gap: 10px;">
+                        <button type="button" id="btnTienMat" class="btn btn-success flex-fill font-weight-bold py-2 active" data-id-hinh-thuc-thanh-toan="2" style="border-radius: 8px;">
+                            <i class="fe fe-dollar-sign mr-1"></i> Tiền mặt
+                        </button>
+                        <button type="button" id="btnChuyenKhoan" class="btn btn-outline-success flex-fill font-weight-bold py-2" data-id-hinh-thuc-thanh-toan="1" style="border-radius: 8px;">
+                            <i class="fe fe-credit-card mr-1"></i> Chuyển khoản
+                        </button>
+                    </div>
+
+                    <!-- Input nhập tiền -->
+                    <div class="form-group mb-3">
+                        <label for="khachDua" class="pos-label">Số tiền khách đưa (VNĐ)</label>
+                        <input type="number" id="khachDua" class="form-control pos-input font-weight-bold text-dark" placeholder="Nhập số tiền khách đưa">
+                        <small id="errorTienKhachDua" class="text-danger" style="display: none;">Vui lòng nhập số tiền hợp lệ!</small>
+                    </div>
+
+                    <!-- Input mã giao dịch nếu chuyển khoản -->
+                    <div class="form-group mb-3" id="maGDDiv" style="display: none;">
+                        <label for="maGD" class="pos-label">Mã giao dịch ngân hàng</label>
+                        <input type="text" id="maGD" class="form-control pos-input" placeholder="VD: FT241122394857">
+                        <small id="errorMaGD" class="text-danger" style="display: none;">Vui lòng nhập mã giao dịch!</small>
+                    </div>
+
+                    <!-- Danh sách các lần thanh toán trong đơn -->
+                    <h6 class="font-weight-bold text-dark mb-2">Các lượt thanh toán ghi nhận</h6>
+                    <div class="table-responsive bg-white rounded border mb-3">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="bg-light">
+                            <tr>
+                                <th class="text-center" style="width: 35px;">#</th>
+                                <th>Mã GD</th>
+                                <th>Phương thức</th>
+                                <th>Số tiền</th>
+                                <th class="text-center" style="width: 50px;">Xóa</th>
+                            </tr>
+                            </thead>
+                            <tbody id="tbodyCTHTTT">
+                            <!-- Nạp động qua JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light border">
+                        <span class="font-weight-bold text-muted small">Số tiền còn thiếu:</span>
+                        <span class="font-weight-bold text-danger" style="font-size: 15px;"><span id="tienConThieu">0</span> VND</span>
+                    </div>
+                </div>
+                <div class="modal-footer bg-white border-top py-2 d-flex justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary font-weight-bold" data-dismiss="modal" style="border-radius: 8px;">Đóng</button>
+                    <button type="button" class="btn btn-success font-weight-bold" id="btnXacNhanThanhToan" style="border-radius: 8px;">
+                        <i class="fe fe-check mr-1"></i> Xác nhận thanh toán
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:include="~{fragment/modal :: modal}"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+<div th:replace="~{fragment/script :: script}"></div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script th:src="@{/js/dat-lich-tai-quay.js(v='20261123_0100')}"></script>
+</body>
+</html>

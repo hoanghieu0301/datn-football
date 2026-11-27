@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragment/client/headClient :: headClient}"></head>
+
+<body>
+<div th:replace="~{fragment/client/contentHeaderClient :: contentHeaderClient}"></div>
+<div th:replace="~{fragment/client/headerClient :: headerClient}"></div>
+
+<!-- MAIN CONTENT WRAPPER -->
+<div class="container-fluid py-4 px-md-5" style="max-width: 1400px;">
+    <!-- Page Title -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title m-0">Lịch sử đặt sân</h2>
+            <div class="text-muted small mt-1">Theo dõi danh sách các ca sân đã đặt, tiền cọc và trạng thái hóa đơn</div>
+        </div>
+        <a href="/khach-hang/dat-san" class="btn btn-success btn-sm rounded-2 px-3 py-2 fw-medium">
+            <i class="bi bi-plus-lg me-1"></i> Đặt thêm sân
+        </a>
+    </div>
+
+    <!-- CARD 1: BỘ LỌC (Matching screenshot) -->
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="filter-card-header">
+                <i class="bi bi-funnel-fill"></i>
+                <h4 class="card-title">Bộ lọc</h4>
+            </div>
+
+            <form id="filterForm">
+                <div class="row g-3 align-items-center mb-2">
+                    <div class="col-md-1">
+                        <label for="searchQuery" class="form-label">Tìm kiếm:</label>
+                    </div>
+                    <div class="col-md-5">
+                        <input type="text" class="form-control" id="searchQuery" placeholder="Mã đơn, tên sân, ca đặt" oninput="onClientFilterChange()">
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for="filterStatusSelect" class="form-label">Trạng thái:</label>
+                    </div>
+                    <div class="col-md-5">
+                        <select class="form-select" id="filterStatusSelect" onchange="onClientFilterChange()">
+                            <option value="all" selected>Tất cả</option>
+                            <option value="cho_nhan_san">Chờ nhận sân</option>
+                            <option value="da_thanh_toan">Đã thanh toán / Hoàn thành</option>
+                            <option value="da_huy">Đã hủy</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 align-items-center mt-1">
+                    <div class="col-md-1">
+                        <label for="filterDateFrom" class="form-label">Từ ngày:</label>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="date" id="filterDateFrom" class="form-control" onchange="onClientFilterChange()">
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for="filterDateTo" class="form-label">Đến ngày:</label>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="date" id="filterDateTo" class="form-control" onchange="onClientFilterChange()">
+                    </div>
+
+                    <div class="col-md-2 d-flex justify-content-end">
+                        <button type="button" class="btn-refresh-blue" onclick="resetClientFilter()" title="Làm mới bộ lọc">
+                            <span class="fe fe-refresh-ccw fs-5"></span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CARD 2: DANH SÁCH LỊCH ĐẶT SÂN (Matching screenshot) -->
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="card-title">Danh sách hóa đơn và lịch đặt sân</h4>
+            </div>
+
+            <!-- Dynamic Table Container rendered by historyBook.js -->
+            <div id="contentHistory"></div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragment/client/footerClient :: footerClient}"></div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="/client/js/historyBook.js"></script>
+
+<script>
+    function onClientFilterChange() {
+        if (window.handleClientFilterChange) {
+            window.handleClientFilterChange();
+        }
+    }
+
+    function resetClientFilter() {
+        if (window.resetClientFilter) {
+            window.resetClientFilter();
+        }
+    }
+</script>
+
+</body>
+</html>

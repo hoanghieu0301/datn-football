@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LockPitch - Thanh toán thành công</title>
+  <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
+  <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f8f9fa;
+      margin: 0;
+      padding: 0;
+    }
+    .success-container {
+      margin: 50px auto;
+      padding: 20px;
+      border-radius: 5px;
+      background-color: #fff;
+      color: #155724;
+      max-width: 400px;
+      border: 1px solid #c3e6cb;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    .success-header {
+      background-color: #28a745;
+      color: white;
+      padding: 10px;
+      border-radius: 5px 5px 0 0;
+      font-size: 24px;
+    }
+    .success-content {
+      padding: 20px;
+      font-size: 16px;
+    }
+    .success-footer {
+      border-top: 1px solid #c3e6cb;
+      padding: 10px;
+      font-size: 14px;
+      color: #155724;
+    }
+    .check-icon {
+      font-size: 60px;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+    .button {
+      margin-top: 20px;
+      display: inline-block;
+      padding: 10px 20px;
+      color: white;
+      background-color: #28a745;
+      text-decoration: none;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    .button:hover {
+      background-color: #218838;
+    }
+  </style>
+</head>
+<body>
+<div class="success-container">
+  <div class="success-header">
+    <div class="check-icon">✓</div>
+    Thanh toán thành công
+  </div>
+  <div class="success-content">
+    <p><strong>Thông tin đơn hàng:</strong> <span th:text="${orderId}"></span></p>
+    <p><strong>Tổng tiền:</strong> <span th:text="${totalPrice}"></span> VNĐ</p>
+    <p><strong>Thời gian thanh toán:</strong> <span th:text="${paymentTime}"></span></p>
+    <p><strong>Mã giao dịch:</strong> <span th:text="${transactionId}"></span></p>
+    <div style="margin-top: 15px; padding: 12px; background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; font-size: 13px; color: #065f46; text-align: left; line-height: 1.5;">
+      📧 <strong>Thông báo:</strong> Chi tiết hóa đơn và lịch nhận sân đã được gửi tự động về hòm thư Email của bạn. Vui lòng kiểm tra hộp thư (hoặc mục Thư rác/Spam)!
+    </div>
+  </div>
+  <div class="success-footer">
+    Thanh toán của bạn đã thành công.<br>Cảm ơn đã tin tưởng sử dụng dịch vụ đặt sân bóng của LockPitch!
+    <br>
+    <a class="button" th:href="@{/history-book}">Về danh sách đặt của bạn</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragment/client/headClient :: headClient}"></head>
+<head>
+    <title>Quy định và điều khoản sử dụng - LockPitch</title>
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #334155;
+        }
+
+        .page-header-box {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 20px 0;
+            margin-bottom: 28px;
+        }
+
+        .rules-content-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 36px 42px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            line-height: 1.8;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #15803d;
+            margin-top: 32px;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .section-title:first-of-type {
+            margin-top: 0;
+        }
+
+        .rules-content-card p {
+            font-size: 14.5px;
+            color: #334155;
+            margin-bottom: 14px;
+            text-align: justify;
+        }
+
+        .rules-content-card ul, .rules-content-card ol {
+            font-size: 14.5px;
+            color: #334155;
+            padding-left: 22px;
+            margin-bottom: 16px;
+        }
+
+        .rules-content-card li {
+            margin-bottom: 8px;
+        }
+
+        /* Image Display Box */
+        .article-image-box {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            margin: 10px 0 18px 0;
+        }
+
+        .article-image-box img {
+            width: 100%;
+            height: auto;
+            max-height: 380px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .article-image-caption {
+            padding: 8px 14px;
+            font-size: 13px;
+            color: #64748b;
+            font-style: italic;
+            text-align: center;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Parameter Table */
+        .rules-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0 22px 0;
+            font-size: 14px;
+        }
+
+        .rules-table th, .rules-table td {
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .rules-table th {
+            background-color: #f8fafc;
+            color: #0f172a;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .rules-table td strong {
+            color: #15803d;
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragment/client/contentHeaderClient :: contentHeaderClient}"></div>
+<div th:replace="~{fragment/client/headerClient :: headerClient}"></div>
+
+<!-- HEADER TIÊU ĐỀ TRANG -->
+<div class="page-header-box">
+    <div class="container" style="max-width: 1100px;">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2 small" style="background: transparent; padding: 0;">
+                <li class="breadcrumb-item"><a href="/khach-hang/trang-chu" class="text-muted text-decoration-none">Trang chủ</a></li>
+                <li class="breadcrumb-item active text-dark" aria-current="page">Nội quy và điều khoản</li>
+            </ol>
+        </nav>
+        <h1 class="fw-bold text-dark mb-1 fs-4">Quy định và điều khoản sử dụng</h1>
+        <div class="text-muted small">Quy chế chung, thời gian hoạt động và chính sách đặt sân trên nền tảng LockPitch</div>
+    </div>
+</div>
+
+<!-- NỘI DUNG CHÍNH -->
+<div class="container mb-5" style="max-width: 1100px;">
+    <div class="rules-content-card">
+
+        <!-- 1. GIỚI THIỆU -->
+        <h2 class="section-title">1. Giới thiệu nền tảng LockPitch</h2>
+        <div class="row align-items-center g-4 mb-3">
+            <div class="col-lg-7">
+                <p>
+                    LockPitch là nền tảng trực tuyến hỗ trợ người dùng tìm kiếm và đặt lịch sân bóng đá một cách thuận tiện, nhanh chóng. Hệ thống kết nối các cụm sân thể thao với người chơi, cho phép tra cứu các ca thi đấu còn trống theo thời gian thực và quản lý đơn đặt sân một cách rõ ràng, minh bạch.
+                </p>
+                <p>
+                    Thông qua việc đặt sân trực tuyến, người dùng có thể dễ dàng lựa chọn sân theo vị trí địa lý, loại sân và khung giờ phù hợp với nhu cầu tập luyện hoặc thi đấu giao hữu. Quy trình thanh toán tiền cọc được thực hiện qua cổng thanh toán bảo mật, giúp đảm bảo việc giữ chỗ chắc chắn và tiết kiệm thời gian cho cả người thuê và ban quản lý sân.
+                </p>
+                <p>
+                    Chúng tôi mong muốn xây dựng một sân chơi thể thao lành mạnh, văn minh, nơi những người yêu thích bóng đá có thể dễ dàng kết nối, rèn luyện sức khỏe và chia sẻ đam mê cùng nhau.
+                </p>
+            </div>
+            <div class="col-lg-5">
+                <div class="article-image-box">
+                    <img src="/client/images/img1.jpg" alt="Sân bóng đá LockPitch">
+                    <div class="article-image-caption">Hình 1: Đặt lịch sân bóng trực tuyến nhanh chóng trên LockPitch</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. QUY ĐỊNH THỜI GIAN VÀ CHÍNH SÁCH ĐẶT CỌC -->
+        <h2 class="section-title">2. Quy định thời gian hoạt động và chính sách đặt cọc</h2>
+        <p>
+            Để đảm bảo quyền lợi của khách hàng cũng như duy trì lịch trình hoạt động ổn định của các cơ sở thể thao, LockPitch áp dụng các quy định về thời gian và tiền cọc như sau:
+        </p>
+
+        <div class="table-responsive">
+            <table class="rules-table">
+                <thead>
+                    <tr>
+                        <th style="width: 280px;">Quy định</th>
+                        <th style="width: 180px;">Thông số áp dụng</th>
+                        <th>Chi tiết hướng dẫn</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Giờ mở cửa</strong></td>
+                        <td><strong id="param-gio-mo">07:00</strong> sáng</td>
+                        <td>Sân bắt đầu đón khách và mở cửa các ca thi đấu buổi sáng.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Giờ đóng cửa</strong></td>
+                        <td><strong id="param-gio-dong">22:00</strong> tối</td>
+                        <td>Thời gian kết thúc ca thi đấu cuối cùng trong ngày để làm vệ sinh sân.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tiền cọc giữ chỗ</strong></td>
+                        <td><strong id="param-tien-coc">50%</strong> giá trị ca sân</td>
+                        <td>Thanh toán cọc trực tuyến qua VNPay để xác nhận đơn đặt. Phần tiền còn lại thanh toán tại sân sau khi đá xong.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Thời gian đặt trước tối thiểu</strong></td>
+                        <td><strong id="param-dat-truoc">Trước 2 giờ</strong></td>
+                        <td>Khách hàng cần đặt sân trước giờ thi đấu tối thiểu 2 giờ để sân kịp chuẩn bị cơ sở vật chất.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Thời gian hủy đặt có hoàn cọc</strong></td>
+                        <td><strong id="param-huy-dat">Trước 2 giờ</strong></td>
+                        <td>Được hủy đơn và bảo lưu/hoàn cọc nếu thông báo trước giờ thi đấu ít nhất 2 giờ. Hủy sau thời gian này sẽ không được hoàn cọc.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row align-items-center g-4 my-2">
+            <div class="col-lg-5">
+                <div class="article-image-box">
+                    <img src="/client/images/img2.jpg" alt="Mặt cỏ nhân tạo chất lượng">
+                    <div class="article-image-caption">Hình 2: Mặt sân cỏ nhân tạo được kiểm tra và chuẩn bị chu đáo</div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <p>
+                    <strong>Lưu ý về giờ giấc:</strong> Quý khách vui lòng có mặt tại sân trước giờ thi đấu từ 10 đến 15 phút để hoàn tất thủ tục nhận sân và khởi động. Khi hết giờ ca thi đấu, các đội bóng vui lòng rời sân đúng giờ để ban quản lý bàn giao cho ca tiếp theo.
+                </p>
+                <p>
+                    <strong>Lưu ý về tiền cọc và hủy đơn:</strong> Việc đặt cọc là bắt buộc nhằm đảm bảo việc giữ sân chắc chắn. Nếu quý khách có việc bận đột xuất và không thể đến sân đúng giờ, vui lòng thao tác hủy đơn trên trang lịch sử đặt sân trước thời gian quy định để hệ thống tự động ghi nhận và hỗ trợ xử lý theo quy chế.
+                </p>
+            </div>
+        </div>
+
+        <!-- 3. NGUYÊN TẮC CHUNG VÀ TRÁCH NHIỆM CÁC BÊN -->
+        <h2 class="section-title">3. Nguyên tắc chung và trách nhiệm của các bên</h2>
+        
+        <p><strong>3.1. Nguyên tắc hoạt động chung:</strong></p>
+        <ul>
+            <li><strong>Quản lý và vận hành:</strong> Nền tảng LockPitch do ban quản trị vận hành và giám sát, đảm bảo hệ thống tra cứu và đặt lịch hoạt động liên tục, ổn định.</li>
+            <li><strong>Thành viên sử dụng:</strong> Mọi cá nhân, tổ chức có nhu cầu thuê sân đều có thể đăng ký tài khoản miễn phí để tra cứu và quản lý lịch sử đặt sân của mình.</li>
+            <li><strong>Minh bạch thông tin:</strong> Mọi thông tin về giá thuê, khung giờ thi đấu, địa chỉ sân và trạng thái ca trống đều được hiển thị rõ ràng, công khai.</li>
+            <li><strong>Tuân thủ pháp luật:</strong> Tất cả hoạt động giao dịch và sử dụng dịch vụ trên nền tảng phải tuân thủ đúng các quy định của pháp luật Việt Nam.</li>
+        </ul>
+
+        <div class="row align-items-center g-4 my-2">
+            <div class="col-lg-7">
+                <p><strong>3.2. Trách nhiệm của khách hàng:</strong></p>
+                <ul>
+                    <li>Cung cấp thông tin liên hệ chính xác (họ tên, số điện thoại, email) khi đặt sân để nhận thông báo xác nhận và hóa đơn.</li>
+                    <li>Sử dụng đúng sân và đúng khung giờ đã đăng ký trong đơn đặt sân.</li>
+                    <li>Có ý thức giữ gìn vệ sinh chung, bảo quản trang thiết bị và bóng thi đấu do sân cung cấp.</li>
+                    <li>Thanh toán đầy đủ phần tiền còn lại của ca sân cho nhân viên lễ tân sau khi kết thúc buổi đá.</li>
+                </ul>
+
+                <p><strong>3.3. Trách nhiệm của chủ sân:</strong></p>
+                <ul>
+                    <li>Bàn giao sân bóng đúng loại sân, đúng thời gian và chất lượng mặt cỏ như đã cam kết.</li>
+                    <li>Đảm bảo hệ thống chiếu sáng, lưới khung thành và các trang thiết bị phục vụ trận đấu hoạt động tốt.</li>
+                    <li>Hỗ trợ khách hàng giải quyết các vấn đề phát sinh trong suốt thời gian sử dụng sân.</li>
+                </ul>
+            </div>
+            <div class="col-lg-5">
+                <div class="article-image-box">
+                    <img src="/client/images/img3.jpg" alt="Tinh thần thể thao fair play">
+                    <div class="article-image-caption">Hình 3: Thi đấu thể thao với tinh thần văn minh và tôn trọng đối thủ</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. QUY TẮC AN TOÀN VÀ VĂN HÓA SÂN CỎ -->
+        <h2 class="section-title">4. Quy tắc an toàn và văn hóa trên sân cỏ</h2>
+        <p>
+            Nhằm bảo đảm an toàn cho các cầu thủ và duy trì độ bền cho mặt cỏ nhân tạo, tất cả người chơi khi vào sân cần tuân thủ nghiêm túc các quy tắc sau:
+        </p>
+
+        <div class="row align-items-center g-4 my-2">
+            <div class="col-lg-5">
+                <div class="article-image-box">
+                    <img src="/client/images/img4.jpg" alt="Không gian sân bóng đạt chuẩn">
+                    <div class="article-image-caption">Hình 4: Hệ thống chiếu sáng tiêu chuẩn phục vụ các trận đấu ban đêm</div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <ul>
+                    <li>
+                        <strong>Quy định về giày thi đấu:</strong> Chỉ sử dụng giày thể thao có đế đinh dăm cao su (TF) hoặc đế bằng (IC) chuyên dụng cho sân cỏ nhân tạo. Nghiêm cấm sử dụng giày đinh sắt nhọn (SG/FG đinh cao) vì có thể làm rách mặt cỏ và gây nguy hiểm cho người khác khi tranh chấp bóng.
+                    </li>
+                    <li>
+                        <strong>An toàn và phòng cháy chữa cháy:</strong> Tuyệt đối không hút thuốc lá, không mang rượu bia, chất kích thích, pháo sáng hoặc các vật sắc nhọn vào trong khu vực sân thi đấu.
+                    </li>
+                    <li>
+                        <strong>Giữ gìn vệ sinh chung:</strong> Vứt rác, chai nước đúng nơi quy định sau khi kết thúc buổi đá. Không nhổ kẹo cao su lên mặt cỏ.
+                    </li>
+                    <li>
+                        <strong>Tinh thần thể thao cao thượng:</strong> Thi đấu giao lưu trên tinh thần trung thực, đoàn kết và rèn luyện sức khỏe. Nghiêm cấm mọi hành vi bạo lực, ẩu đả, chửi bới hay có lời nói khiếm nhã làm ảnh hưởng đến trật tự chung.
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <p class="text-muted small mt-4 pt-3 border-top">
+            Ban quản lý sân bóng và đội ngũ LockPitch có quyền từ chối phục vụ hoặc yêu cầu rời khỏi sân đối với những cá nhân, tập thể cố tình vi phạm các quy định trên mà không hoàn trả tiền cọc. Mọi ý kiến đóng góp hoặc phản ánh về chất lượng dịch vụ, quý khách vui lòng liên hệ trực tiếp qua số hotline hỗ trợ hoặc gửi thư về địa chỉ email của hệ thống.
+        </p>
+
+    </div>
+</div>
+
+<div th:replace="~{fragment/client/footerClient :: footerClient}"></div>
+<script th:src="@{/client/js/jquery-1.11.0.min.js}"></script>
+<script th:src="@{/client/js/plugins.js}"></script>
+<script th:src="@{/client/js/script.js}"></script>
+
+<script>
+    $(document).ready(function () {
+        // Tải thông số động từ hệ thống
+        $.ajax({
+            url: '/tham-so/hien-thi2',
+            type: 'GET',
+            success: function (data) {
+                if (Array.isArray(data)) {
+                    data.forEach(function (item) {
+                        // Thời gian đặt trước tối thiểu (id == 1)
+                        if (item.id === 1) {
+                            $('#param-dat-truoc').text(`Trước ${item.giaTri} ${item.typeGiaTri || 'giờ'}`);
+                        }
+                        // Giờ đóng cửa (id == 2)
+                        if (item.id === 2) {
+                            $('#param-gio-dong').text(`${item.giaTri}:00`);
+                        }
+                        // Thời gian hủy đặt sân (id == 3)
+                        if (item.id === 3) {
+                            $('#param-huy-dat').text(`Trước ${item.giaTri} ${item.typeGiaTri || 'giờ'}`);
+                        }
+                        // Giờ mở cửa (id == 4)
+                        if (item.id === 4) {
+                            const gioMo = item.giaTri < 10 ? `0${item.giaTri}:00` : `${item.giaTri}:00`;
+                            $('#param-gio-mo').text(gioMo);
+                        }
+                        // Tiền cọc (id == 5)
+                        if (item.id === 5) {
+                            $('#param-tien-coc').text(`${item.giaTri}%`);
+                        }
+                    });
+                }
+            },
+            error: function (xhr, status, error) {
+                console.warn('Không thể tải tham số từ máy chủ:', error);
+            }
+        });
+    });
+</script>
+</body>
+</html>

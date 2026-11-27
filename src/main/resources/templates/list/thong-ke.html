@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{fragment/head :: head}"></head>
+
+<head>
+    <title>LockPitch - Báo Cáo Thống Kê</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --lp-primary: #16a34a;
+            --lp-primary-hover: #15803d;
+            --lp-primary-light: #f0fdf4;
+            --lp-primary-border: #bbf7d0;
+            --lp-dark: #0f172a;
+            --lp-gray-600: #475569;
+            --lp-gray-500: #64748b;
+            --lp-gray-200: #e2e8f0;
+            --lp-gray-100: #f1f5f9;
+            --lp-gray-50: #f8fafc;
+            --lp-card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+            --lp-radius: 12px;
+        }
+
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .analytics-header {
+            background: #ffffff;
+            border: 1px solid var(--lp-gray-200);
+            border-radius: var(--lp-radius);
+            padding: 22px 26px;
+            margin-bottom: 22px;
+            box-shadow: var(--lp-card-shadow);
+        }
+
+        .analytics-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--lp-dark);
+            margin-bottom: 4px;
+        }
+
+        .analytics-subtitle {
+            font-size: 0.92rem;
+            color: var(--lp-gray-500);
+            margin-bottom: 0;
+        }
+
+        .filter-panel {
+            background: #ffffff;
+            border: 1px solid var(--lp-gray-200);
+            border-radius: var(--lp-radius);
+            padding: 18px 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--lp-card-shadow);
+        }
+
+        .btn-time-filter {
+            border: 1px solid var(--lp-gray-200);
+            background: #ffffff;
+            color: var(--lp-gray-600);
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 8px 18px;
+            border-radius: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-time-filter:hover {
+            border-color: var(--lp-primary);
+            color: var(--lp-primary);
+            background-color: var(--lp-primary-light);
+        }
+
+        .btn-time-filter.active {
+            background-color: var(--lp-primary);
+            color: #ffffff;
+            border-color: var(--lp-primary);
+            box-shadow: 0 2px 4px rgba(22, 163, 74, 0.25);
+        }
+
+        .custom-date-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px 20px;
+            margin-top: 16px;
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid var(--lp-gray-200);
+            border-radius: var(--lp-radius);
+            padding: 18px 20px;
+            box-shadow: var(--lp-card-shadow);
+            height: 100%;
+            transition: transform 0.15s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .kpi-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .kpi-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--lp-gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .kpi-value {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: var(--lp-dark);
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+
+        .kpi-sub {
+            font-size: 0.82rem;
+            color: var(--lp-gray-500);
+        }
+
+        .panel-card {
+            background: #ffffff;
+            border: 1px solid var(--lp-gray-200);
+            border-radius: var(--lp-radius);
+            box-shadow: var(--lp-card-shadow);
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .panel-card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--lp-gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #ffffff;
+        }
+
+        .panel-card-title {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--lp-dark);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .table-custom {
+            width: 100%;
+            margin-bottom: 0;
+        }
+
+        .table-custom th {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--lp-gray-500);
+            text-transform: uppercase;
+            border-top: none;
+            border-bottom: 1px solid var(--lp-gray-200);
+            padding: 12px 16px;
+            background-color: #f8fafc;
+        }
+
+        .table-custom td {
+            font-size: 0.9rem;
+            padding: 14px 16px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--lp-gray-100);
+        }
+
+        .pagination .page-link {
+            color: var(--lp-gray-600);
+            border-color: var(--lp-gray-200);
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin: 0 2px;
+        }
+
+        .pagination .page-link:hover {
+            color: var(--lp-primary);
+            border-color: var(--lp-primary-border);
+            background-color: var(--lp-primary-light);
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: var(--lp-primary);
+            border-color: var(--lp-primary);
+            color: #ffffff;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            color: #94a3b8;
+            pointer-events: none;
+            background-color: #f8fafc;
+        }
+
+        .badge-ca {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body class="vertical light">
+    <div class="wrapper">
+        <div th:insert="~{fragment/navbar :: navbar}"></div>
+        <div th:insert="~{fragment/sidebar :: sidebar}"></div>
+
+        <main class="main-content" role="main">
+            <div class="container-fluid">
+                <!-- Header -->
+                <div class="analytics-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h1 class="analytics-title">Thống kê doanh thu</h1>
+                        <p class="analytics-subtitle">Doanh thu tiền sân, dịch vụ và hiệu suất theo từng cơ sở.</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-outline-success font-weight-bold" onclick="refreshAnalytics()"
+                            title="Tải lại số liệu">
+                            <i class="fe fe-refresh-cw mr-1"></i> Tải lại
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Panel: Rộng rãi, cách biệt rõ ràng -->
+                <div class="filter-panel">
+                    <div class="row align-items-center">
+                        <div class="col-12 col-md-5 col-xl-4 mb-3 mb-md-0">
+                            <div class="d-flex align-items-center">
+                                <label for="filterVenue" class="mr-2 mb-0 font-weight-bold text-muted"
+                                    style="white-space: nowrap;">
+                                    <i class="fe fe-map-pin mr-1 text-success"></i> Cơ sở:
+                                </label>
+                                <select id="filterVenue" class="form-control"
+                                    style="border-radius: 8px; font-weight: 500;" onchange="applyAnalyticsFilters()">
+                                    <option value="">Tất cả cơ sở thể thao</option>
+                                    <option th:each="v : ${listVenues}" th:value="${v.id}" th:text="${v.name}"></option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-7 col-xl-8">
+                            <div class="d-flex flex-wrap justify-content-md-end align-items-center" style="gap: 8px;">
+                                <div class="btn-group" role="group" aria-label="Bộ lọc thời gian">
+                                    <button type="button" class="btn btn-time-filter" id="btnFilterToday"
+                                        onclick="setTimeFilter('today')">Hôm nay</button>
+                                    <button type="button" class="btn btn-time-filter active" id="btnFilterWeek"
+                                        onclick="setTimeFilter('week')">7 ngày qua</button>
+                                    <button type="button" class="btn btn-time-filter" id="btnFilterMonth"
+                                        onclick="setTimeFilter('month')">Tháng này</button>
+                                    <button type="button" class="btn btn-time-filter" id="btnFilterYear"
+                                        onclick="setTimeFilter('year')">Năm nay</button>
+                                    <button type="button" class="btn btn-time-filter" id="btnFilterCustom"
+                                        onclick="setTimeFilter('custom')">Tùy chỉnh</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dedicated Custom Date Range Sub-panel with generous spacing -->
+                    <div id="customDateRangeBox" class="custom-date-box" style="display: none;">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between" style="gap: 14px;">
+                            <div class="d-flex align-items-center text-muted font-weight-bold small">
+                                <i class="fe fe-calendar text-success mr-2 font-weight-bold"
+                                    style="font-size: 1.1rem;"></i>
+                                <span>Chọn khoảng thời gian thống kê:</span>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
+                                <div class="d-flex align-items-center" style="gap: 6px;">
+                                    <label for="inputStartDate" class="mb-0 small font-weight-bold text-muted">Từ
+                                        ngày:</label>
+                                    <input type="date" id="inputStartDate" class="form-control form-control-sm"
+                                        style="width: 165px; border-radius: 6px;" />
+                                </div>
+                                <div class="d-flex align-items-center" style="gap: 6px;">
+                                    <label for="inputEndDate" class="mb-0 small font-weight-bold text-muted">Đến
+                                        ngày:</label>
+                                    <input type="date" id="inputEndDate" class="form-control form-control-sm"
+                                        style="width: 165px; border-radius: 6px;" />
+                                </div>
+                                <button type="button" class="btn btn-sm btn-success font-weight-bold px-3 shadow-sm"
+                                    onclick="applyCustomDateRange()">
+                                    <i class="fe fe-check mr-1"></i> Áp dụng
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI Cards Row -->
+                    <div class="row mb-4">
+                        <div class="col-12 col-sm-6 col-xl-3 mb-3">
+                            <div class="kpi-card">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <div class="kpi-label">Tổng doanh thu thực tế</div>
+                                        <div class="kpi-value text-success" id="kpiTotalRevenue">0 đ</div>
+                                    </div>
+                                    <div class="kpi-icon" style="background-color: #ecfdf5; color: #16a34a;">
+                                        <i class="fe fe-dollar-sign"></i>
+                                    </div>
+                                </div>
+                                <div class="kpi-sub" id="kpiTotalRevenueSub">Tiền sân: 0 đ | Dịch vụ: 0 đ</div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-xl-3 mb-3">
+                            <div class="kpi-card">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <div class="kpi-label">Tổng lượt đặt sân</div>
+                                        <div class="kpi-value text-primary" id="kpiTotalBookings">0</div>
+                                    </div>
+                                    <div class="kpi-icon" style="background-color: #eff6ff; color: #2563eb;">
+                                        <i class="fe fe-calendar"></i>
+                                    </div>
+                                </div>
+                                <div class="kpi-sub" id="kpiTotalBookingsSub">0 lượt thành công</div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-xl-3 mb-3">
+                            <div class="kpi-card">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <div class="kpi-label">Lịch bị hủy / hoàn cọc</div>
+                                        <div class="kpi-value text-danger" id="kpiCancelledBookings">0</div>
+                                    </div>
+                                    <div class="kpi-icon" style="background-color: #fee2e2; color: #b91c1c;">
+                                        <i class="fe fe-x-circle"></i>
+                                    </div>
+                                </div>
+                                <div class="kpi-sub" id="kpiCancelledBookingsSub">Tỷ lệ hủy: 0%</div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-xl-3 mb-3">
+                            <div class="kpi-card">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <div class="kpi-label">Doanh thu trung bình / ca</div>
+                                        <div class="kpi-value" style="color: #7c3aed;" id="kpiAvgRevenuePerBooking">0 đ
+                                        </div>
+                                    </div>
+                                    <div class="kpi-icon" style="background-color: #f5f3ff; color: #7c3aed;">
+                                        <i class="fe fe-trending-up"></i>
+                                    </div>
+                                </div>
+                                <div class="kpi-sub">Hiệu suất khai thác</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row 1: Line Revenue Trend + Doughnut Status -->
+                    <div class="row mb-4">
+                        <div class="col-12 col-lg-8 mb-3">
+                            <div class="panel-card h-100">
+                                <div class="panel-card-header">
+                                    <h3 class="panel-card-title"><i class="fe fe-activity text-success"></i> Xu hướng
+                                        doanh
+                                        thu theo thời gian</h3>
+                                    <span class="badge badge-light border text-muted px-2 py-1" id="chartTimeBadge">7
+                                        ngày
+                                        gần nhất</span>
+                                </div>
+                                <div class="card-body" style="height: 330px; position: relative;">
+                                    <canvas id="chartRevenueTrend"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-4 mb-3">
+                            <div class="panel-card h-100">
+                                <div class="panel-card-header">
+                                    <h3 class="panel-card-title"><i class="fe fe-pie-chart text-primary"></i> Trạng thái
+                                        đơn
+                                        đặt sân</h3>
+                                </div>
+                                <div class="card-body d-flex flex-column align-items-center justify-content-center"
+                                    style="height: 330px; position: relative;">
+                                    <canvas id="chartBookingStatus" style="max-height: 250px;"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row 2: Revenue By Venue (Bar) + Revenue By Sport (Doughnut) -->
+                    <div class="row mb-4">
+                        <div class="col-12 col-lg-7 mb-3">
+                            <div class="panel-card h-100">
+                                <div class="panel-card-header">
+                                    <h3 class="panel-card-title"><i class="fe fe-map-pin text-success"></i> So sánh
+                                        doanh
+                                        thu giữa các cơ sở</h3>
+                                    <span class="badge badge-light border text-muted px-2 py-1">Phân bổ chi nhánh</span>
+                                </div>
+                                <div class="card-body" style="height: 320px; position: relative;">
+                                    <canvas id="chartVenueRevenue"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-5 mb-3">
+                            <div class="panel-card h-100">
+                                <div class="panel-card-header">
+                                    <h3 class="panel-card-title"><i class="fe fe-award text-warning"></i> Doanh thu theo
+                                        môn
+                                        thể thao</h3>
+                                    <span class="badge badge-light border text-muted px-2 py-1">Tỷ trọng</span>
+                                </div>
+                                <div class="card-body d-flex flex-column align-items-center justify-content-center"
+                                    style="height: 320px; position: relative;">
+                                    <canvas id="chartSportRevenue" style="max-height: 250px;"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Bookings Analytics Table với phân trang đầy đủ -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="panel-card">
+                                <div class="panel-card-header">
+                                    <h3 class="panel-card-title"><i class="fe fe-list text-success"></i> Bảng phân tích chi tiết lượt đặt sân trong kỳ</h3>
+                                    <span class="badge badge-light border text-muted px-2 py-1" id="tableRecordCount">0 bản ghi</span>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-custom table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>STT</th>
+                                                <th>Mã hóa đơn</th>
+                                                <th>Ngày đá</th>
+                                                <th>Khung giờ (Ca)</th>
+                                                <th>Sân thi đấu</th>
+                                                <th>Cơ sở (Chi nhánh)</th>
+                                                <th>Khách hàng</th>
+                                                <th>Tiền sân</th>
+                                                <th>Thực thu</th>
+                                                <th>Trạng thái</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tableAnalyticsBody">
+                                            <tr>
+                                                <td colspan="10" class="text-center py-4 text-muted">Đang tải dữ liệu...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <!-- Thanh phân trang bảng -->
+                                <div class="d-flex flex-wrap justify-content-between align-items-center p-3 border-top bg-light"
+                                    id="tablePaginationRow" style="display: none !important;">
+                                    <div class="d-flex flex-wrap align-items-center mb-2 mb-sm-0" style="gap: 12px;">
+                                        <span class="text-muted small" id="paginationInfo">Hiển thị 1 - 10 trong 20 bản
+                                            ghi</span>
+                                        <div class="d-flex align-items-center" style="gap: 6px;">
+                                            <label for="selectPageSize" class="mb-0 text-muted small"
+                                                style="white-space: nowrap;">Hiển thị:</label>
+                                            <select id="selectPageSize" class="form-control form-control-sm"
+                                                style="width: 75px; border-radius: 6px; padding: 2px 8px;"
+                                                onchange="changePageSize(this.value)">
+                                                <option value="5">5</option>
+                                                <option value="10" selected>10</option>
+                                                <option value="20">20</option>
+                                                <option value="50">50</option>
+                                            </select>
+                                            <span class="text-muted small">dòng / trang</span>
+                                        </div>
+                                    </div>
+                                    <nav aria-label="Phân trang thống kê">
+                                        <ul class="pagination pagination-sm mb-0 justify-content-end"
+                                            id="paginationNav">
+                                        </ul>
+                                    </nav>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentFilterType = 'week';
+        let currentStartDate = null;
+        let currentEndDate = null;
+        let cachedBookings = [];
+
+        let chartTrendInstance = null;
+        let chartStatusInstance = null;
+        let chartVenueInstance = null;
+        let chartSportInstance = null;
+
+        // State phân trang bảng
+        let tableCurrentPage = 1;
+        let tablePageSize = 10;
+        let tableBookings = [];
+
+        // Chart instances
+        function formatVND(val) {
+            if (!val || isNaN(val)) return '0 đ';
+            return Number(val).toLocaleString('vi-VN') + ' đ';
+        }
+
+        function formatDate(d) {
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            return `${dd}/${mm}/${yyyy}`;
+        }
+
+        function formatInputDate(d) {
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function parseInputDate(str) {
+            if (!str) return new Date();
+            const parts = str.split('-');
+            if (parts.length === 3) {
+                return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+            }
+            return new Date(str);
+        }
+
+        function parseDMY(str) {
+            if (!str) return new Date();
+            const parts = str.split('/');
+            if (parts.length === 3) {
+                return new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+            }
+            return new Date(str);
+        }
+
+        $(document).ready(function () {
+            setTimeFilter('week');
+        });
+
+        function setTimeFilter(type) {
+            currentFilterType = type;
+            $('.btn-time-filter').removeClass('active');
+
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            if (type === 'today') {
+                $('#btnFilterToday').addClass('active');
+                $('#customDateRangeBox').slideUp(200);
+                $('#chartTimeBadge').text(`Hôm nay (${formatDate(today)})`);
+                currentStartDate = new Date(today);
+                currentEndDate = new Date(today);
+            } else if (type === 'week') {
+                $('#btnFilterWeek').addClass('active');
+                $('#customDateRangeBox').slideUp(200);
+                currentStartDate = new Date(today);
+                currentStartDate.setDate(today.getDate() - 6);
+                currentEndDate = new Date(today);
+                $('#chartTimeBadge').text(`7 ngày qua (${formatDate(currentStartDate)} - ${formatDate(currentEndDate)})`);
+            } else if (type === 'month') {
+                $('#btnFilterMonth').addClass('active');
+                $('#customDateRangeBox').slideUp(200);
+                currentStartDate = new Date(today.getFullYear(), today.getMonth(), 1);
+                currentEndDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                $('#chartTimeBadge').text(`Tháng ${today.getMonth() + 1}/${today.getFullYear()}`);
+            } else if (type === 'year') {
+                $('#btnFilterYear').addClass('active');
+                $('#customDateRangeBox').slideUp(200);
+                currentStartDate = new Date(today.getFullYear(), 0, 1);
+                currentEndDate = new Date(today.getFullYear(), 11, 31);
+                $('#chartTimeBadge').text(`Năm ${today.getFullYear()}`);
+            } else if (type === 'custom') {
+                $('#btnFilterCustom').addClass('active');
+                if (!$('#inputStartDate').val()) {
+                    const defStart = new Date(today);
+                    defStart.setDate(today.getDate() - 30);
+                    $('#inputStartDate').val(formatInputDate(defStart));
+                }
+                if (!$('#inputEndDate').val()) {
+                    $('#inputEndDate').val(formatInputDate(today));
+                }
+                $('#customDateRangeBox').slideDown(250);
+                currentStartDate = parseInputDate($('#inputStartDate').val());
+                currentEndDate = parseInputDate($('#inputEndDate').val());
+                $('#chartTimeBadge').text(`${formatDate(currentStartDate)} - ${formatDate(currentEndDate)}`);
+            }
+
+            fetchAndRenderAnalytics();
+        }
+
+        function applyCustomDateRange() {
+            const startVal = $('#inputStartDate').val();
+            const endVal = $('#inputEndDate').val();
+            if (!startVal || !endVal) {
+                alert('Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc');
+                return;
+            }
+            const sDate = parseInputDate(startVal);
+            const eDate = parseInputDate(endVal);
+
+            if (sDate > eDate) {
+                alert('Ngày bắt đầu không được lớn hơn ngày kết thúc!');
+                return;
+            }
+
+            currentStartDate = sDate;
+            currentEndDate = eDate;
+            currentFilterType = 'custom';
+            $('#chartTimeBadge').text(`${formatDate(currentStartDate)} - ${formatDate(currentEndDate)}`);
+            fetchAndRenderAnalytics();
+        }
+
+        function refreshAnalytics() {
+            fetchAndRenderAnalytics();
+        }
+
+        function applyAnalyticsFilters() {
+            processAndRenderUI();
+        }
+
+            async function fetchAndRenderAnalytics() {
+                if (!currentStartDate || !currentEndDate) return;
+                try {
+                    const startStr = formatDate(currentStartDate);
+                    const endStr = formatDate(currentEndDate);
+
+                    const res = await fetch(`/hoa-don-chi-tiet/khoang-ngay-den-san?startDate=${startStr}&endDate=${endStr}`);
+                    if (res.ok) {
+                        cachedBookings = await res.json();
+                    } else {
+                        cachedBookings = [];
+                    }
+                    processAndRenderUI();
+                } catch (e) {
+                    console.error('Error fetching analytics:', e);
+                    cachedBookings = [];
+                    processAndRenderUI();
+                }
+            }
+
+            function processAndRenderUI() {
+                const selectedVenueId = $('#filterVenue').val();
+
+                // Lọc theo cơ sở
+                const filtered = cachedBookings.filter(b => {
+                    if (!selectedVenueId) return true;
+                    return String(b.idVenue) === String(selectedVenueId);
+                });
+
+                // Tính toán các chỉ số KPI
+                let totalRevenue = 0;
+                let totalPitchRevenue = 0;
+                let totalBookings = filtered.length;
+                let successBookings = 0;
+                let cancelledBookings = 0;
+
+                filtered.forEach(b => {
+                    if (b.trangThai === 'Đã thanh toán') {
+                        const act = b.tongTienThucTe || b.tongTien || 0;
+                        totalRevenue += act;
+                        totalPitchRevenue += (b.tongTien || 0);
+                        successBookings++;
+                    } else if (b.trangThai === 'Đã hủy') {
+                        cancelledBookings++;
+                    }
+                });
+
+                const cancelRate = totalBookings > 0 ? ((cancelledBookings / totalBookings) * 100).toFixed(1) : 0;
+                const avgPerBooking = successBookings > 0 ? (totalRevenue / successBookings) : 0;
+
+                $('#kpiTotalRevenue').text(formatVND(totalRevenue));
+                $('#kpiTotalRevenueSub').text(`Tiền sân: ${formatVND(totalPitchRevenue)} | Thực thu: ${formatVND(totalRevenue)}`);
+                $('#kpiTotalBookings').text(totalBookings);
+                $('#kpiTotalBookingsSub').text(`${successBookings} ca thành công`);
+                $('#kpiCancelledBookings').text(cancelledBookings);
+                $('#kpiCancelledBookingsSub').text(`Tỷ lệ hủy: ${cancelRate}%`);
+                $('#kpiAvgRevenuePerBooking').text(formatVND(avgPerBooking));
+
+                // Vẽ biểu đồ xu hướng theo thời gian (thay đổi linh hoạt theo bộ lọc)
+                renderTrendChart(filtered);
+
+                // Vẽ các biểu đồ khác
+                renderStatusChart(filtered);
+                renderVenueChart(cachedBookings);
+                renderSportChart(filtered);
+
+                // Hiển thị bảng chi tiết có phân trang
+                renderAnalyticsTable(filtered);
+            }
+
+            /**
+             * Biểu đồ xu hướng doanh thu theo thời gian
+             * Tự động thay đổi trục thời gian (Labels & Data) theo từng bộ lọc:
+             * - Hôm nay: Khung giờ trong ngày (07:00 - 22:00)
+             * - 7 ngày qua: Đầy đủ 7 ngày liên tiếp
+             * - Tháng này: Đầy đủ từng ngày trong tháng (01/MM đến cuối tháng)
+             * - Năm nay: 12 tháng (Tháng 1 - Tháng 12)
+             * - Tùy chỉnh: Linh hoạt theo ngày (nếu <= 31 ngày) hoặc theo tháng (nếu > 31 ngày)
+             */
+            function renderTrendChart(bookings) {
+                let labels = [];
+                let dataValues = [];
+
+                if (currentFilterType === 'today') {
+                    // Theo khung giờ 07:00 -> 22:00
+                    const hours = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00'];
+                    const hourMap = {};
+                    hours.forEach(h => hourMap[h] = 0);
+
+                    bookings.forEach(b => {
+                        if (b.trangThai === 'Đã thanh toán') {
+                            let hourKey = null;
+                            if (b.thoiGianBatDauCa) {
+                                hourKey = b.thoiGianBatDauCa.substring(11, 16);
+                            } else if (b.gioDaSan && b.gioDaSan.includes(':')) {
+                                hourKey = b.gioDaSan.split('-')[0].trim();
+                            }
+                            if (hourKey && hourMap.hasOwnProperty(hourKey)) {
+                                hourMap[hourKey] += (b.tongTienThucTe || b.tongTien || 0);
+                            }
+                        }
+                    });
+
+                    labels = hours;
+                    dataValues = hours.map(h => hourMap[h]);
+
+                } else if (currentFilterType === 'week') {
+                    // Đầy đủ 7 ngày liên tiếp từ currentStartDate đến currentEndDate
+                    const days = [];
+                    const dateMap = {};
+                    let temp = new Date(currentStartDate);
+                    while (temp <= currentEndDate) {
+                        const dateStr = formatDate(temp);
+                        days.push(dateStr);
+                        dateMap[dateStr] = 0;
+                        temp.setDate(temp.getDate() + 1);
+                    }
+
+                    bookings.forEach(b => {
+                        if (b.trangThai === 'Đã thanh toán' && b.ngayDenSan) {
+                            if (dateMap.hasOwnProperty(b.ngayDenSan)) {
+                                dateMap[b.ngayDenSan] += (b.tongTienThucTe || b.tongTien || 0);
+                            }
+                        }
+                    });
+
+                    labels = days;
+                    dataValues = days.map(d => dateMap[d]);
+
+                } else if (currentFilterType === 'month') {
+                    // Đầy đủ tất cả các ngày trong tháng hiện tại
+                    const days = [];
+                    const dateMap = {};
+                    const year = currentStartDate.getFullYear();
+                    const month = currentStartDate.getMonth();
+                    const lastDay = new Date(year, month + 1, 0).getDate();
+
+                    for (let d = 1; d <= lastDay; d++) {
+                        const dateObj = new Date(year, month, d);
+                        const dateStr = formatDate(dateObj);
+                        const shortLabel = `${String(d).padStart(2, '0')}/${String(month + 1).padStart(2, '0')}`;
+                        days.push({ key: dateStr, label: shortLabel });
+                        dateMap[dateStr] = 0;
+                    }
+
+                    bookings.forEach(b => {
+                        if (b.trangThai === 'Đã thanh toán' && b.ngayDenSan) {
+                            if (dateMap.hasOwnProperty(b.ngayDenSan)) {
+                                dateMap[b.ngayDenSan] += (b.tongTienThucTe || b.tongTien || 0);
+                            }
+                        }
+                    });
+
+                    labels = days.map(d => d.label);
+                    dataValues = days.map(d => dateMap[d.key]);
+
+                } else if (currentFilterType === 'year') {
+                    // 12 tháng trong năm
+                    const months = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+                    const monthMap = new Array(12).fill(0);
+                    const targetYear = currentStartDate.getFullYear();
+
+                    bookings.forEach(b => {
+                        if (b.trangThai === 'Đã thanh toán' && b.ngayDenSan) {
+                            const parsed = parseDMY(b.ngayDenSan);
+                            if (parsed.getFullYear() === targetYear) {
+                                const m = parsed.getMonth();
+                                monthMap[m] += (b.tongTienThucTe || b.tongTien || 0);
+                            }
+                        }
+                    });
+
+                    labels = months;
+                    dataValues = monthMap;
+
+                } else if (currentFilterType === 'custom') {
+                    // Tùy chỉnh: kiểm tra số ngày chênh lệch
+                    const diffTime = Math.abs(currentEndDate - currentStartDate);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                    if (diffDays <= 31) {
+                        // Hiển thị chi tiết từng ngày
+                        const days = [];
+                        const dateMap = {};
+                        let temp = new Date(currentStartDate);
+                        while (temp <= currentEndDate) {
+                            const dateStr = formatDate(temp);
+                            days.push(dateStr);
+                            dateMap[dateStr] = 0;
+                            temp.setDate(temp.getDate() + 1);
+                        }
+
+                        bookings.forEach(b => {
+                            if (b.trangThai === 'Đã thanh toán' && b.ngayDenSan) {
+                                if (dateMap.hasOwnProperty(b.ngayDenSan)) {
+                                    dateMap[b.ngayDenSan] += (b.tongTienThucTe || b.tongTien || 0);
+                                }
+                            }
+                        });
+
+                        labels = days;
+                        dataValues = days.map(d => dateMap[d]);
+
+                    } else {
+                        // Khoảng thời gian dài (> 31 ngày): Nhóm theo từng Tháng
+                        const monthKeys = [];
+                        const monthLabels = [];
+                        const monthMap = {};
+
+                        let temp = new Date(currentStartDate.getFullYear(), currentStartDate.getMonth(), 1);
+                        const endMonth = new Date(currentEndDate.getFullYear(), currentEndDate.getMonth(), 1);
+
+                        while (temp <= endMonth) {
+                            const k = `${temp.getFullYear()}-${String(temp.getMonth() + 1).padStart(2, '0')}`;
+                            const lbl = `T${temp.getMonth() + 1}/${temp.getFullYear()}`;
+                            monthKeys.push(k);
+                            monthLabels.push(lbl);
+                            monthMap[k] = 0;
+                            temp.setMonth(temp.getMonth() + 1);
+                        }
+
+                        bookings.forEach(b => {
+                            if (b.trangThai === 'Đã thanh toán' && b.ngayDenSan) {
+                                const parsed = parseDMY(b.ngayDenSan);
+                                const k = `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}`;
+                                if (monthMap.hasOwnProperty(k)) {
+                                    monthMap[k] += (b.tongTienThucTe || b.tongTien || 0);
+                                }
+                            }
+                        });
+
+                        labels = monthLabels;
+                        dataValues = monthKeys.map(k => monthMap[k]);
+                    }
+                }
+
+                const ctx = document.getElementById('chartRevenueTrend').getContext('2d');
+                if (chartTrendInstance) chartTrendInstance.destroy();
+
+                chartTrendInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Doanh thu thực tế (VNĐ)',
+                            data: dataValues,
+                            borderColor: '#16a34a',
+                            backgroundColor: 'rgba(22, 163, 74, 0.08)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.3,
+                            pointBackgroundColor: '#16a34a',
+                            pointRadius: labels.length > 20 ? 2 : 4,
+                            pointHoverRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (ctx) {
+                                        return 'Doanh thu: ' + formatVND(ctx.parsed.y);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function (val) {
+                                        if (val >= 1000000) return (val / 1000000) + ' Tr';
+                                        if (val >= 1000) return (val / 1000) + 'k';
+                                        return val;
+                                    }
+                                },
+                                grid: { color: '#f1f5f9' }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: {
+                                    maxRotation: 45,
+                                    minRotation: 0,
+                                    autoSkip: labels.length > 15
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Biểu đồ trạng thái đơn đặt
+            function renderStatusChart(bookings) {
+                let completed = 0;
+                let waiting = 0;
+                let cancelled = 0;
+
+                bookings.forEach(b => {
+                    if (b.trangThai === 'Đã thanh toán') completed++;
+                    else if (b.trangThai === 'Chờ nhận sân' || b.trangThai === 'Chờ thanh toán') waiting++;
+                    else if (b.trangThai === 'Đã hủy') cancelled++;
+                });
+
+                const ctx = document.getElementById('chartBookingStatus').getContext('2d');
+                if (chartStatusInstance) chartStatusInstance.destroy();
+
+                chartStatusInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Đã hoàn thành', 'Chờ nhận sân', 'Đã hủy'],
+                        datasets: [{
+                            data: [completed, waiting, cancelled],
+                            backgroundColor: ['#16a34a', '#f59e0b', '#ef4444'],
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 12, padding: 12 }
+                            }
+                        },
+                        cutout: '70%'
+                    }
+                });
+            }
+
+            // Biểu đồ doanh thu giữa các cơ sở
+            function renderVenueChart(allBookings) {
+                const venueMap = {};
+                allBookings.forEach(b => {
+                    if (b.trangThai === 'Đã thanh toán') {
+                        const venueName = b.tenVenue || 'Cơ sở chính';
+                        venueMap[venueName] = (venueMap[venueName] || 0) + (b.tongTienThucTe || b.tongTien || 0);
+                    }
+                });
+
+                const labels = Object.keys(venueMap);
+                const values = Object.values(venueMap);
+
+                const ctx = document.getElementById('chartVenueRevenue').getContext('2d');
+                if (chartVenueInstance) chartVenueInstance.destroy();
+
+                chartVenueInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels.length > 0 ? labels : ['Chưa có dữ liệu'],
+                        datasets: [{
+                            label: 'Doanh thu (VNĐ)',
+                            data: values.length > 0 ? values : [0],
+                            backgroundColor: '#16a34a',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (ctx) {
+                                        return 'Doanh thu: ' + formatVND(ctx.parsed.y);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function (val) {
+                                        if (val >= 1000000) return (val / 1000000) + ' Tr';
+                                        if (val >= 1000) return (val / 1000) + 'k';
+                                        return val;
+                                    }
+                                },
+                                grid: { color: '#f1f5f9' }
+                            },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // Biểu đồ doanh thu theo môn thể thao
+            function renderSportChart(bookings) {
+                const sportMap = {};
+                bookings.forEach(b => {
+                    if (b.trangThai === 'Đã thanh toán') {
+                        const sportName = b.tenSport || 'Bóng đá';
+                        sportMap[sportName] = (sportMap[sportName] || 0) + (b.tongTienThucTe || b.tongTien || 0);
+                    }
+                });
+
+                const labels = Object.keys(sportMap);
+                const values = Object.values(sportMap);
+                const colors = ['#16a34a', '#2563eb', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'];
+
+                const ctx = document.getElementById('chartSportRevenue').getContext('2d');
+                if (chartSportInstance) chartSportInstance.destroy();
+
+                chartSportInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels.length > 0 ? labels : ['Bóng đá'],
+                        datasets: [{
+                            data: values.length > 0 ? values : [1],
+                            backgroundColor: colors.slice(0, Math.max(labels.length, 1)),
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 12, padding: 12 }
+                            }
+                        },
+                        cutout: '65%'
+                    }
+                });
+            }
+
+        // ==========================================
+        // PHÂN TRANG BẢNG CHI TIẾT
+        // ==========================================
+        function renderAnalyticsTable(bookings) {
+            tableBookings = bookings || [];
+            tableCurrentPage = 1;
+            renderTablePage();
+        }
+
+        function renderTablePage() {
+            const totalRecords = tableBookings.length;
+            const totalPages = Math.ceil(totalRecords / tablePageSize) || 1;
+
+            if (tableCurrentPage > totalPages) tableCurrentPage = totalPages;
+            if (tableCurrentPage < 1) tableCurrentPage = 1;
+
+            $('#tableRecordCount').text(`${totalRecords} bản ghi`);
+
+            const tbody = $('#tableAnalyticsBody');
+            tbody.empty();
+
+            if (totalRecords === 0) {
+                tbody.append('<tr><td colspan="10" class="text-center py-4 text-muted font-italic">Không có dữ liệu trong khoảng thời gian đã chọn.</td></tr>');
+                $('#tablePaginationRow').attr('style', 'display: none !important');
+                return;
+            }
+
+            $('#tablePaginationRow').attr('style', 'display: flex !important');
+
+            const startIndex = (tableCurrentPage - 1) * tablePageSize;
+            const endIndex = Math.min(startIndex + tablePageSize, totalRecords);
+            const pageItems = tableBookings.slice(startIndex, endIndex);
+
+            pageItems.forEach((item, idx) => {
+                let statusBadge = '<span class="badge badge-success px-2 py-1 font-weight-bold">Đã thanh toán</span>';
+                if (item.trangThai === 'Chờ nhận sân' || item.trangThai === 'Chờ thanh toán') {
+                    statusBadge = '<span class="badge badge-warning text-dark px-2 py-1 font-weight-bold">Chờ nhận sân</span>';
+                } else if (item.trangThai === 'Đã hủy') {
+                    statusBadge = '<span class="badge badge-danger px-2 py-1 font-weight-bold">Đã hủy</span>';
+                }
+
+                const timeSlot = (item.tenCa ? item.tenCa + ' • ' : '') + (item.gioDaSan || (item.thoiGianBatDauCa ? (item.thoiGianBatDauCa.substring(11, 16) + ' - ' + item.thoiGianKetThucCa.substring(11, 16)) : 'N/A'));
+
+                const row = `
+                <tr>
+                    <td class="font-weight-bold text-muted">${startIndex + idx + 1}</td>
+                    <td class="font-weight-bold text-primary">${item.maHoaDon || ('HD' + item.id)}</td>
+                    <td class="font-weight-bold">${item.ngayDenSan || '---'}</td>
+                    <td><span class="badge-ca">${timeSlot}</span></td>
+                    <td class="font-weight-bold">${item.tenSanBong || 'Sân tiêu chuẩn'}</td>
+                    <td><i class="fe fe-map-pin text-muted mr-1"></i>${item.tenVenue || 'Cơ sở chính'}</td>
+                    <td>${item.hoVaTenKhachHang || 'Khách vãng lai'}</td>
+                    <td>${formatVND(item.tongTien)}</td>
+                    <td class="font-weight-bold text-success">${formatVND(item.tongTienThucTe || item.tongTien)}</td>
+                    <td>${statusBadge}</td>
+                </tr>
+            `;
+                tbody.append(row);
+            });
+
+            // Cập nhật thông tin phân trang
+            $('#paginationInfo').text(`Hiển thị ${startIndex + 1} - ${endIndex} trong tổng số ${totalRecords} bản ghi`);
+
+            // Vẽ các nút điều hướng phân trang
+            renderPaginationButtons(totalPages);
+        }
+
+        function renderPaginationButtons(totalPages) {
+            const nav = $('#paginationNav');
+            nav.empty();
+
+            if (totalPages <= 1) {
+                nav.hide();
+                return;
+            }
+            nav.show();
+
+            // Nút Trước
+            const prevDisabled = tableCurrentPage === 1 ? 'disabled' : '';
+            nav.append(`
+            <li class="page-item ${prevDisabled}">
+                <a class="page-link" href="javascript:void(0)" onclick="goToTablePage(${tableCurrentPage - 1})" aria-label="Trước">
+                    <i class="fe fe-chevron-left"></i>
+                </a>
+            </li>
+        `);
+
+            // Các số trang
+            let startPage = Math.max(1, tableCurrentPage - 2);
+            let endPage = Math.min(totalPages, startPage + 4);
+            if (endPage - startPage < 4) {
+                startPage = Math.max(1, endPage - 4);
+            }
+
+            if (startPage > 1) {
+                nav.append(`<li class="page-item"><a class="page-link" href="javascript:void(0)" onclick="goToTablePage(1)">1</a></li>`);
+                if (startPage > 2) {
+                    nav.append(`<li class="page-item disabled"><span class="page-link">...</span></li>`);
+                }
+            }
+
+            for (let p = startPage; p <= endPage; p++) {
+                const activeClass = p === tableCurrentPage ? 'active' : '';
+                nav.append(`
+                <li class="page-item ${activeClass}">
+                    <a class="page-link" href="javascript:void(0)" onclick="goToTablePage(${p})">${p}</a>
+                </li>
+            `);
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    nav.append(`<li class="page-item disabled"><span class="page-link">...</span></li>`);
+                }
+                nav.append(`<li class="page-item"><a class="page-link" href="javascript:void(0)" onclick="goToTablePage(${totalPages})">${totalPages}</a></li>`);
+            }
+
+            // Nút Sau
+            const nextDisabled = tableCurrentPage === totalPages ? 'disabled' : '';
+            nav.append(`
+            <li class="page-item ${nextDisabled}">
+                <a class="page-link" href="javascript:void(0)" onclick="goToTablePage(${tableCurrentPage + 1})" aria-label="Sau">
+                    <i class="fe fe-chevron-right"></i>
+                </a>
+            </li>
+        `);
+        }
+
+        function goToTablePage(page) {
+            tableCurrentPage = page;
+            renderTablePage();
+        }
+
+        function changePageSize(size) {
+            tablePageSize = parseInt(size, 10) || 10;
+            tableCurrentPage = 1;
+            renderTablePage();
+        }
+    </script>
+</body>
+
+</html>

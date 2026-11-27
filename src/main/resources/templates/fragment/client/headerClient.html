@@ -1,0 +1,83 @@
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<header id="header" class="site-header" th:fragment="headerClient">
+    <nav id="header-nav" class="navbar navbar-expand-lg py-2">
+        <div class="container-lg">
+            <!-- Brand logo -->
+            <a class="navbar-brand text-decoration-none" th:href="@{/khach-hang/trang-chu}">
+                <span class="fw-bold fs-4 text-dark">Lock<span class="text-success">Pitch</span></span>
+            </a>
+
+            <!-- Mobile Offcanvas Toggler -->
+            <button class="navbar-toggler border-0 p-2 text-dark" type="button"
+                    data-bs-toggle="offcanvas" data-bs-target="#bdNavbar" aria-controls="bdNavbar" aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <i class="bi bi-list fs-3"></i>
+            </button>
+
+            <!-- Nav Links -->
+            <div class="offcanvas offcanvas-end" tabindex="-1" id="bdNavbar">
+                <div class="offcanvas-header px-4 pb-0">
+                    <a class="navbar-brand text-decoration-none" th:href="@{/khach-hang/trang-chu}">
+                        <span class="fw-bold fs-4 text-dark">Lock<span class="text-success">Pitch</span></span>
+                    </a>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" data-bs-target="#bdNavbar"></button>
+                </div>
+                <div class="offcanvas-body">
+                    <ul id="navbar" class="navbar-nav justify-content-center align-items-center flex-grow-1">
+                        <li id="trangChu" class="nav-item">
+                            <a class="nav-link me-3 fw-medium" th:href="@{/khach-hang/trang-chu}">Trang chủ</a>
+                        </li>
+                        <li id="danhSachSan" class="nav-item">
+                            <a class="nav-link me-3 fw-medium" th:href="@{/khach-hang/danh-sach-san}">Danh sách sân</a>
+                        </li>
+                        <li id="noiquy" class="nav-item">
+                            <a class="nav-link me-3 fw-medium" th:href="@{/khach-hang-noi-quy3}">Nội quy</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- User Menu Actions -->
+            <div class="user-items ps-0 ps-md-4">
+                <!-- Guest View: Đăng nhập và đăng ký -->
+                <div id="customerAuthGuest" class="align-items-center gap-2" style="display: none !important;">
+                    <button type="button" id="btnHeaderLogin" class="btn btn-outline-success btn-sm rounded-2 px-3 py-1 fw-medium">
+                        Đăng nhập
+                    </button>
+                    <button type="button" id="btnHeaderRegister" class="btn btn-success btn-sm rounded-2 px-3 py-1 fw-medium text-white">
+                        Đăng ký
+                    </button>
+                </div>
+
+                <!-- Logged-in View: Chào khách hàng và menu -->
+                <div id="customerAuthUser" class="align-items-center gap-2" style="display: none !important;">
+                    <ul class="d-flex justify-content-end list-unstyled align-items-center m-0" id="customerSider">
+                        <li class="nav-item d-flex align-items-center me-2" id="greetingContainer">
+                            <span class="text-muted small">Xin chào, <strong class="text-dark" id="userNameLabel">Khách hàng</strong></span>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a href="#" id="userMenuLink" class="btn btn-outline-secondary btn-sm rounded-2 py-1 px-2 text-dark text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person me-1"></i>
+                                <span class="d-none d-sm-inline">Tài khoản</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-2 py-2 mt-2" style="font-family: inherit;">
+                                <li>
+                                  <a href="/customer" class="dropdown-item py-2 px-3">Hồ sơ tài khoản</a>
+                                </li>
+                                <li>
+                                  <a href="/history-book" class="dropdown-item py-2 px-3">Lịch sử đặt sân</a>
+                                </li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li>
+                                  <a class="dropdown-item py-2 px-3 text-danger" href="/client/logout">Đăng xuất</a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.1/dist/js.cookie.min.js"></script>
+    <script src="/client/js/customerHeader.js"></script>
+</header>

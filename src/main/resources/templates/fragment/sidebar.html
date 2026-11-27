@@ -1,0 +1,54 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<style>
+    #preloader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #f8fafc;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        font-size: 16px;
+        font-weight: 600;
+        color: #475569;
+        font-family: var(--font-primary, sans-serif);
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: none;
+    }
+    body {
+        visibility: hidden;
+    }
+</style>
+<div th:fragment="sidebar">
+    <div id="preloader">
+        <div class="d-flex flex-column align-items-center gap-2">
+            <div class="spinner-border text-primary" role="status" style="width: 2.2rem; height: 2.2rem;"></div>
+            <span class="mt-2" style="font-size: 0.92rem;">Đang tải hệ thống</span>
+        </div>
+    </div>
+
+    <aside class="sidebar-left border-right bg-white shadow-none" data-simplebar id="leftSidebar">
+        <nav class="vertnav navbar navbar-light p-0">
+            <!-- Brand Logo header: Original user logo -->
+            <div class="w-100 d-flex sidebar-brand-wrapper">
+                <a class="navbar-brand mx-auto flex-fill text-center d-flex align-items-center justify-content-center" th:href="@{/dashboard}">
+                    <img alt="Logo" class="navbar-brand-img brand-sm" th:src="@{/img/logo.png}">
+                </a>
+            </div>
+
+            <!-- Dynamic sidebar menu container -->
+            <div class="sidebar-nav-container w-100" id="sidebarMenuContainer"></div>
+        </nav>
+    </aside>
+    <script src="/js/sideBar.js"></script>
+</div>

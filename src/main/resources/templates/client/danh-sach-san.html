@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragment/client/headClient :: headClient}"></head>
+<head>
+    <title>Danh sách sân thể thao - LockPitch</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --primary-green: #16a34a;
+            --primary-dark: #15803d;
+            --accent-gold: #ffb100;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            background-color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+
+
+
+        /* Hero Search Bar is fully powered and polished in modern-client.css */
+
+        /* Sidebar Filter Card */
+        .filter-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            border: 1px solid var(--border-color);
+            position: sticky;
+            top: 20px;
+        }
+        .filter-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: #0f172a;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .filter-section {
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+        }
+        .filter-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+        .filter-chip-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .filter-chip {
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .filter-chip:hover {
+            border-color: var(--primary-green);
+            color: var(--primary-green);
+            background: #f0fdf4;
+        }
+        .filter-chip.active {
+            background: var(--primary-green);
+            color: #fff;
+            border-color: var(--primary-green);
+            box-shadow: 0 4px 10px rgba(46, 125, 50, 0.25);
+        }
+
+        .custom-checkbox-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            cursor: pointer;
+            user-select: none;
+            font-size: 14px;
+            color: #334155;
+        }
+        .custom-checkbox-item input {
+            accent-color: var(--primary-green);
+            width: 17px;
+            height: 17px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        /* Active filter tags bar */
+        .active-tag {
+            background: #e2e8f0;
+            color: #1e293b;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+        .active-tag i {
+            cursor: pointer;
+            color: #64748b;
+        }
+        .active-tag i:hover {
+            color: #ef4444;
+        }
+
+        /* Venue Card */
+        .venue-grid-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #ffffff;
+            transition: border-color 0.15s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+        .venue-grid-card:hover {
+            border-color: #16a34a;
+        }
+        .venue-thumb-wrap {
+            height: 180px;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-color: #e2e8f0;
+        }
+        .venue-badge-hours {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            font-weight: 500;
+        }
+        .venue-badge-distance {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: #16a34a;
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .venue-badge-sport {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+        }
+
+        .venue-card-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .rating-chip {
+            background: #fff8e1;
+            color: #f57f17;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .amenity-chip {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 4px;
+            margin-bottom: 4px;
+            display: inline-block;
+        }
+        .court-chip {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 4px;
+            display: inline-block;
+        }
+
+        /* List View Mode */
+        .venue-list-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #ffffff;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: row;
+        }
+        .venue-list-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border-color: #86efac;
+        }
+        .venue-list-thumb {
+            width: 260px;
+            min-width: 260px;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+        }
+        @media (max-width: 767px) {
+            .venue-list-card {
+                flex-direction: column;
+            }
+            .venue-list-thumb {
+                width: 100%;
+                height: 180px;
+            }
+        }
+
+        /* View mode toggle button */
+        .view-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #64748b;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .view-btn.active, .view-btn:hover {
+            background: var(--primary-green);
+            color: #fff;
+            border-color: var(--primary-green);
+        }
+
+        /* Results Section & Layout Anchoring */
+        .results-column {
+            display: flex;
+            flex-direction: column;
+        }
+        @media (min-width: 992px) {
+            .results-column {
+                min-height: 720px;
+            }
+            #venuesListingContainer {
+                min-height: 480px;
+            }
+        }
+        #venuesListingContainer {
+            align-content: flex-start;
+        }
+
+        /* Custom Modern Pagination */
+        #paginationWrapper {
+            border-top: 1px solid #e2e8f0 !important;
+            margin-top: auto;
+            padding-top: 20px;
+            padding-bottom: 10px;
+            background: transparent;
+        }
+        .pagination {
+            gap: 6px;
+            margin-bottom: 0;
+        }
+        .pagination .page-item .page-link {
+            border-radius: 8px !important;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            padding: 6px 12px;
+            font-weight: 500;
+            font-size: 13px;
+            background: #ffffff;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+            height: 36px;
+            line-height: 1;
+        }
+        .pagination .page-item .page-link:hover {
+            background: #f0fdf4;
+            border-color: #00B074;
+            color: #00B074;
+        }
+        .pagination .page-item.active .page-link {
+            background: #00B074 !important;
+            border-color: #00B074 !important;
+            color: #ffffff !important;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(0, 176, 116, 0.25);
+        }
+        .pagination .page-item.disabled .page-link {
+            color: #cbd5e1;
+            background: #f8fafc;
+            border-color: #f1f5f9;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+<div th:replace="~{fragment/client/contentHeaderClient :: contentHeaderClient}"></div>
+<div th:replace="~{fragment/client/headerClient :: headerClient}"></div>
+
+<!-- LISTING TOP BAR -->
+<section class="py-3 bg-white border-bottom mb-4">
+    <div class="container-fluid px-xl-5 px-lg-4 px-3" style="max-width: 1720px;">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-4">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-1 small">
+                        <li class="breadcrumb-item"><a href="/khach-hang/trang-chu" class="text-decoration-none text-muted">Trang chủ</a></li>
+                        <li class="breadcrumb-item active text-dark" aria-current="page">Danh sách sân</li>
+                    </ol>
+                </nav>
+                <h1 class="fw-bold text-dark fs-5 mb-0">Danh sách sân thể thao</h1>
+            </div>
+            <div class="col-lg-8">
+                <form id="listingSearchForm" onsubmit="applySearchFromBar(event)">
+                    <div class="row g-2 align-items-center justify-content-lg-end">
+                        <div class="col-sm-3 col-6">
+                            <select class="form-select form-control" id="barSportSelect" onchange="onBarSportChange(this.value)">
+                                <option value="">Tất cả môn</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4 col-6">
+                            <input type="text" class="form-control" id="barKeywordInput" placeholder="Tên sân hoặc địa chỉ">
+                        </div>
+                        <div class="col-sm-3 col-6">
+                            <input type="text" class="form-control" id="barAreaInput" placeholder="Khu vực, tỉnh thành">
+                        </div>
+                        <div class="col-sm-2 col-6">
+                            <button type="submit" class="btn btn-success w-100 fw-semibold" id="btnBarSearch" style="height: 40px;">
+                                Tìm kiếm
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MAIN CONTENT CONTAINER -->
+<div class="container-fluid px-xl-5 px-lg-4 px-3 my-4" style="max-width: 1720px;">
+    <div class="row">
+        <!-- SIDEBAR FILTERS (LEFT) -->
+        <div class="col-xl-3 col-lg-4 col-md-12 mb-4">
+            <div class="filter-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-dark mb-0 fs-6">
+                        <i class="bi bi-funnel-fill text-success me-2"></i>Bộ lọc tìm kiếm
+                    </h5>
+                    <button type="button" class="btn btn-link btn-sm text-muted p-0 text-decoration-none" onclick="resetAllFilters()">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Đặt lại
+                    </button>
+                </div>
+
+                <!-- 1. Môn thể thao -->
+                <div class="filter-section">
+                    <div class="filter-title">
+                        <span><i class="bi bi-grid me-1 text-success"></i> Môn thể thao</span>
+                    </div>
+                    <div class="filter-chip-group" id="sportFilterChips">
+                        <span class="filter-chip active" data-sport="" onclick="selectSportFilter('', this)">Tất cả</span>
+                        <!-- Dynamic sports chip loaded here -->
+                    </div>
+                </div>
+
+                <!-- 2. Khu vực tỉnh thành và phường xã -->
+                <div class="filter-section">
+                    <div class="filter-title">
+                        <span><i class="bi bi-geo-alt me-1 text-danger"></i> Khu vực địa chỉ</span>
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="small text-muted fw-semibold mb-1">Tỉnh / Thành phố</label>
+                        <select class="form-select form-control form-control-sm" id="filterProvinceSelect" onchange="onListProvinceChange()">
+                            <option value="">-- Đang tải tỉnh thành... --</option>
+                        </select>
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="small text-muted fw-semibold mb-1">Phường / Xã</label>
+                        <select class="form-select form-control form-control-sm" id="filterWardSelect" onchange="onListWardChange()">
+                            <option value="">Tất cả Phường / Xã</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-success w-100 rounded-2 mt-2 fw-semibold" onclick="requestGpsOnList()">
+                        <i class="bi bi-crosshair me-1"></i> <span id="gpsListBtnText">Định vị GPS vị trí của bạn</span>
+                    </button>
+                </div>
+
+                <!-- 3. Loại sân -->
+                <div class="filter-section">
+                    <div class="filter-title d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-bounding-box me-1 text-primary"></i> Loại sân</span>
+                        <small class="text-muted" id="courtTypeCountLabel" style="font-size: 11.5px;"></small>
+                    </div>
+                    <div id="courtTypeFilterList">
+                        <div class="text-muted small py-1">Đang tải loại sân</div>
+                    </div>
+                </div>
+
+                <!-- 4. Khoảng giá -->
+                <div class="filter-section">
+                    <div class="filter-title">
+                        <span><i class="bi bi-cash-stack me-1 text-success"></i> Khoảng giá theo ca</span>
+                    </div>
+
+                    <div class="price-slider-container">
+                        <div class="price-slider-header">
+                            <span class="small text-muted font-weight-medium">Khoảng chọn:</span>
+                            <span class="price-slider-value" id="priceDisplay">Tất cả mức giá</span>
+                        </div>
+
+                        <!-- Dual Range Slider (2 đầu kéo Min - Max) -->
+                        <div class="dual-slider-wrap">
+                            <div class="dual-slider-track"></div>
+                            <div class="dual-slider-fill" id="dualSliderFill"></div>
+                            <input type="range" class="dual-range-input" id="priceRangeMin"
+                                   min="0" max="1500000" step="20000" value="0"
+                                   oninput="onDualPriceChange('min')">
+                            <input type="range" class="dual-range-input" id="priceRangeMax"
+                                   min="0" max="1500000" step="20000" value="1500000"
+                                   oninput="onDualPriceChange('max')">
+                        </div>
+
+                        <div class="price-slider-bounds">
+                            <span>0đ</span>
+                            <span>500k</span>
+                            <span>1.000k</span>
+                            <span>1.500k+</span>
+                        </div>
+
+                        <!-- Quick preset range buttons -->
+                        <div class="d-flex flex-wrap gap-1 mt-2">
+                            <button type="button" class="preset-price-btn" onclick="setPriceRange(0, 200000)">0 - 200k</button>
+                            <button type="button" class="preset-price-btn" onclick="setPriceRange(200000, 500000)">200k - 500k</button>
+                            <button type="button" class="preset-price-btn" onclick="setPriceRange(500000, 1000000)">500k - 1tr</button>
+                            <button type="button" class="preset-price-btn" onclick="setPriceRange(1000000, 1500000)">> 1tr</button>
+                            <button type="button" class="preset-price-btn active" id="btnPresetAll" onclick="setPriceRange(0, 1500000)">Tất cả</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- RESULTS SECTION (RIGHT) -->
+        <div class="col-xl-9 col-lg-8 col-md-12 results-column">
+            <!-- TOP BAR CONTROLS -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 bg-white p-3 rounded-3 border">
+                <div class="d-flex align-items-center mb-2 mb-sm-0">
+                    <span class="font-weight-bold text-dark mr-2" id="resultsCountText">
+                        Tìm thấy <span class="text-success" id="countVenues">0</span> sân phù hợp
+                    </span>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <!-- Sắp xếp -->
+                    <div class="d-flex align-items-center mr-3">
+                        <label class="small text-muted mb-0 mr-2" style="white-space: nowrap;">Sắp xếp:</label>
+                        <select class="form-select form-control form-control-sm" id="sortBySelect" onchange="applyFilters()" style="min-width: 160px; border-radius: 8px;">
+                            <option value="distance" selected>Gần tôi nhất</option>
+                            <option value="price_asc">Giá: Thấp đến cao</option>
+                            <option value="price_desc">Giá: Cao đến thấp</option>
+                            <option value="name_asc">Tên: A - Z</option>
+                        </select>
+                    </div>
+
+                    <!-- Chế độ xem: Grid / List -->
+                    <div class="d-flex gap-1">
+                        <button type="button" class="view-btn active" id="btnViewGrid" onclick="switchView('grid')" title="Dạng lưới">
+                            <i class="bi bi-grid-fill"></i>
+                        </button>
+                        <button type="button" class="view-btn" id="btnViewList" onclick="switchView('list')" title="Dạng danh sách">
+                            <i class="bi bi-view-list"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTIVE TAGS SUMMARY -->
+            <div class="mb-3" id="activeTagsContainer" style="display: none;">
+                <span class="small text-muted mr-2">Đang lọc theo:</span>
+                <span id="activeTagsList"></span>
+            </div>
+
+            <!-- VENUES CONTAINER -->
+            <div class="row g-3 flex-grow-1" id="venuesListingContainer">
+                <!-- Dynamic cards load here -->
+            </div>
+
+            <!-- PAGINATION -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center" id="paginationWrapper">
+                <div class="d-flex align-items-center flex-wrap gap-3 mb-2 mb-sm-0">
+                    <span class="text-muted small" id="paginationInfo">
+                        Hiển thị 1 - 4 trên tổng số 0 sân
+                    </span>
+                    <div class="d-flex align-items-center text-muted small ms-2 ps-2 border-start" id="pageSizeContainer">
+                        <span class="mr-2 text-nowrap">Hiển thị:</span>
+                        <select class="form-select form-control form-control-sm d-inline-block w-auto py-0 px-2" id="pageSizeSelect" onchange="onPageSizeChange(this.value)" style="border-radius: 6px; font-size: 13px; height: 32px; border-color: #cbd5e1;">
+                            <option value="3">3 sân / trang</option>
+                            <option value="4" selected>4 sân / trang</option>
+                            <option value="6">6 sân / trang</option>
+                            <option value="9">9 sân / trang</option>
+                        </select>
+                    </div>
+                </div>
+                <nav aria-label="Page navigation" id="paginationNav">
+                    <ul class="pagination pagination-sm mb-0" id="paginationList">
+                        <!-- Rendered dynamically -->
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragment/client/footerClient :: footerClient}"></div>
+<script th:src="@{/client/js/jquery-1.11.0.min.js}"></script>
+<script th:src="@{/client/js/plugins.js}"></script>
+<script th:src="@{/client/js/script.js}"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    let allVenues = [];
+    let sportsList = [];
+    let allCourtTypesList = [];
+    let currentSportId = '';
+    let currentKeyword = '';
+    let currentArea = '';
+    let currentDistrictKey = '';
+    let currentView = 'grid'; // 'grid' or 'list'
+
+    let userLat = 21.028511; // Cau Giay default
+    let userLng = 105.789230;
+    let hasUserLocation = false;
+
+    const districtCoords = {
+        'cau_giay': { lat: 21.028511, lng: 105.789230, name: 'Cầu Giấy, Hà Nội' },
+        'nam_tu_liem': { lat: 21.018241, lng: 105.766128, name: 'Nam Từ Liêm / Mỹ Đình' },
+        'thanh_xuan': { lat: 20.998412, lng: 105.805214, name: 'Thanh Xuân, Hà Nội' },
+        'dong_da': { lat: 21.018072, lng: 105.829949, name: 'Đống Đa, Hà Nội' },
+        'ba_dinh': { lat: 21.034120, lng: 105.823901, name: 'Ba Đình, Hà Nội' },
+        'hai_ba_trung': { lat: 21.006230, lng: 105.852441, name: 'Hai Bà Trưng, Hà Nội' },
+        'ha_dong': { lat: 20.972300, lng: 105.776100, name: 'Hà Đông, Hà Nội' },
+        'tay_ho': { lat: 21.060100, lng: 105.819300, name: 'Tây Hồ, Hà Nội' },
+        'hcm': { lat: 10.776889, lng: 106.700806, name: 'TP. Hồ Chí Minh' }
+    };
+
+    $(document).ready(function () {
+        // 1. Check stored location
+        const savedLoc = localStorage.getItem('userLocation');
+        if (savedLoc) {
+            try {
+                const parsed = JSON.parse(savedLoc);
+                userLat = parsed.lat;
+                userLng = parsed.lng;
+                hasUserLocation = true;
+            } catch(e){}
+        }
+
+        // 2. Parse URL query params
+        parseUrlParams();
+
+        // 3. Load sports list, court types & all venues
+        loadListProvincesApi();
+        loadSportsAndVenues();
+        loadCourtTypesList();
+        updateDualFill(0, 1500000);
+
+        $('#priceRangeMin').on('input focus mousedown touchstart', function() {
+            $(this).css('z-index', '5');
+            $('#priceRangeMax').css('z-index', '4');
+        });
+        $('#priceRangeMax').on('input focus mousedown touchstart', function() {
+            $(this).css('z-index', '5');
+            $('#priceRangeMin').css('z-index', '4');
+        });
+
+        // 4. Live search on top bar inputs
+        let debounceTimer;
+        $('#barKeywordInput, #barAreaInput').on('input', function() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(function() {
+                currentKeyword = $('#barKeywordInput').val().trim();
+                currentArea = $('#barAreaInput').val().trim();
+                applyFilters();
+            }, 350);
+        });
+    });
+
+    let currentInitialCourtType = '';
+
+    function parseUrlParams() {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('sportId')) {
+            currentSportId = urlParams.get('sportId');
+        }
+        if (urlParams.has('keyword')) {
+            currentKeyword = urlParams.get('keyword');
+            $('#barKeywordInput').val(currentKeyword);
+        }
+        if (urlParams.has('area')) {
+            currentArea = urlParams.get('area');
+            $('#barAreaInput').val(currentArea);
+        }
+        if (urlParams.has('courtType')) {
+            currentInitialCourtType = urlParams.get('courtType');
+        }
+        if (urlParams.has('sort')) {
+            $('#sortBySelect').val(urlParams.get('sort'));
+        }
+    }
+
+    function loadSportsAndVenues() {
+        // Load sports
+        $.ajax({
+            url: '/api/sports',
+            type: 'GET',
+            success: function (data) {
+                sportsList = data || [];
+                renderSportFilters(sportsList);
+                renderCourtTypeFilters();
+                if (allVenues.length > 0) {
+                    applyFilters();
+                }
+            }
+        });
+
+        // Load all active venues with sport parameter
+        loadVenuesFromServer();
+    }
+
+    function renderSportFilters(sports) {
+        const chipContainer = $('#sportFilterChips');
+        const barSelect = $('#barSportSelect');
+
+        chipContainer.html(`
+            <span class="filter-chip ${!currentSportId ? 'active' : ''}" data-sport="" onclick="selectSportFilter('', this)">Tất cả</span>
+        `);
+
+        barSelect.html(`<option value="">Tất cả môn</option>`);
+
+        sports.forEach(s => {
+            const isSelected = (currentSportId && String(s.id) === String(currentSportId));
+
+            chipContainer.append(`
+                <span class="filter-chip ${isSelected ? 'active' : ''}" data-sport="${s.id}" onclick="selectSportFilter('${s.id}', this)">
+                    ${s.name}
+                </span>
+            `);
+
+            barSelect.append(`
+                <option value="${s.id}" ${isSelected ? 'selected' : ''}>${s.name}</option>
+            `);
+        });
+    }
+
+    function selectSportFilter(sportId, elem) {
+        currentSportId = sportId;
+        $('.filter-chip').removeClass('active');
+        $(elem).addClass('active');
+        $('#barSportSelect').val(sportId);
+        // Reset court types when changing sport
+        $('input[name="courtTypeFilter"]').prop('checked', false);
+        renderCourtTypeFilters();
+        loadVenuesFromServer();
+    }
+
+    function onBarSportChange(sportId) {
+        currentSportId = sportId;
+        $('.filter-chip').removeClass('active');
+        $(`.filter-chip[data-sport="${sportId}"]`).addClass('active');
+        // Reset court types when changing sport
+        $('input[name="courtTypeFilter"]').prop('checked', false);
+        renderCourtTypeFilters();
+        loadVenuesFromServer();
+    }
+
+    function loadCourtTypesList() {
+        $.ajax({
+            url: '/loai-san/hien-thi',
+            type: 'GET',
+            success: function (data) {
+                allCourtTypesList = data || [];
+                renderCourtTypeFilters();
+                if (allVenues.length > 0) {
+                    applyFilters();
+                }
+            },
+            error: function () {
+                $('#courtTypeFilterList').html('<div class="text-muted small py-1">Không thể tải danh sách loại sân</div>');
+            }
+        });
+    }
+
+    function renderCourtTypeFilters() {
+        const container = $('#courtTypeFilterList');
+        if (!container.length) return;
+
+        // Remember currently selected court types
+        const checkedTypes = $('input[name="courtTypeFilter"]:checked').map(function(){ return $(this).val(); }).get();
+        if (checkedTypes.length === 0 && currentInitialCourtType) {
+            checkedTypes.push(currentInitialCourtType);
+            currentInitialCourtType = '';
+        }
+
+        // Keep all active court types
+        let listToShow = allCourtTypesList.filter(t => !t.trangThai || t.trangThai.toLowerCase().includes('hoạt động') || t.trangThai === 'ACTIVE');
+
+        // Prioritize court types of currently selected sport to the top
+        if (currentSportId) {
+            listToShow.sort((a, b) => {
+                const aIsCurrent = String(a.idSport) === String(currentSportId);
+                const bIsCurrent = String(b.idSport) === String(currentSportId);
+                if (aIsCurrent && !bIsCurrent) return -1;
+                if (!aIsCurrent && bIsCurrent) return 1;
+                return (a.idSport || 0) - (b.idSport || 0);
+            });
+        }
+
+        if (listToShow.length === 0) {
+            container.html('<div class="text-muted small py-1 fst-italic">Không có loại sân nào phù hợp</div>');
+            $('#courtTypeCountLabel').text('(0)');
+            return;
+        }
+
+        $('#courtTypeCountLabel').text(`(${listToShow.length})`);
+
+        let html = '';
+        listToShow.forEach(t => {
+            const isChecked = checkedTypes.includes(t.tenLoaiSan);
+            const isMatchCurrentSport = currentSportId && String(t.idSport) === String(currentSportId);
+            const badgeClass = isMatchCurrentSport ? 'bg-success text-white' : 'bg-light text-muted border';
+            const sportBadge = t.tenSport ? `<span class="badge ${badgeClass} ms-1 font-weight-normal" style="font-size:10.5px">${t.tenSport}</span>` : '';
+            html += `
+                <label class="custom-checkbox-item">
+                    <input type="checkbox" name="courtTypeFilter" value="${t.tenLoaiSan}" data-sport-id="${t.idSport || ''}" ${isChecked ? 'checked' : ''} onchange="onCourtTypeChange(this)">
+                    <span class="custom-checkbox-box"></span>
+                    <span class="custom-checkbox-label">
+                        ${t.tenLoaiSan} ${sportBadge}
+                    </span>
+                </label>
+            `;
+        });
+        container.html(html);
+    }
+
+    function onCourtTypeChange(elem) {
+        // If user checks a court type of another sport while a specific sport was active,
+        // switch sport to "Tất cả môn" to allow viewing the selected court type
+        const checkedInputs = $('input[name="courtTypeFilter"]:checked');
+        if (checkedInputs.length > 0 && currentSportId) {
+            const hasOtherSportCourt = checkedInputs.toArray().some(inp => {
+                const spId = $(inp).data('sport-id');
+                return spId && String(spId) !== String(currentSportId);
+            });
+            if (hasOtherSportCourt) {
+                currentSportId = '';
+                $('.filter-chip').removeClass('active');
+                $('.filter-chip[data-sport=""]').addClass('active');
+                $('#barSportSelect').val('');
+                loadVenuesFromServer();
+                return;
+            }
+        }
+        applyFilters();
+    }
+
+    function applySearchFromBar(e) {
+        if (e) e.preventDefault();
+        currentKeyword = $('#barKeywordInput').val().trim();
+        currentArea = $('#barAreaInput').val().trim();
+        applyFilters();
+    }
+
+    let cachedListProvinces = [];
+    let cachedListWardsMap = {};
+
+    const provinceCoordinates = {
+        1: { lat: 21.028511, lng: 105.789230, name: 'Thành phố Hà Nội' },
+        79: { lat: 10.776889, lng: 106.700806, name: 'Thành phố Hồ Chí Minh' },
+        31: { lat: 20.844912, lng: 106.688084, name: 'Thành phố Hải Phòng' },
+        48: { lat: 16.054407, lng: 108.202167, name: 'Thành phố Đà Nẵng' },
+        46: { lat: 16.463713, lng: 107.590866, name: 'Thành phố Huế' },
+        92: { lat: 10.045162, lng: 105.746857, name: 'Thành phố Cần Thơ' }
+    };
+
+    function loadListProvincesApi(callback) {
+        if (cachedListProvinces && cachedListProvinces.length > 0) {
+            renderListProvinceSelect();
+            if (typeof callback === 'function') callback();
+            return;
+        }
+
+        $('#filterProvinceSelect').html('<option value="">Đang tải tỉnh thành...</option>');
+
+        $.ajax({
+            url: 'https://provinces.open-api.vn/api/v2/p/',
+            type: 'GET',
+            timeout: 10000,
+            success: function (data) {
+                cachedListProvinces = data || [];
+                renderListProvinceSelect();
+                if (typeof callback === 'function') callback();
+            },
+            error: function () {
+                cachedListProvinces = [
+                    { code: 1, name: 'Thành phố Hà Nội' },
+                    { code: 79, name: 'Thành phố Hồ Chí Minh' },
+                    { code: 31, name: 'Thành phố Hải Phòng' },
+                    { code: 48, name: 'Thành phố Đà Nẵng' },
+                    { code: 46, name: 'Thành phố Huế' },
+                    { code: 92, name: 'Thành phố Cần Thơ' }
+                ];
+                renderListProvinceSelect();
+                if (typeof callback === 'function') callback();
+            }
+        });
+    }
+
+    function renderListProvinceSelect() {
+        const select = $('#filterProvinceSelect');
+        select.empty();
+        select.append('<option value=""> Tất cả Tỉnh / Thành phố </option>');
+        cachedListProvinces.forEach(p => {
+            select.append(`<option value="${p.code}" data-name="${p.name}">${p.name}</option>`);
+        });
+        syncProvinceWardFromArea(currentArea);
+    }
+
+    function syncProvinceWardFromArea(area) {
+        if (!area || !cachedListProvinces || cachedListProvinces.length === 0) return;
+        const normArea = cleanAdminPrefix(area);
+
+        // Find matching province (e.g. "Hà Nội" -> "Thành phố Hà Nội")
+        const matchedProvince = cachedListProvinces.find(p => {
+            const normP = cleanAdminPrefix(p.name);
+            return normArea.includes(normP) || normP.includes(normArea);
+        });
+
+        if (matchedProvince) {
+            $('#filterProvinceSelect').val(matchedProvince.code);
+            loadListWardsByProvince(matchedProvince.code, '', function() {
+                const wards = cachedListWardsMap[matchedProvince.code] || [];
+                const matchedWard = wards.find(w => {
+                    const normW = cleanAdminPrefix(w.name);
+                    return normArea.includes(normW);
+                });
+                if (matchedWard) {
+                    $('#filterWardSelect').val(matchedWard.code);
+                }
+            });
+        }
+    }
+
+    function loadListWardsByProvince(provinceCode, selectedWardCode, callback) {
+        const wardSelect = $('#filterWardSelect');
+        if (!provinceCode) {
+            wardSelect.empty().append('<option value="">Tất cả Phường / Xã</option>');
+            wardSelect.prop('disabled', true);
+            if (typeof callback === 'function') callback();
+            return;
+        }
+
+        wardSelect.prop('disabled', false);
+
+        if (cachedListWardsMap[provinceCode]) {
+            renderListWardSelect(cachedListWardsMap[provinceCode], selectedWardCode);
+            if (typeof callback === 'function') callback();
+            return;
+        }
+
+        wardSelect.empty().append('<option value="">Đang tải phường/xã...</option>');
+        wardSelect.prop('disabled', true);
+
+        $.ajax({
+            url: `https://provinces.open-api.vn/api/v2/p/${provinceCode}?depth=2`,
+            type: 'GET',
+            timeout: 10000,
+            success: function (res) {
+                wardSelect.prop('disabled', false);
+                const wards = (res && res.wards) ? res.wards : [];
+                cachedListWardsMap[provinceCode] = wards;
+                renderListWardSelect(wards, selectedWardCode);
+                if (typeof callback === 'function') callback();
+            },
+            error: function () {
+                wardSelect.prop('disabled', false);
+                wardSelect.empty().append('<option value="">-- Không thể tải danh sách phường/xã --</option>');
+                if (typeof callback === 'function') callback();
+            }
+        });
+    }
+
+    function renderListWardSelect(wards, selectedWardCode) {
+        const wardSelect = $('#filterWardSelect');
+        wardSelect.empty();
+        wardSelect.append('<option value="">Tất cả Phường / Xã</option>');
+
+        wards.forEach(w => {
+            wardSelect.append(`<option value="${w.code}" data-name="${w.name}">${w.name}</option>`);
+        });
+
+        if (selectedWardCode) {
+            wardSelect.val(selectedWardCode);
+        }
+    }
+
+    function onListProvinceChange() {
+        const provinceCode = $('#filterProvinceSelect').val();
+        const provinceName = $('#filterProvinceSelect option:selected').data('name') || '';
+
+        if (provinceCode) {
+            if (provinceCoordinates[provinceCode]) {
+                userLat = provinceCoordinates[provinceCode].lat;
+                userLng = provinceCoordinates[provinceCode].lng;
+            }
+            $('#barAreaInput').val(provinceName);
+            currentArea = provinceName;
+            loadListWardsByProvince(provinceCode, '', function() {
+                loadVenuesFromServer();
+            });
+        } else {
+            $('#filterWardSelect').empty().append('<option value="">Tất cả Phường / Xã</option>');
+            $('#filterWardSelect').prop('disabled', true);
+            $('#barAreaInput').val('');
+            currentArea = '';
+            loadVenuesFromServer();
+        }
+    }
+
+    function onListWardChange() {
+        const wardName = $('#filterWardSelect option:selected').data('name') || '';
+        const provinceName = $('#filterProvinceSelect option:selected').data('name') || '';
+
+        if (wardName) {
+            const fullArea = wardName + ', ' + provinceName;
+            $('#barAreaInput').val(fullArea);
+            currentArea = fullArea;
+            // Geocode ward location
+            $.ajax({
+                url: `https://photon.komoot.io/api/?q=${encodeURIComponent(fullArea)}&limit=1`,
+                type: 'GET',
+                timeout: 5000,
+                success: function(res) {
+                    if (res && res.features && res.features.length > 0) {
+                        const coords = res.features[0].geometry.coordinates;
+                        userLat = coords[1];
+                        userLng = coords[0];
+                    }
+                    loadVenuesFromServer();
+                },
+                error: function() {
+                    loadVenuesFromServer();
+                }
+            });
+        } else if (provinceName) {
+            $('#barAreaInput').val(provinceName);
+            currentArea = provinceName;
+            loadVenuesFromServer();
+        } else {
+            $('#barAreaInput').val('');
+            currentArea = '';
+            loadVenuesFromServer();
+        }
+    }
+
+    function normalizeText(str) {
+        return (str || '')
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[đĐ]/g, "d")
+            .toLowerCase()
+            .trim();
+    }
+
+    function cleanAdminPrefix(str) {
+        if (!str) return '';
+        let s = normalizeText(str);
+        s = s.replace(/\btp\.?\s*hcm\b/g, 'ho chi minh')
+             .replace(/\btphcm\b/g, 'ho chi minh')
+             .replace(/\bsai gon\b/g, 'ho chi minh')
+             .replace(/\bhn\b/g, 'ha noi');
+        s = s.replace(/\b(thanh pho|tinh|tp\.?|quan|huyen|thi xa|tx\.?|phuong|xa|thi tran|tt\.?)\b/g, ' ');
+        return s.replace(/\s+/g, ' ').trim();
+    }
+
+    function matchAreaFilter(venue, areaQuery) {
+        if (!areaQuery || !areaQuery.trim()) return true;
+
+        const parts = areaQuery.split(/[,;\-()\/]/)
+            .map(p => cleanAdminPrefix(p))
+            .filter(p => p.length > 0);
+
+        if (parts.length === 0) return true;
+
+        const vProvince = cleanAdminPrefix(venue.province || '');
+        const vDistrict = cleanAdminPrefix(venue.district || '');
+        const vWard = cleanAdminPrefix(venue.ward || '');
+        const vAddress = cleanAdminPrefix(venue.address || '');
+        const vName = cleanAdminPrefix(venue.name || '');
+        const vCombined = `${vWard} ${vDistrict} ${vProvince} ${vAddress} ${vName}`;
+
+        return parts.every(part => {
+            if (vCombined.includes(part)) return true;
+            if (vProvince && (part.includes(vProvince) || vProvince.includes(part))) return true;
+            if (vDistrict && (part.includes(vDistrict) || vDistrict.includes(part))) return true;
+            if (vWard && (part.includes(vWard) || vWard.includes(part))) return true;
+            return false;
+        });
+    }
+
+    async function reverseGeocodeUserAddress(lat, lng) {
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 4000);
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=vi`, {
+                signal: controller.signal,
+                headers: { 'Accept-Language': 'vi' }
+            });
+            clearTimeout(timeoutId);
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.address) {
+                    const a = data.address;
+                    const road = a.road || a.pedestrian || a.street || '';
+                    const ward = a.suburb || a.quarter || a.neighbourhood || a.village || a.town || '';
+                    const district = a.city_district || a.district || a.county || '';
+                    const city = a.city || a.state || a.province || '';
+
+                    const parts = [road, ward, district, city].filter(Boolean);
+                    if (parts.length >= 2) {
+                        return parts.slice(0, 3).join(', ');
+                    }
+                    if (data.display_name) {
+                        return data.display_name.split(',').slice(0, 3).join(', ').trim();
+                    }
+                }
+            }
+        } catch (e) {
+            console.warn('Nominatim reverse geocode error or timeout:', e);
+        }
+
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 3500);
+            const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=vi`, {
+                signal: controller.signal
+            });
+            clearTimeout(timeoutId);
+            if (res.ok) {
+                const bdc = await res.json();
+                const ward = bdc.locality || '';
+                const district = bdc.city || '';
+                const province = bdc.principalSubdivision || '';
+                const parts = [ward, district, province].filter(Boolean);
+                if (parts.length > 0) {
+                    return parts.join(', ');
+                }
+            }
+        } catch (e) {
+            console.warn('BigDataCloud reverse geocode error or timeout:', e);
+        }
+
+        return null;
+    }
+
+    function requestGpsOnList() {
+        Swal.fire({
+            title: 'Xác nhận định vị GPS?',
+            text: 'Hệ thống sẽ lấy tọa độ GPS của thiết bị để tìm kiếm các sân thể thao gần nhất.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#16a34a',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '<i class="bi bi-geo-alt-fill me-1"></i> Đồng ý định vị',
+            cancelButtonText: 'Để sau',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                executeGpsOnList();
+            }
+        });
+    }
+
+    function executeGpsOnList() {
+        if (navigator.geolocation) {
+            $('#gpsListBtnText').text('Đang định vị...');
+            navigator.geolocation.getCurrentPosition(
+                async function (position) {
+                    userLat = position.coords.latitude;
+                    userLng = position.coords.longitude;
+                    hasUserLocation = true;
+                    $('#gpsListBtnText').text('Đang tìm địa chỉ...');
+
+                    let resolvedAddress = await reverseGeocodeUserAddress(userLat, userLng);
+                    if (!resolvedAddress) {
+                        resolvedAddress = 'Vị trí GPS của bạn';
+                    }
+
+                    $('#gpsListBtnText').text(resolvedAddress.length > 24 ? resolvedAddress.substring(0, 24) + '...' : resolvedAddress);
+                    $('#barAreaInput').val(resolvedAddress);
+                    currentAreaFilter = resolvedAddress;
+
+                    localStorage.setItem('userLocation', JSON.stringify({
+                        lat: userLat,
+                        lng: userLng,
+                        name: resolvedAddress,
+                        address: resolvedAddress
+                    }));
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Đã xác định vị trí của bạn!',
+                        html: `Vị trí hiện tại:<br><strong class="text-success fs-6">${resolvedAddress}</strong><br><small class="text-muted mt-2 d-inline-block">Danh sách sân đã tự động sắp xếp theo khoảng cách gần bạn nhất.</small>`,
+                        timer: 3000,
+                        showConfirmButton: false
+                    });
+                    loadVenuesFromServer();
+                },
+                function () {
+                    $('#gpsListBtnText').text('Định vị GPS vị trí của bạn');
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Chưa lấy được GPS',
+                        text: 'Trình duyệt chưa được cấp quyền vị trí. Bạn có thể chọn nhanh khu vực ở danh sách bên dưới.'
+                    });
+                },
+                { timeout: 8000, maximumAge: 60000, enableHighAccuracy: true }
+            );
+        }
+    }
+
+    function loadVenuesFromServer() {
+        const container = $('#venuesListingContainer');
+        container.html(`
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-success" role="status">
+                    <span class="sr-only">Đang tải</span>
+                </div>
+                <div class="mt-2 text-muted">Đang tải danh sách sân</div>
+            </div>
+        `);
+
+        const sortBy = $('#sortBySelect').val() || 'distance';
+        const sportParam = currentSportId ? `&sportId=${currentSportId}` : '';
+        const url = `/api/venues/search?latitude=${userLat}&longitude=${userLng}&sortBy=${sortBy}${sportParam}`;
+
+        $.ajax({
+            url: url,
+            type: 'GET',
+            success: function (venues) {
+                allVenues = venues || [];
+                applyFilters();
+            },
+            error: function () {
+                // Fallback to /api/venues/nearby
+                $.ajax({
+                    url: `/api/venues/nearby?latitude=${userLat}&longitude=${userLng}&sortBy=${sortBy}${sportParam}`,
+                    type: 'GET',
+                    success: function (venues) {
+                        allVenues = venues || [];
+                        applyFilters();
+                    },
+                    error: function () {
+                        container.html(`
+                            <div class="col-12 text-center py-5">
+                                <p class="text-danger">Không thể tải dữ liệu sân. Vui lòng thử lại sau!</p>
+                            </div>
+                        `);
+                    }
+                });
+            }
+        });
+    }
+
+    function applyFilters() {
+        let filtered = [...allVenues];
+
+        // 1. Sport filter
+        if (currentSportId) {
+            const selectedSport = sportsList.find(s => String(s.id) === String(currentSportId));
+            if (selectedSport) {
+                filtered = filtered.filter(v => {
+                    return v.sportsAvailable && v.sportsAvailable.some(sp => sp.toLowerCase().includes(selectedSport.name.toLowerCase()));
+                });
+            }
+        }
+
+        // 2. Keyword filter
+        if (currentKeyword) {
+            const kw = normalizeText(currentKeyword);
+            filtered = filtered.filter(v => {
+                const matchName = v.name && normalizeText(v.name).includes(kw);
+                const matchAddress = v.address && normalizeText(v.address).includes(kw);
+                return matchName || matchAddress;
+            });
+        }
+
+        // 3. Area filter
+        if (currentArea) {
+            filtered = filtered.filter(v => matchAreaFilter(v, currentArea));
+        }
+
+        // 4. Court Types filter
+        const selectedCourtTypes = $('input[name="courtTypeFilter"]:checked').map(function(){ return $(this).val(); }).get();
+        if (selectedCourtTypes.length > 0) {
+            filtered = filtered.filter(v => {
+                if (!v.courtTypes || v.courtTypes.length === 0) return false;
+                return selectedCourtTypes.some(type => {
+                    return v.courtTypes.some(ct => {
+                        if (!ct) return false;
+                        const ctNorm = normalizeText(ct);
+                        const typeNorm = normalizeText(type);
+                        return ctNorm.includes(typeNorm) || typeNorm.includes(ctNorm);
+                    });
+                });
+            });
+        }
+
+        // 5. Price Range filter (Dual slider: Min to Max)
+        const minVal = parseInt($('#priceRangeMin').val()) || 0;
+        const maxVal = parseInt($('#priceRangeMax').val()) || 1500000;
+        if (minVal > 0 || maxVal < 1500000) {
+            filtered = filtered.filter(v => {
+                const p = v.minPrice || 70000;
+                return p >= minVal && (maxVal >= 1500000 || p <= maxVal);
+            });
+        }
+
+        // 6. Amenities filter
+        const selectedAmenities = $('input[name="amenityFilter"]:checked').map(function(){ return $(this).val(); }).get();
+        if (selectedAmenities.length > 0) {
+            filtered = filtered.filter(v => {
+                if (!v.amenities) return false;
+                const amLower = v.amenities.toLowerCase();
+                return selectedAmenities.every(a => amLower.includes(a.toLowerCase()));
+            });
+        }
+
+        // 7. Sort
+        const sortBy = $('#sortBySelect').val() || 'distance';
+        if (sortBy === 'rating') {
+            filtered.sort((a, b) => (b.avgRating || 0) - (a.avgRating || 0));
+        } else if (sortBy === 'price_asc') {
+            filtered.sort((a, b) => (a.minPrice || 999999) - (b.minPrice || 999999));
+        } else if (sortBy === 'price_desc') {
+            filtered.sort((a, b) => (b.minPrice || 0) - (a.minPrice || 0));
+        } else if (sortBy === 'name_asc') {
+            filtered.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        } else {
+            filtered.sort((a, b) => (a.distanceKm || 9999) - (b.distanceKm || 9999));
+        }
+
+        renderActiveTags();
+        renderVenuesList(filtered);
+    }
+
+    function onDualPriceChange(source) {
+        let minVal = parseInt($('#priceRangeMin').val()) || 0;
+        let maxVal = parseInt($('#priceRangeMax').val()) || 1500000;
+
+        // Ensure handles don't cross (minGap = 20k)
+        const minGap = 20000;
+        if (source === 'min') {
+            if (minVal > maxVal - minGap) {
+                minVal = Math.max(0, maxVal - minGap);
+                $('#priceRangeMin').val(minVal);
+            }
+        } else if (source === 'max') {
+            if (maxVal < minVal + minGap) {
+                maxVal = Math.min(1500000, minVal + minGap);
+                $('#priceRangeMax').val(maxVal);
+            }
+        }
+
+        // Adjust z-index on interaction
+        if (source === 'min') {
+            $('#priceRangeMin').css('z-index', '5');
+            $('#priceRangeMax').css('z-index', '4');
+        } else if (source === 'max') {
+            $('#priceRangeMax').css('z-index', '5');
+            $('#priceRangeMin').css('z-index', '4');
+        }
+
+        updateDualFill(minVal, maxVal);
+
+        // Update display text
+        if (minVal === 0 && maxVal >= 1500000) {
+            $('#priceDisplay').text('Tất cả mức giá');
+        } else {
+            const minStr = minVal === 0 ? '0đ' : minVal.toLocaleString('vi-VN') + 'đ';
+            const maxStr = maxVal >= 1500000 ? '1.500.000đ+' : maxVal.toLocaleString('vi-VN') + 'đ';
+            $('#priceDisplay').text(minStr + ' — ' + maxStr);
+        }
+
+        // Check if matches preset
+        $('.preset-price-btn').removeClass('active');
+        if (minVal === 0 && maxVal >= 1500000) {
+            $('#btnPresetAll').addClass('active');
+        }
+
+        applyFilters();
+    }
+
+    function setPriceRange(min, max) {
+        $('#priceRangeMin').val(min);
+        $('#priceRangeMax').val(max);
+        onDualPriceChange();
+    }
+
+    function updateDualFill(minVal, maxVal) {
+        const minPercent = Math.max(0, Math.min(100, (minVal / 1500000) * 100));
+        const maxPercent = Math.max(0, Math.min(100, (maxVal / 1500000) * 100));
+        $('#dualSliderFill').css({
+            'left': minPercent + '%',
+            'right': (100 - maxPercent) + '%'
+        });
+    }
+
+    function renderActiveTags() {
+        const container = $('#activeTagsContainer');
+        const list = $('#activeTagsList');
+        list.empty();
+        let hasTags = false;
+
+        if (currentSportId) {
+            const sp = sportsList.find(s => String(s.id) === String(currentSportId));
+            if (sp) {
+                hasTags = true;
+                list.append(`<span class="active-tag">Môn: ${sp.name} <i class="bi bi-x" onclick="removeSportTag()"></i></span>`);
+            }
+        }
+
+        if (currentKeyword) {
+            hasTags = true;
+            list.append(`<span class="active-tag">Từ khóa: "${currentKeyword}" <i class="bi bi-x" onclick="removeKeywordTag()"></i></span>`);
+        }
+
+        if (currentArea) {
+            hasTags = true;
+            list.append(`<span class="active-tag">Khu vực: ${currentArea} <i class="bi bi-x" onclick="removeAreaTag()"></i></span>`);
+        }
+
+        $('input[name="courtTypeFilter"]:checked').each(function() {
+            hasTags = true;
+            const val = $(this).val();
+            list.append(`<span class="active-tag">${val} <i class="bi bi-x" data-val="${val}" onclick="removeCourtTag(this)"></i></span>`);
+        });
+
+        const minVal = parseInt($('#priceRangeMin').val()) || 0;
+        const maxVal = parseInt($('#priceRangeMax').val()) || 1500000;
+        if (minVal > 0 || maxVal < 1500000) {
+            hasTags = true;
+            const minStr = minVal === 0 ? '0đ' : minVal.toLocaleString('vi-VN') + 'đ';
+            const maxStr = maxVal >= 1500000 ? '1.500.000đ+' : maxVal.toLocaleString('vi-VN') + 'đ';
+            list.append(`<span class="active-tag">Giá: ${minStr} - ${maxStr} <i class="bi bi-x" onclick="setPriceRange(0, 1500000)"></i></span>`);
+        }
+
+        $('input[name="amenityFilter"]:checked').each(function() {
+            hasTags = true;
+            const val = $(this).val();
+            list.append(`<span class="active-tag">Tiện ích: ${val} <i class="bi bi-x" onclick="removeAmenityTag('${val}')"></i></span>`);
+        });
+
+        if (hasTags) {
+            container.show();
+        } else {
+            container.hide();
+        }
+    }
+
+    function removeSportTag() {
+        selectSportFilter('', $('.filter-chip[data-sport=""]'));
+    }
+    function removeKeywordTag() {
+        currentKeyword = '';
+        $('#barKeywordInput').val('');
+        applyFilters();
+    }
+    function removeAreaTag() {
+        currentArea = '';
+        currentDistrictKey = '';
+        $('#barAreaInput').val('');
+        $('#filterProvinceSelect').val('');
+        $('#filterWardSelect').val('').empty().append('<option value="">Tất cả Phường / Xã</option>');
+        $('#filterWardSelect').prop('disabled', true);
+        applyFilters();
+    }
+    function removeCourtTag(elem) {
+        const val = typeof elem === 'string' ? elem : $(elem).data('val');
+        $(`input[name="courtTypeFilter"]`).filter(function() { return $(this).val() === val; }).prop('checked', false);
+        applyFilters();
+    }
+    function removeAmenityTag(val) {
+        $(`input[name="amenityFilter"][value="${val}"]`).prop('checked', false);
+        applyFilters();
+    }
+
+    function resetAllFilters() {
+        currentSportId = '';
+        currentKeyword = '';
+        currentArea = '';
+        currentDistrictKey = '';
+
+        $('#barKeywordInput').val('');
+        $('#barAreaInput').val('');
+        $('#barSportSelect').val('');
+        $('#filterProvinceSelect').val('');
+        $('#filterWardSelect').val('').empty().append('<option value="">Tất cả Phường / Xã</option>');
+        $('#filterWardSelect').prop('disabled', true);
+        $('.filter-chip').removeClass('active');
+        $('.filter-chip[data-sport=""]').addClass('active');
+
+        $('input[name="courtTypeFilter"]').prop('checked', false);
+        setPriceRange(0, 1500000);
+        $('input[name="amenityFilter"]').prop('checked', false);
+        $('#sortBySelect').val('distance');
+        renderCourtTypeFilters();
+
+        applyFilters();
+    }
+
+    function switchView(mode) {
+        currentView = mode;
+        if (mode === 'grid') {
+            $('#btnViewGrid').addClass('active');
+            $('#btnViewList').removeClass('active');
+        } else {
+            $('#btnViewList').addClass('active');
+            $('#btnViewGrid').removeClass('active');
+        }
+        applyFilters();
+    }
+
+    let currentPage = 1;
+    let itemsPerPage = 4;
+    let currentFilteredVenues = [];
+
+    function onPageSizeChange(newSize) {
+        itemsPerPage = parseInt(newSize) || 4;
+        currentPage = 1;
+        renderVenuesWithPagination();
+    }
+
+    function renderVenuesList(venues) {
+        currentFilteredVenues = venues || [];
+        currentPage = 1;
+        renderVenuesWithPagination();
+    }
+
+    function renderVenuesWithPagination() {
+        const container = $('#venuesListingContainer');
+        const paginationWrapper = $('#paginationWrapper');
+        const totalItems = currentFilteredVenues.length;
+        $('#countVenues').text(totalItems);
+        container.empty();
+
+        if (totalItems === 0) {
+            container.html(`
+                <div class="col-12 text-center py-5 bg-white rounded-3 border">
+                    <i class="bi bi-emoji-neutral text-muted" style="font-size: 54px;"></i>
+                    <h5 class="mt-3 text-dark font-weight-bold">Không tìm thấy sân nào phù hợp</h5>
+                    <p class="text-muted small">Hãy thử điều chỉnh lại bộ lọc hoặc tìm kiếm theo khu vực khác.</p>
+                    <button class="btn btn-outline-success rounded-pill px-4" onclick="resetAllFilters()">
+                        <i class="bi bi-arrow-counterclockwise mr-1"></i> Đặt lại bộ lọc
+                    </button>
+                </div>
+            `);
+            paginationWrapper.hide();
+            return;
+        }
+
+        const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+        const pageItems = currentFilteredVenues.slice(startIndex, endIndex);
+
+        // Update pagination info
+        if (totalItems === 1) {
+            $('#paginationInfo').html(`Hiển thị <strong>1</strong> sân phù hợp`);
+        } else {
+            $('#paginationInfo').html(`Hiển thị <strong>${startIndex + 1} - ${endIndex}</strong> trên tổng số <strong>${totalItems}</strong> sân`);
+        }
+
+        pageItems.forEach(v => {
+            const distanceText = v.distanceKm !== null ? `${v.distanceKm} km` : 'Gần bạn';
+            const rating = v.avgRating ? v.avgRating.toFixed(1) : '4.8';
+            const totalReviews = v.totalReviews || 12;
+            const openTimeStr = (v.openingTime || '06:00').substring(0, 5);
+            const closeTimeStr = (v.closingTime || '21:00').substring(0, 5);
+            const priceFormatted = v.minPrice ? v.minPrice.toLocaleString('vi-VN') + 'đ' : '70.000đ';
+            const imgUrl = (v.avatarUrl && v.avatarUrl.trim() !== '') ? v.avatarUrl : 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=600&q=80';
+
+            const courtBadges = (v.courtTypes || []).slice(0, 3).map(ct => `<span class="court-chip">${ct}</span>`).join('');
+            const amenityBadges = (v.amenities ? v.amenities.split(',').slice(0, 3) : ['Đèn chiếu sáng', 'Bãi đỗ xe', 'Wifi'])
+                .map(a => `<span class="amenity-chip">${a.trim()}</span>`).join('');
+
+            let cardHtml = '';
+
+            if (currentView === 'grid') {
+                cardHtml = `
+                    <div class="col-xxl-4 col-xl-4 col-lg-6 col-md-6 mb-4">
+                        <div class="venue-grid-card h-100 d-flex flex-column">
+                            <div class="venue-thumb-wrap" style="background-image: url('${imgUrl}');">
+                                <span class="venue-badge-hours">${openTimeStr} - ${closeTimeStr}</span>
+                                <span class="venue-badge-distance"><i class="bi bi-geo-alt-fill me-1"></i>${distanceText}</span>
+                            </div>
+                            <div class="venue-card-body d-flex flex-column flex-grow-1">
+                                <div class="mb-2">
+                                    <h6 class="fw-bold text-dark mb-0">${v.name}</h6>
+                                </div>
+                                <p class="text-muted small mb-2 text-truncate" title="${v.address}">
+                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> ${v.address}
+                                </p>
+                                <div class="mb-2">
+                                    ${courtBadges}
+                                </div>
+                                <div class="mb-3">
+                                    ${amenityBadges}
+                                </div>
+                                <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="text-success fw-semibold small">${v.availableCourtsCount || 1} sân hoạt động</div>
+                                        <div class="text-danger fw-bold">Từ ${priceFormatted} <small class="text-muted">/ ca</small></div>
+                                    </div>
+                                    <a href="/khach-hang/dat-san?venueId=${v.id}${currentSportId ? '&sportId=' + currentSportId : ''}" class="btn btn-success btn-sm rounded-2 fw-semibold px-3 py-2">
+                                        Đặt sân <i class="bi bi-chevron-right ms-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                cardHtml = `
+                    <div class="col-12 mb-3">
+                        <div class="venue-list-card">
+                            <div class="venue-list-thumb" style="background-image: url('${imgUrl}');">
+                                <span class="venue-badge-hours">${openTimeStr} - ${closeTimeStr}</span>
+                                <span class="venue-badge-distance"><i class="bi bi-geo-alt-fill me-1"></i>${distanceText}</span>
+                            </div>
+                            <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
+                                <div class="mb-2">
+                                    <h6 class="fw-bold text-dark mb-1 fs-5">${v.name}</h6>
+                                    <p class="text-muted small mb-0">
+                                        <i class="bi bi-geo-alt-fill text-danger me-1"></i> ${v.address}
+                                    </p>
+                                </div>
+                                <div class="my-2">
+                                    ${courtBadges}
+                                </div>
+                                <div class="mb-3">
+                                    ${amenityBadges}
+                                </div>
+                                <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="text-success fw-semibold me-3">${v.availableCourtsCount || 1} sân khả dụng</span>
+                                        <span class="text-danger fw-bold fs-6">Từ ${priceFormatted} <small class="text-muted">/ ca</small></span>
+                                    </div>
+                                    <a href="/khach-hang/dat-san?venueId=${v.id}${currentSportId ? '&sportId=' + currentSportId : ''}" class="btn btn-success btn-sm rounded-2 fw-semibold px-4 py-2">
+                                        Đặt sân <i class="bi bi-chevron-right ms-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.append(cardHtml);
+        });
+
+        renderPaginationButtons(totalPages);
+        paginationWrapper.show();
+    }
+
+    function renderPaginationButtons(totalPages) {
+        const list = $('#paginationList');
+        const nav = $('#paginationNav');
+        list.empty();
+
+        if (totalPages <= 1) {
+            nav.hide();
+            return;
+        }
+
+        nav.show();
+
+        // Prev button
+        const prevDisabled = currentPage === 1 ? 'disabled' : '';
+        const prevClick = currentPage === 1 ? '' : `onclick="goToPage(${currentPage - 1})"`;
+        list.append(`
+            <li class="page-item ${prevDisabled}">
+                <a class="page-link" href="javascript:void(0)" ${prevClick} aria-label="Previous">
+                    <i class="bi bi-chevron-left mr-1"></i> Trước
+                </a>
+            </li>
+        `);
+
+        // Page numbers
+        for (let i = 1; i <= totalPages; i++) {
+            if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                const activeClass = i === currentPage ? 'active' : '';
+                list.append(`
+                    <li class="page-item ${activeClass}">
+                        <a class="page-link" href="javascript:void(0)" onclick="goToPage(${i})">${i}</a>
+                    </li>
+                `);
+            } else if (i === currentPage - 2 || i === currentPage + 2) {
+                list.append(`<li class="page-item disabled"><span class="page-link">...</span></li>`);
+            }
+        }
+
+        // Next button
+        const nextDisabled = currentPage === totalPages ? 'disabled' : '';
+        const nextClick = currentPage === totalPages ? '' : `onclick="goToPage(${currentPage + 1})"`;
+        list.append(`
+            <li class="page-item ${nextDisabled}">
+                <a class="page-link" href="javascript:void(0)" ${nextClick} aria-label="Next">
+                    Sau <i class="bi bi-chevron-right ml-1"></i>
+                </a>
+            </li>
+        `);
+    }
+
+    function goToPage(pageNum) {
+        currentPage = pageNum;
+        renderVenuesWithPagination();
+        $('html, body').animate({
+            scrollTop: $('#venuesListingContainer').offset().top - 120
+        }, 300);
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biên lai thanh toán tiền cọc đặt sân - LockPitch</title>
+</head>
+<body style="margin: 0; padding: 25px 10px; background-color: #f1f3f5; font-family: Arial, Helvetica, sans-serif; color: #1f2937; line-height: 1.4;">
+
+    <!-- Wrapper Table -->
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
+        <tr>
+            <td align="center">
+                <!-- White Paper Container (style biên lai như ảnh mẫu) -->
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 680px; background-color: #ffffff; padding: 35px 35px 40px 35px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04); border: 1px solid #d1d5db;">
+                    <tr>
+                        <td>
+                            
+                            <!-- Header: Logo Brand -->
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                <tr>
+                                    <td align="left" style="padding-bottom: 12px;">
+                                        <div style="font-size: 26px; font-weight: 800; color: #15803d; letter-spacing: -0.5px; font-family: 'Segoe UI', Arial, sans-serif;">
+                                            Lock<span style="color: #22c55e;">Pitch</span>
+                                        </div>
+                                        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #6b7280; margin-top: 2px;">
+                                            Hệ thống đặt sân thể thao trực tuyến
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Green Horizontal Line Divider -->
+                            <div style="border-top: 2px solid #2e7d32; margin-bottom: 22px;"></div>
+
+                            <!-- Title -->
+                            <div style="text-align: center; margin-bottom: 25px;">
+                                <div style="font-size: 20px; font-weight: 700; color: #111827; margin-bottom: 4px;">
+                                    Biên lai thanh toán tiền cọc đặt sân
+                                </div>
+                                <div style="font-size: 13px; color: #4b5563;">
+                                    (Booking Deposit Receipt)
+                                </div>
+                            </div>
+
+                            <!-- Main Table (Bordered Grid dạng bảng biên lai 2 cột) -->
+                            <table border="1" cellpadding="0" cellspacing="0" width="100%" style="border-collapse: collapse; border: 1px solid #b0b0b0; font-size: 13px; width: 100%;">
+                                
+                                <!-- Ngày, giờ giao dịch -->
+                                <tr>
+                                    <td width="32%" style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; background-color: #ffffff;">
+                                        <div style="font-weight: 600; color: #111827;">Thời gian giao dịch</div>
+                                        <div style="font-size: 11.5px; font-style: italic; color: #4b5563;">Transaction Time</div>
+                                    </td>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; color: #111827;">
+                                        <span th:text="${hoaDon.ngayTaoFormatted}">19/11/2026 04:01</span>
+                                    </td>
+                                </tr>
+
+                                <!-- Số lệnh giao dịch (Mã hóa đơn) -->
+                                <tr>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; background-color: #ffffff;">
+                                        <div style="font-weight: 600; color: #111827;">Mã hóa đơn</div>
+                                        <div style="font-size: 11.5px; font-style: italic; color: #4b5563;">Invoice / Order Number</div>
+                                    </td>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; color: #111827;">
+                                        <strong th:text="${hoaDon.maHoaDon != null ? hoaDon.maHoaDon : ('HD' + hoaDon.id)}">HDCWVCLKX3</strong>
+                                    </td>
+                                </tr>
+
+                                <!-- Khách hàng -->
+                                <tr>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; background-color: #ffffff;">
+                                        <div style="font-weight: 600; color: #111827;">Khách hàng</div>
+                                        <div style="font-size: 11.5px; font-style: italic; color: #4b5563;">Customer Name</div>
+                                    </td>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; color: #111827;">
+                                        <strong th:text="${hoaDon.hoVaTenKhachHang != null ? hoaDon.hoVaTenKhachHang : '---'}">Hiếu Hoàng</strong>
+                                    </td>
+                                </tr>
+
+                                <!-- Số điện thoại -->
+                                <tr>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; background-color: #ffffff;">
+                                        <div style="font-weight: 600; color: #111827;">Số điện thoại</div>
+                                        <div style="font-size: 11.5px; font-style: italic; color: #4b5563;">Phone Number</div>
+                                    </td>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; color: #111827;">
+                                        <span th:text="${hoaDon.soDienThoaiKhachHang != null ? hoaDon.soDienThoaiKhachHang : '---'}">0977222334</span>
+                                    </td>
+                                </tr>
+
+                                <!-- Email nhận vé -->
+                                <tr>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; background-color: #ffffff;">
+                                        <div style="font-weight: 600; color: #111827;">Email nhận biên lai</div>
+                                        <div style="font-size: 11.5px; font-style: italic; color: #4b5563;">Email Address</div>
+                                    </td>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; color: #111827;">
+                                        <span th:text="${hoaDon.emailKhachHang != null ? hoaDon.emailKhachHang : '---'}">hoangxuanhieu0301@gmail.com</span>
+                                    </td>
+                                </tr>
+
+                                <!-- Phương thức thanh toán -->
+                                <tr>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; background-color: #ffffff;">
+                                        <div style="font-weight: 600; color: #111827;">Phương thức thanh toán</div>
+                                        <div style="font-size: 11.5px; font-style: italic; color: #4b5563;">Payment Method</div>
+                                    </td>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; color: #111827;">
+                                        Thanh toán trực tuyến VNPay
+                                    </td>
+                                </tr>
+
+                                <!-- Chi tiết ca sân & lịch thi đấu (Bảng danh sách ca sân) -->
+                                <tr>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: top; background-color: #ffffff;">
+                                        <div style="font-weight: 600; color: #111827;">Chi tiết đặt sân</div>
+                                        <div style="font-size: 11.5px; font-style: italic; color: #4b5563;">Booking Details</div>
+                                    </td>
+                                    <td style="border: 1px solid #b0b0b0; padding: 6px; vertical-align: middle;">
+                                        <table border="1" cellpadding="5" cellspacing="0" width="100%" style="border-collapse: collapse; border: 1px solid #d1d5db; font-size: 12px; width: 100%;">
+                                            <thead>
+                                                <tr style="background-color: #f9fafb; color: #374151; font-weight: 600;">
+                                                    <th style="padding: 6px 4px; text-align: center; width: 28px; border: 1px solid #d1d5db;">STT</th>
+                                                    <th style="padding: 6px 8px; text-align: left; border: 1px solid #d1d5db; min-width: 140px;">Sân bóng</th>
+                                                    <th style="padding: 6px 6px; text-align: center; white-space: nowrap; border: 1px solid #d1d5db;">Ngày đá</th>
+                                                    <th style="padding: 6px 6px; text-align: center; white-space: nowrap; border: 1px solid #d1d5db;">Khung giờ</th>
+                                                    <th style="padding: 6px 8px; text-align: right; white-space: nowrap; border: 1px solid #d1d5db;">Giá thuê</th>
+                                                    <th style="padding: 6px 8px; text-align: right; white-space: nowrap; border: 1px solid #d1d5db;">Tiền cọc</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr th:each="chiTiet, stat : ${chiTietHoaDon}">
+                                                    <td style="padding: 6px 4px; text-align: center; color: #4b5563; border: 1px solid #d1d5db;" th:text="${stat.index + 1}">1</td>
+                                                    <td style="padding: 6px 8px; font-weight: 600; color: #111827; border: 1px solid #d1d5db; min-width: 140px;">
+                                                        <span th:text="${chiTiet.tenSanBong != null ? chiTiet.tenSanBong : 'Sân bóng'}">Sân Bóng Đá Cầu Giấy 1</span>
+                                                    </td>
+                                                    <td style="padding: 6px 6px; text-align: center; color: #374151; white-space: nowrap; border: 1px solid #d1d5db;" th:text="${chiTiet.ngayDenSanFormatted}">19/11/2026</td>
+                                                    <td style="padding: 6px 6px; text-align: center; color: #111827; font-weight: 500; white-space: nowrap; border: 1px solid #d1d5db;" th:text="${chiTiet.gioDaSan}">07:00 - 08:00</td>
+                                                    <td style="padding: 6px 8px; text-align: right; color: #374151; white-space: nowrap; border: 1px solid #d1d5db;" th:text="${#numbers.formatDecimal(chiTiet.tongTien != null ? chiTiet.tongTien : 0, 0, 'COMMA', 0, 'POINT')} + ' VND'">330,000 VND</td>
+                                                    <td style="padding: 6px 8px; text-align: right; font-weight: 600; color: #15803d; white-space: nowrap; border: 1px solid #d1d5db;" th:text="${#numbers.formatDecimal(chiTiet.tienCocHdct != null ? chiTiet.tienCocHdct : 0, 0, 'COMMA', 0, 'POINT')} + ' VND'">165,000 VND</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+
+                                <!-- Tổng tiền thuê sân -->
+                                <tr>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; background-color: #ffffff;">
+                                        <div style="font-weight: 600; color: #111827;">Tổng tiền thuê sân</div>
+                                        <div style="font-size: 11.5px; font-style: italic; color: #4b5563;">Total Rental Fee</div>
+                                    </td>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; color: #111827;">
+                                        <strong th:text="${#numbers.formatDecimal(hoaDon.tongTienSan != null ? hoaDon.tongTienSan : (hoaDon.tongTien != null ? hoaDon.tongTien : 0), 0, 'COMMA', 0, 'POINT')} + ' VND'">330,000 VND</strong>
+                                    </td>
+                                </tr>
+
+                                <!-- Tiền cọc đã thanh toán -->
+                                <tr>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; background-color: #ffffff;">
+                                        <div style="font-weight: 600; color: #111827;">Tiền cọc đã thanh toán (VNPay)</div>
+                                        <div style="font-size: 11.5px; font-style: italic; color: #4b5563;">Deposit Paid via VNPay</div>
+                                    </td>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; color: #15803d;">
+                                        <strong style="font-size: 14.5px;" th:text="${#numbers.formatDecimal(hoaDon.tienCoc != null ? hoaDon.tienCoc : 0, 0, 'COMMA', 0, 'POINT')} + ' VND'">165,000 VND</strong>
+                                    </td>
+                                </tr>
+
+                                <!-- Số tiền còn lại tại sân -->
+                                <tr>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; background-color: #ffffff;">
+                                        <div style="font-weight: 600; color: #111827;">Số tiền còn lại thanh toán tại sân</div>
+                                        <div style="font-size: 11.5px; font-style: italic; color: #4b5563;">Remaining Balance at Venue</div>
+                                    </td>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; color: #b91c1c;">
+                                        <strong style="font-size: 14.5px;" th:text="${#numbers.formatDecimal((hoaDon.tongTienSan != null ? hoaDon.tongTienSan : (hoaDon.tongTien != null ? hoaDon.tongTien : 0)) - (hoaDon.tienCoc != null ? hoaDon.tienCoc : 0), 0, 'COMMA', 0, 'POINT')} + ' VND'">165,000 VND</strong>
+                                    </td>
+                                </tr>
+
+                                <!-- Trạng thái giao dịch -->
+                                <tr>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; background-color: #ffffff;">
+                                        <div style="font-weight: 600; color: #111827;">Trạng thái đặt sân</div>
+                                        <div style="font-size: 11.5px; font-style: italic; color: #4b5563;">Reservation Status</div>
+                                    </td>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; color: #15803d;">
+                                        <strong>Đã thanh toán tiền cọc thành công (Chờ nhận sân)</strong>
+                                    </td>
+                                </tr>
+
+                                <!-- Nội dung chuyển tiền -->
+                                <tr>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; background-color: #ffffff;">
+                                        <div style="font-weight: 600; color: #111827;">Nội dung thanh toán</div>
+                                        <div style="font-size: 11.5px; font-style: italic; color: #4b5563;">Payment Details</div>
+                                    </td>
+                                    <td style="border: 1px solid #b0b0b0; padding: 9px 12px; vertical-align: middle; color: #111827;">
+                                        Thanh toán tiền cọc đặt sân qua VNPay - Mã hóa đơn: <strong th:text="${hoaDon.maHoaDon != null ? hoaDon.maHoaDon : ('HD' + hoaDon.id)}">HDCWVCLKX3</strong>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Thank you message -->
+                            <div style="text-align: center; margin-top: 25px; margin-bottom: 22px;">
+                                <div style="font-size: 13.5px; font-weight: 600; color: #111827;">
+                                    Cám ơn Quý khách đã sử dụng dịch vụ của LockPitch!
+                                </div>
+                                <div style="font-size: 12px; font-style: italic; color: #4b5563; margin-top: 2px;">
+                                    Thank you for choosing LockPitch!
+                                </div>
+                            </div>
+
+                            <!-- Receipt Notes -->
+                            <div style="font-size: 12px; line-height: 1.55; color: #374151; margin-bottom: 18px;">
+                                <p style="margin: 0 0 10px 0; text-align: justify;">
+                                    <em>Lưu ý:</em> Biên lai này là chứng từ điện tử xác nhận quý khách đã hoàn tất thanh toán tiền cọc qua cổng trực tuyến VNPay và giữ chỗ hợp lệ trên hệ thống LockPitch.<br>
+                                    <span style="font-style: italic; color: #6b7280;">This receipt serves as an electronic confirmation of your deposit payment and valid reservation on LockPitch.</span>
+                                </p>
+
+                                <p style="margin: 0 0 6px 0; font-weight: 600; color: #111827;">
+                                    Hướng dẫn khi đến nhận sân thi đấu:
+                                </p>
+                                <div style="margin: 0 0 4px 0; padding-left: 8px;">- Bước 1: Quý khách vui lòng đến trước giờ thi đấu từ 10 - 15 phút.</div>
+                                <div style="margin: 0 0 4px 0; padding-left: 8px;">- Bước 2: Xuất trình <strong>Mã hóa đơn</strong> hoặc <strong>Số điện thoại</strong> tại quầy lễ tân để làm thủ tục nhận sân.</div>
+                                <div style="margin: 0 0 8px 0; padding-left: 8px;">- Bước 3: Thanh toán số tiền còn lại tại quầy (bằng tiền mặt hoặc chuyển khoản) và nhận sân thi đấu.</div>
+                                <div style="font-style: italic; color: #6b7280; margin-bottom: 12px;">
+                                    To ensure safety and timely arrangement, please arrive 10-15 minutes prior to match time and present your Order Number or Phone Number at the reception desk.
+                                </div>
+                            </div>
+
+                            <!-- Footer Support Hotline -->
+                            <div style="border-top: 1px dashed #cbd5e1; padding-top: 14px; text-align: center; font-size: 11.5px; color: #6b7280;">
+                                Cần hỗ trợ, vui lòng liên hệ Hotline: <strong style="color: #111827;">1900 6868</strong> | Email: <strong style="color: #111827;">support@lockpitch.vn</strong> (08:00 - 22:00 hàng ngày).
+                            </div>
+
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

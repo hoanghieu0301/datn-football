@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:insert="~{fragment/head :: head}"></head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<body class="vertical light">
+<div class="wrapper">
+    <div th:insert="~{fragment/navbar :: navbar}"></div>
+    <div th:insert="~{fragment/sidebar :: sidebar}"></div>
+    <main role="main" class="main-content">
+        <div class="container-fluid">
+            <!-- Modern Analytics Header -->
+            <div class="analytics-header mb-4 p-4 bg-white border rounded-3 shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-md-center" style="border-radius: 12px !important; border-color: #e2e8f0 !important;">
+                <div class="mb-3 mb-md-0">
+                    <h2 class="h3 font-weight-bold text-dark mb-1" style="letter-spacing: -0.5px;">Quản lý khung giờ & ca đá</h2>
+                    <p class="text-muted mb-0" style="font-size: 0.95rem;">Cấu hình các ca thi đấu, khung giờ bắt đầu - kết thúc và bảng giá từng ca.</p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm border-0" style="border-radius: 12px; border: 1px solid #e2e8f0 !important;">
+                        <div class="card-header bg-white py-3 px-4 border-bottom">
+                            <h5 class="mb-0 font-weight-bold text-dark"><i class="fe fe-plus-circle text-success mr-2"></i>Thêm ca thi đấu mới</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <form id="formAddCa" th:action="@{/ca/add}" th:object="${ca}" th:method="POST" onsubmit="return validateCaForm(this)">
+                                <div class="form-group mb-3">
+                                    <label class="font-weight-semibold text-dark small mb-1" for="tenCa">Tên ca: <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="tenCa" th:field="*{tenCa}" placeholder="Nhập tên ca (VD: Ca 1, Ca tối)" style="border-radius: 8px;">
+                                </div>
+                                <div class="form-group mb-3">
+                                    <label class="font-weight-semibold text-dark small mb-1" for="inputEmail3ab">Giá ca: <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control border-right-0" id="inputEmail3ab" th:field="*{giaCa}" placeholder="Giá ca thi đấu" style="border-radius: 8px 0 0 8px;">
+                                        <div class="input-group-append">
+                                            <span class="input-group-text bg-light font-weight-bold text-muted" style="border-radius: 0 8px 8px 0;">VNĐ</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group mb-3">
+                                    <label class="font-weight-semibold text-dark small mb-1" for="inputEmail3s">Thời gian bắt đầu: <span class="text-danger">*</span></label>
+                                    <input type="datetime-local" class="form-control" id="inputEmail3s" th:field="*{thoiGianBatDau}" style="border-radius: 8px;">
+                                </div>
+                                <div class="form-group mb-3">
+                                    <label class="font-weight-semibold text-dark small mb-1" for="inputEmail3">Thời gian kết thúc: <span class="text-danger">*</span></label>
+                                    <input type="datetime-local" class="form-control" id="inputEmail3" th:field="*{thoiGianKetThuc}" style="border-radius: 8px;">
+                                </div>
+
+                                <div class="mt-4 pt-3 border-top">
+                                    <button type="submit" class="btn btn-success font-weight-bold w-100 py-2 shadow-sm" style="border-radius: 8px; background-color: #16a34a; border-color: #16a34a;">
+                                        <i class="fe fe-check mr-1"></i> Thêm ca thi đấu
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="card shadow-sm border-0" style="border-radius: 12px; border: 1px solid #e2e8f0 !important; overflow: hidden;">
+                        <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 font-weight-bold text-dark"><i class="fe fe-list text-success mr-2"></i>Danh sách ca thi đấu</h5>
+                            <form action="/listCa" method="get" class="form-inline d-flex" style="gap: 8px;">
+                                <input type="text" name="keyWords" class="form-control form-control-sm" placeholder="Tìm theo tên ca..." style="border-radius: 6px;">
+                                <button type="submit" class="btn btn-sm btn-outline-success font-weight-bold" style="border-radius: 6px;">
+                                    <i class="fe fe-search"></i>
+                                </button>
+                            </form>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0" style="font-size: 0.92rem;">
+                                <thead>
+                                <tr>
+                                    <th class="gray-white-background">
+                                        <a th:href="@{/listCa(pageNum=${currentPage}, sortField='tenCa', sortDirection=${sortDirection == 'asc' ? 'desc' : 'asc'})}">STT</a>
+                                    </th>
+                                    <th class="gray-white-background">
+                                        <a th:href="@{/listCa(pageNum=${currentPage}, sortField='tenCa', sortDirection=${sortDirection == 'asc' ? 'desc' : 'asc'})}">Tên Ca</a>
+                                    </th>
+                                    <th class="gray-white-background">
+                                        <a th:href="@{/listCa(pageNum=${currentPage}, sortField='giaCa', sortDirection=${sortDirection == 'asc' ? 'desc' : 'asc'})}">Giá ca</a>
+                                    </th>
+                                    <th class="gray-white-background">
+                                        <a th:href="@{/listCa(pageNum=${currentPage}, sortField='thoiGianBatDau', sortDirection=${sortDirection == 'asc' ? 'desc' : 'asc'})}">Bắt đầu</a>
+                                    </th>
+                                    <th class="gray-white-background">
+                                        <a th:href="@{/listCa(pageNum=${currentPage}, sortField='thoiGianKetThuc', sortDirection=${sortDirection == 'asc' ? 'desc' : 'asc'})}">Kết thúc</a>
+                                    </th>
+
+                                    <th class="gray-white-background">
+                                        <a th:href="@{/listCa(pageNum=${currentPage}, sortField='trangThai', sortDirection=${sortDirection == 'asc' ? 'desc' : 'asc'})}">Trạng Thái</a>
+                                    </th>
+
+                                    <th class="gray-white-background">Hành động</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="a, b : ${caDTOList}">
+                                    <td th:text="${b.count}"></td>
+                                    <td th:text="${a.tenCa}"></td>
+                                    <td>
+                                        <span th:if="${#temporals.format(a.thoiGianBatDau, 'HH:mm') >= '08:00' and #temporals.format(a.thoiGianKetThuc, 'HH:mm') <= '18:00'}" th:text="${a.giaCa * 1.5}"></span>
+                                        <span th:unless="${#temporals.format(a.thoiGianBatDau, 'HH:mm') >= '08:00' and #temporals.format(a.thoiGianKetThuc, 'HH:mm') <= '18:00'}" th:text="${a.giaCa}"></span>
+                                    </td>
+                                    <td th:text="${#temporals.format(a.thoiGianBatDau, 'HH:mm')}"></td>
+                                    <td th:text="${#temporals.format(a.thoiGianKetThuc, 'HH:mm')}"></td>
+                                    <td th:text="${a.trangThai}"></td>
+                                    <td>
+                                        <button type="button" class="btn btn-success edit-btn" data-toggle="modal" data-target="#editModal" th:attr="data-id=${a.id}">Edit</button>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="pagination">
+                                <ul class="pagination">
+                                    <!-- Nút Previous -->
+                                    <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                                        <a class="page-link"
+                                           th:href="@{/listCa(pageNum=${currentPage - 1}, sortField=${sortField}, sortDirection=${sortDirection})}">&laquo;</a>
+                                    </li>
+
+                                    <!-- Danh sách các trang -->
+                                    <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}"
+                                        th:classappend="${i == currentPage} ? 'active'">
+                                        <a class="page-link"
+                                           th:href="@{/listCa(pageNum=${i}, sortField=${sortField}, sortDirection=${sortDirection})}"
+                                           th:text="${i}"></a>
+                                    </li>
+
+                                    <!-- Nút Next -->
+                                    <li class="page-item"
+                                        th:classappend="${currentPage == totalPages} ? 'disabled'">
+                                        <a class="page-link"
+                                           th:href="@{/listCa(pageNum=${currentPage + 1}, sortField=${sortField}, sortDirection=${sortDirection})}">&raquo;</a>
+                                    </li>
+                                </ul>
+                            </div>
+
+
+
+
+                            <!-- Modal  -->
+                            <!-- Modal Edit -->
+                            <div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
+                                <div class="modal-dialog" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="editModalLabel">Chỉnh sửa ca</h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <form id="formEditCa" th:action="@{/ca/update}" th:object="${ca}" th:method="post" onsubmit="return validateCaForm(this)">
+                                                <input type="hidden" th:field="*{id}" id="editId">
+                                                <div class="form-row">
+                                                    <div class="form-group col-md-6">
+                                                        <label for="editTenCa">Tên ca</label>
+                                                        <input type="text" class="form-control" id="editTenCa" th:field="*{tenCa}" placeholder="Tên CA">
+                                                    </div>
+                                                </div>
+                                                <div class="form-row">
+                                                    <div class="form-group col-md-6">
+                                                        <label for="editGiaCa">Giá ca</label>
+                                                        <input type="text" class="form-control" id="editGiaCa" th:field="*{giaCa}" placeholder="Giá ca">
+                                                    </div>
+                                                </div>
+                                                <div class="form-row">
+                                                    <div class="form-group col-md-6">
+                                                        <label for="editThoiGianBatDau">Thời gian bắt đầu</label>
+                                                        <input type="datetime-local" class="form-control" id="editThoiGianBatDau" th:field="*{thoiGianBatDau}" placeholder="Thời gian bắt đầu">
+                                                    </div>
+                                                </div>
+                                                <div class="form-row">
+                                                    <div class="form-group col-md-6">
+                                                        <label for="editThoiGianKetThuc">Thời gian kết thúc</label>
+                                                        <input type="datetime-local" class="form-control" id="editThoiGianKetThuc" th:field="*{thoiGianKetThuc}" placeholder="Thời gian kết thúc">
+                                                    </div>
+                                                </div>
+                                                <div class="form-row">
+                                                    <div class="form-group col-md-6">
+                                                        <label for="editTrangThaiCa">Trạng thái</label>
+                                                        <select id="editTrangThaiCa" class="form-control" th:field="*{trangThai}">
+                                                            <option th:each="a : ${listTT}" th:value="${a}" th:text="${a}"></option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn mb-2 btn-secondary" data-dismiss="modal">Close</button>
+                                                    <button type="submit" class="btn mb-2 btn-primary">Update</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:include="fragment/modal :: modal"></div>
+    </main>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script th:inline="javascript">
+    function validateCaForm(form) {
+        const $form = $(form);
+        const isEdit = form.id === 'formEditCa';
+        const tenCa = isEdit ? $('#editTenCa').val() : $('#tenCa').val();
+        const giaCaVal = isEdit ? $('#editGiaCa').val() : $('#inputEmail3ab').val();
+        const batDau = isEdit ? $('#editThoiGianBatDau').val() : $('#inputEmail3s').val();
+        const ketThuc = isEdit ? $('#editThoiGianKetThuc').val() : $('#inputEmail3').val();
+
+        const cleanTenCa = tenCa ? tenCa.trim() : '';
+        if (!cleanTenCa) {
+            Swal.fire('Cảnh báo', 'Vui lòng nhập tên ca thi đấu!', 'warning');
+            return false;
+        }
+        if (cleanTenCa.length < 2 || cleanTenCa.length > 50) {
+            Swal.fire('Cảnh báo', 'Tên ca thi đấu phải từ 2 đến 50 ký tự!', 'warning');
+            return false;
+        }
+
+        const gia = parseFloat(giaCaVal);
+        if (!giaCaVal || isNaN(gia) || gia < 10000) {
+            Swal.fire('Cảnh báo', 'Giá ca thi đấu tối thiểu phải từ 10.000 VNĐ trở lên!', 'warning');
+            return false;
+        }
+        if (gia > 10000000) {
+            Swal.fire('Cảnh báo', 'Giá ca thi đấu không được vượt quá 10.000.000 VNĐ!', 'warning');
+            return false;
+        }
+
+        if (!batDau) {
+            Swal.fire('Cảnh báo', 'Vui lòng chọn thời gian bắt đầu ca!', 'warning');
+            return false;
+        }
+        if (!ketThuc) {
+            Swal.fire('Cảnh báo', 'Vui lòng chọn thời gian kết thúc ca!', 'warning');
+            return false;
+        }
+
+        const dateStart = new Date(batDau);
+        const dateEnd = new Date(ketThuc);
+        const startMins = dateStart.getHours() * 60 + dateStart.getMinutes();
+        const endMins = dateEnd.getHours() * 60 + dateEnd.getMinutes();
+
+        if (endMins <= startMins) {
+            Swal.fire('Cảnh báo', 'Thời gian kết thúc ca phải sau thời gian bắt đầu!', 'warning');
+            return false;
+        }
+        if (endMins - startMins < 30) {
+            Swal.fire('Cảnh báo', 'Thời lượng ca thi đấu tối thiểu là 30 phút!', 'warning');
+            return false;
+        }
+
+        return true;
+    }
+
+    $(document).ready(function () {
+        /*<![CDATA[*/
+        const serverError = /*[[${errorMessage}]]*/ null;
+        const serverSuccess = /*[[${successMessage}]]*/ null;
+        if (serverError) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Lỗi',
+                text: serverError
+            });
+        }
+        if (serverSuccess) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Thành công',
+                text: serverSuccess,
+                timer: 1800,
+                showConfirmButton: false
+            });
+        }
+        /*]]>*/
+
+        $('.edit-btn').on('click', function () {
+            var id = $(this).data('id');
+            $.ajax({
+                url: '/ca/edit/' + id,
+                method: 'GET',
+                success: function (data) {
+                    $('#editId').val(data.id);
+                    $('#editTenCa').val(data.tenCa);
+                    $('#editGiaCa').val(data.giaCa);
+                    $('#editThoiGianBatDau').val(data.thoiGianBatDau);
+                    $('#editThoiGianKetThuc').val(data.thoiGianKetThuc);
+                    $('#editTrangThaiCa').val(data.trangThai);
+                }
+            });
+        });
+    });
+</script>
+</body>
+<div th:insert="~{fragment/script :: script}"></div>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{fragment/head :: head}"></head>
+
+<head>
+    <title>LockPitch - Quản lý phiếu giảm giá</title>
+    <style>
+        :root {
+            --lp-primary: #16a34a;
+            --lp-primary-hover: #15803d;
+            --lp-primary-light: #f0fdf4;
+            --lp-primary-border: #bbf7d0;
+            --lp-dark: #0f172a;
+            --lp-gray-600: #475569;
+            --lp-gray-500: #64748b;
+            --lp-gray-200: #e2e8f0;
+            --lp-gray-100: #f1f5f9;
+            --lp-gray-50: #f8fafc;
+            --lp-card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+            --lp-radius: 12px;
+        }
+
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .analytics-header {
+            background: #ffffff;
+            border: 1px solid var(--lp-gray-200);
+            border-radius: var(--lp-radius);
+            padding: 22px 26px;
+            margin-bottom: 22px;
+            box-shadow: var(--lp-card-shadow);
+        }
+
+        .analytics-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--lp-dark);
+            margin-bottom: 4px;
+        }
+
+        .analytics-subtitle {
+            font-size: 0.92rem;
+            color: var(--lp-gray-500);
+            margin-bottom: 0;
+        }
+
+        .filter-panel {
+            background: #ffffff;
+            border: 1px solid var(--lp-gray-200);
+            border-radius: var(--lp-radius);
+            padding: 20px 24px;
+            margin-bottom: 22px;
+            box-shadow: var(--lp-card-shadow);
+        }
+
+        .table-panel {
+            background: #ffffff;
+            border: 1px solid var(--lp-gray-200);
+            border-radius: var(--lp-radius);
+            box-shadow: var(--lp-card-shadow);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .table-custom {
+            width: 100%;
+            margin-bottom: 0;
+        }
+
+        .table-custom th {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--lp-gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-top: none;
+            border-bottom: 1px solid var(--lp-gray-200);
+            padding: 14px 16px;
+            background-color: #f8fafc;
+            vertical-align: middle;
+        }
+
+        .table-custom td {
+            font-size: 0.9rem;
+            padding: 14px 16px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--lp-gray-100);
+        }
+
+        .badge-ca {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+
+        .cursor-pointer {
+            cursor: pointer;
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(2px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-overlay .spinner-border {
+            width: 2.8rem;
+            height: 2.8rem;
+            color: var(--lp-primary);
+        }
+
+        .loading-hidden {
+            display: none !important;
+        }
+
+        .loading-text {
+            margin-top: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--lp-gray-600);
+        }
+    </style>
+</head>
+
+<body class="vertical light">
+    <div class="wrapper">
+        <div th:insert="~{fragment/navbar :: navbar}"></div>
+        <div th:insert="~{fragment/sidebar :: sidebar}"></div>
+
+        <main class="main-content" role="main">
+            <div class="container-fluid">
+                <!-- Header chuẩn hệ thống -->
+                <div class="analytics-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h1 class="analytics-title">Quản lý phiếu giảm giá</h1>
+                        <p class="analytics-subtitle">Thiết lập và quản lý danh sách phiếu giảm giá, voucher khuyến mại
+                            cho khách hàng.</p>
+                    </div>
+                    <div>
+                        <button id="btnThemPhieuGiamGia" class="btn btn-success font-weight-bold shadow-sm"
+                            onclick="showAddForm(this)"
+                            style="border-radius: 8px; background-color: #16a34a; border-color: #16a34a;">
+                            <i class="fe fe-plus mr-1"></i> Thêm phiếu giảm giá
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading Overlay -->
+                <div class="loading-overlay loading-hidden" id="loadingOverlay">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">Đang tải...</span>
+                    </div>
+                    <div class="loading-text">Đang tải dữ liệu...</div>
+                </div>
+
+                <!-- Khối chứa Toolbar tìm kiếm và Bộ lọc (hoặc Form Thêm / Sửa) -->
+                <div class="filter-panel" id="tableCardBody1">
+                    <!-- Được renderFilterToolbar tạo tự động -->
+                </div>
+
+                <!-- Khối chứa Bảng danh sách phiếu giảm giá -->
+                <div class="table-panel" id="tableCardBody">
+                    <div class="table-responsive">
+                        <table class="table table-custom table-hover text-center" id="dataTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">#</th>
+                                    <th>Mã voucher</th>
+                                    <th>Tên voucher</th>
+                                    <th>Đối tượng</th>
+                                    <th>Mức giảm</th>
+                                    <th>Số lượng</th>
+                                    <th>Thời gian áp dụng</th>
+                                    <th>Trạng thái</th>
+                                    <th style="width: 140px;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <!-- Dữ liệu được nạp bởi pgg.js -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Phân trang -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center p-3 border-top bg-light">
+                        <span class="text-muted small" id="pggRecordInfo">Danh sách phiếu giảm giá hiện có</span>
+                        <nav aria-label="Table Paging" class="mb-0">
+                            <ul class="pagination pagination-sm justify-content-end mb-0" id="pagination">
+                                <!-- Các nút phân trang do JS sinh ra -->
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div th:include="fragment/modal :: modal"></div>
+    </div>
+
+    <div th:replace="~{fragment/script :: script}"></div>
+    <script th:src="@{/js/pgg.js(v='20261123_0200')}"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.6/xlsx.full.min.js"></script>
+
+    <script>
+        function exportToExcel() {
+            try {
+                var wb = XLSX.utils.book_new();
+                var table = document.getElementById('dataTable').cloneNode(true);
+                var headerRow = table.querySelector('thead tr');
+                var actionHeaderIndex = Array.from(headerRow.children).findIndex(th => th.textContent.includes('Thao tác') || th.textContent.includes('Hành động'));
+
+                if (actionHeaderIndex > -1) {
+                    Array.from(table.querySelectorAll('tbody tr')).forEach(row => {
+                        if (row.children.length > actionHeaderIndex) {
+                            row.deleteCell(actionHeaderIndex);
+                        }
+                    });
+                    headerRow.deleteCell(actionHeaderIndex);
+                }
+
+                var ws = XLSX.utils.table_to_sheet(table);
+                XLSX.utils.book_append_sheet(wb, ws, "Phiếu giảm giá");
+                XLSX.writeFile(wb, 'phieu_giam_gia.xlsx');
+            } catch (error) {
+                console.error("Có lỗi xảy ra khi xuất dữ liệu:", error);
+            }
+        }
+    </script>
+</body>
+
+</html>
