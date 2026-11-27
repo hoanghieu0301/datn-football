@@ -26,6 +26,7 @@ import org.example.datn_football.repository.VenueRepository;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -52,6 +53,9 @@ public class DataInitializer {
     private final NgayTrongTuanRepository ngayTrongTuanRepository;
     private final SanCaRepository sanCaRepository;
     private final ThamSoRepository thamSoRepository;
+
+    @Value("${db.generator.is-generated:false}")
+    private boolean isGenerated;
 
     @Autowired
     public DataInitializer(UserRepository userRepository,
@@ -83,12 +87,16 @@ public class DataInitializer {
     @PostConstruct
     public void init() {
         initRolesAndAdmin();
+        initDepositParam();
+        if (!isGenerated) {
+            log.info("Database generation is disabled (GENERATE_DB=false). Skipping mock data seeding.");
+            return;
+        }
         initSports();
         initVenues();
         initCourtTypesAndCourts();
         initShiftsAndWeekDays();
         initSanCaSlots();
-        initDepositParam();
     }
 
     private void initRolesAndAdmin() {
@@ -361,6 +369,10 @@ public class DataInitializer {
     }
 
     private void initSanCaSlots() {
+        if (sanCaRepository.count() > 0) {
+            log.info("SanCa slots already exist ({} records). Skipping slot generation.", sanCaRepository.count());
+            return;
+        }
         List<SanBong> allCourts = sanBongRepository.getAllJoinFetch();
         List<Ca> allCa = caRepository.getAllJoinFetch();
         List<NgayTrongTuan> allDays = ngayTrongTuanRepository.findAllActive();
