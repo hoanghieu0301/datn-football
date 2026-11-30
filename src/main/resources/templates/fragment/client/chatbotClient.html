@@ -255,7 +255,7 @@
 
   <script th:inline="none">
     (function () {
-      const STORAGE_KEY = 'lp_chatbot_history_v1';
+      const STORAGE_PREFIX = 'lp_chatbot_history_';
       const toggleBtn = document.getElementById('lp-chat-toggle');
       const chatBox = document.getElementById('lp-chat-box');
       const closeBtn = document.getElementById('lp-btn-close');
@@ -273,9 +273,41 @@
 
       const welcomeText = 'Xin chào! Tôi là **Trợ lý AI của LockPitch**. Tôi có thể giúp bạn:\n• Kiểm tra **lịch sân ca còn trống** theo ngày\n• Gợi ý **cơ sở gần bạn nhất**\n• Tư vấn giá sân, voucher khuyến mãi và cách đặt cọc VNPay.\nBạn đang muốn tìm sân nào ạ?';
 
-      function loadHistory() {
+      function getAuthToken() {
+        const match = document.cookie.match(/(?:^|;\s*)authToken=([^;]*)/);
+        return match ? decodeURIComponent(match[1]) : '';
+      }
+
+      function getStorageKey() {
+        const token = getAuthToken();
+        if (!token) return STORAGE_PREFIX + 'guest';
         try {
-          const saved = sessionStorage.getItem(STORAGE_KEY);
+          const payloadPart = token.split('.')[1];
+          if (payloadPart) {
+            const payload = JSON.parse(atob(payloadPart.replace(/-/g, '+').replace(/_/g, '/')));
+            if (payload && payload.sub) return STORAGE_PREFIX + 'user_' + payload.sub;
+          }
+        } catch (e) {}
+        return STORAGE_PREFIX + 'user_' + token.slice(-16);
+      }
+
+      function clearAllChatSessions() {
+        try {
+          for (let i = sessionStorage.length - 1; i >= 0; i--) {
+            const k = sessionStorage.key(i);
+            if (k && k.startsWith(STORAGE_PREFIX)) {
+              sessionStorage.removeItem(k);
+            }
+          }
+        } catch (e) {}
+      }
+
+      let currentKey = getStorageKey();
+
+      function loadHistory() {
+        currentKey = getStorageKey();
+        try {
+          const saved = sessionStorage.getItem(currentKey);
           history = saved ? JSON.parse(saved) : [];
         } catch (e) {
           history = [];
@@ -287,7 +319,8 @@
 
       function saveHistory() {
         try {
-          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-12)));
+          currentKey = getStorageKey();
+          sessionStorage.setItem(currentKey, JSON.stringify(history.slice(-12)));
         } catch (e) {}
       }
 
@@ -392,6 +425,9 @@
       }
 
       toggleBtn.addEventListener('click', () => {
+        if (getStorageKey() !== currentKey) {
+          loadHistory();
+        }
         chatBox.classList.toggle('open');
         if (chatBox.classList.contains('open')) {
           input.focus();
@@ -404,8 +440,14 @@
 
       clearBtn.addEventListener('click', () => {
         history = [];
-        sessionStorage.removeItem(STORAGE_KEY);
+        sessionStorage.removeItem(currentKey);
         loadHistory();
+      });
+
+      document.addEventListener('click', e => {
+        if (e.target && e.target.closest('a[href="/client/logout"]')) {
+          clearAllChatSessions();
+        }
       });
 
       gpsBtn.addEventListener('click', async () => {
