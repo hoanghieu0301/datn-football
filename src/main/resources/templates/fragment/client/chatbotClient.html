@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="chatbotClient" id="lp-chatbot-root">
+  <style>
+    #lp-chat-toggle {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9998;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 20px;
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: 0 8px 24px rgba(22, 163, 74, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #lp-chat-toggle:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(22, 163, 74, 0.45);
+    }
+    #lp-chat-box {
+      position: fixed;
+      bottom: 84px;
+      right: 24px;
+      width: 375px;
+      max-width: calc(100vw - 24px);
+      height: 530px;
+      max-height: calc(100vh - 110px);
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+      border: 1px solid #e5e7eb;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: inherit;
+    }
+    #lp-chat-box.open {
+      display: flex;
+      animation: lpSlideUp 0.22s ease-out;
+    }
+    @keyframes lpSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .lp-chat-header {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .lp-chat-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lp-chat-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .lp-chat-actions button {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-left: 4px;
+      transition: background 0.15s;
+    }
+    .lp-chat-actions button:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .lp-chat-actions button.gps-active {
+      background: #fef08a;
+      color: #166534;
+    }
+    #lp-chat-messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lp-msg {
+      max-width: 85%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+    .lp-msg.bot {
+      align-self: flex-start;
+      background: #fff;
+      color: #1f2937;
+      border: 1px solid #e5e7eb;
+      border-bottom-left-radius: 4px;
+    }
+    .lp-msg.user {
+      align-self: flex-end;
+      background: #16a34a;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .lp-msg.bot a {
+      color: #15803d;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    .lp-quick-chips {
+      padding: 8px 12px;
+      background: #fff;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lp-quick-chips::-webkit-scrollbar { display: none; }
+    .lp-chip {
+      white-space: nowrap;
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      color: #15803d;
+      border-radius: 20px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .lp-chip:hover {
+      background: #dcfce7;
+    }
+    .lp-chat-input-area {
+      padding: 10px 12px;
+      background: #fff;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    #lp-chat-input {
+      flex: 1;
+      border: 1px solid #d1d5db;
+      border-radius: 24px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    #lp-chat-input:focus {
+      border-color: #16a34a;
+    }
+    #lp-chat-send {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: #16a34a;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+    #lp-chat-send:hover:not(:disabled) { background: #15803d; }
+    #lp-chat-send:disabled { opacity: 0.6; cursor: not-allowed; }
+    .lp-typing {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      padding: 4px 2px;
+    }
+    .lp-typing span {
+      width: 6px;
+      height: 6px;
+      background: #9ca3af;
+      border-radius: 50%;
+      animation: lpBounce 1.2s infinite ease-in-out;
+    }
+    .lp-typing span:nth-child(2) { animation-delay: 0.15s; }
+    .lp-typing span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes lpBounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+
+  <button id="lp-chat-toggle" type="button" title="Trợ lý tư vấn đặt sân AI">
+    <i class="bi bi-chat-dots-fill fs-5"></i>
+    <span>Tư vấn đặt sân AI</span>
+  </button>
+
+  <div id="lp-chat-box" role="dialog" aria-label="Trợ lý AI LockPitch">
+    <div class="lp-chat-header">
+      <div class="lp-chat-title">
+        <div class="lp-chat-avatar"><i class="bi bi-robot"></i></div>
+        <div>
+          <div style="font-weight: 700; font-size: 14.5px;">Trợ lý AI LockPitch</div>
+          <div style="font-size: 11.5px; opacity: 0.9;" id="lp-gps-status">Tư vấn sân trống & đặt lịch 24/7</div>
+        </div>
+      </div>
+      <div class="lp-chat-actions">
+        <button type="button" id="lp-btn-gps" title="Chia sẻ vị trí GPS để tìm sân gần nhất">
+          <i class="bi bi-geo-alt-fill"></i>
+        </button>
+        <button type="button" id="lp-btn-clear" title="Làm mới đoạn chat">
+          <i class="bi bi-trash3"></i>
+        </button>
+        <button type="button" id="lp-btn-close" title="Thu gọn">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="lp-chat-messages"></div>
+
+    <div class="lp-quick-chips">
+      <button type="button" class="lp-chip" data-q="Tìm cơ sở sân gần tôi nhất">📍 Sân gần nhất</button>
+      <button type="button" class="lp-chip" data-q="Hôm nay còn những ca sân nào trống?">⚽ Sân trống hôm nay</button>
+      <button type="button" class="lp-chip" data-q="Ngày mai còn những sân nào trống?">📅 Sân trống ngày mai</button>
+      <button type="button" class="lp-chip" data-q="Hiện có mã giảm giá nào đang áp dụng?">🎁 Khuyến mãi</button>
+      <button type="button" class="lp-chip" data-q="Hướng dẫn cách đặt sân và đặt cọc VNPay">💳 Cách đặt cọc</button>
+    </div>
+
+    <form class="lp-chat-input-area" id="lp-chat-form">
+      <input type="text" id="lp-chat-input" placeholder="Hỏi lịch sân trống, cơ sở gần nhất..." autocomplete="off" maxlength="400" />
+      <button type="submit" id="lp-chat-send" title="Gửi">
+        <i class="bi bi-send-fill"></i>
+      </button>
+    </form>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'lp_chatbot_history_v1';
+      const toggleBtn = document.getElementById('lp-chat-toggle');
+      const chatBox = document.getElementById('lp-chat-box');
+      const closeBtn = document.getElementById('lp-btn-close');
+      const clearBtn = document.getElementById('lp-btn-clear');
+      const gpsBtn = document.getElementById('lp-btn-gps');
+      const gpsStatus = document.getElementById('lp-gps-status');
+      const msgContainer = document.getElementById('lp-chat-messages');
+      const form = document.getElementById('lp-chat-form');
+      const input = document.getElementById('lp-chat-input');
+      const sendBtn = document.getElementById('lp-chat-send');
+
+      let userLat = null;
+      let userLng = null;
+      let history = [];
+
+      const welcomeText = 'Xin chào! Tôi là **Trợ lý AI của LockPitch**. Tôi có thể giúp bạn:\n• Kiểm tra **lịch sân ca còn trống** theo ngày\n• Gợi ý **cơ sở gần bạn nhất**\n• Tư vấn giá sân, voucher khuyến mãi và cách đặt cọc VNPay.\nBạn đang muốn tìm sân nào ạ?';
+
+      function loadHistory() {
+        try {
+          const saved = sessionStorage.getItem(STORAGE_KEY);
+          history = saved ? JSON.parse(saved) : [];
+        } catch (e) {
+          history = [];
+        }
+        msgContainer.innerHTML = '';
+        appendBubble('bot', welcomeText, false);
+        history.forEach(item => appendBubble(item.role === 'model' ? 'bot' : 'user', item.text, false));
+      }
+
+      function saveHistory() {
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-12)));
+        } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatMessage(text) {
+        let safe = escapeHtml(text);
+        // [label](url)
+        safe = safe.replace(/\[([^\]]+)\]\((\/[^\s)]+|https?:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>');
+        // **bold**
+        safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        // newlines
+        safe = safe.replace(/\n/g, '<br>');
+        return safe;
+      }
+
+      function appendBubble(sender, text, scroll = true) {
+        const div = document.createElement('div');
+        div.className = 'lp-msg ' + sender;
+        div.innerHTML = sender === 'bot' ? formatMessage(text) : escapeHtml(text);
+        msgContainer.appendChild(div);
+        if (scroll) msgContainer.scrollTop = msgContainer.scrollHeight;
+        return div;
+      }
+
+      function requestGps(silent = false) {
+        if (!navigator.geolocation) {
+          if (!silent) alert('Trình duyệt của bạn không hỗ trợ định vị GPS.');
+          return Promise.resolve(false);
+        }
+        return new Promise(resolve => {
+          navigator.geolocation.getCurrentPosition(
+            pos => {
+              userLat = pos.coords.latitude;
+              userLng = pos.coords.longitude;
+              gpsBtn.classList.add('gps-active');
+              gpsStatus.textContent = 'Đã bật GPS • Sẵn sàng tìm sân gần nhất';
+              resolve(true);
+            },
+            () => {
+              if (!silent) {
+                gpsStatus.textContent = 'Chưa cấp quyền vị trí • Hãy bật GPS';
+              }
+              resolve(false);
+            },
+            { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 }
+          );
+        });
+      }
+
+      async function sendMessage(text) {
+        const clean = text.trim();
+        if (!clean) return;
+
+        appendBubble('user', clean);
+        input.value = '';
+        sendBtn.disabled = true;
+
+        if ((clean.toLowerCase().includes('gần') || clean.toLowerCase().includes('vị trí')) && userLat === null) {
+          await requestGps(true);
+        }
+
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'lp-msg bot';
+        typingDiv.innerHTML = '<div class="lp-typing"><span></span><span></span><span></span></div>';
+        msgContainer.appendChild(typingDiv);
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+
+        try {
+          const resp = await fetch('/api/chatbot/ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: clean,
+              latitude: userLat,
+              longitude: userLng,
+              history: history.slice(-6)
+            })
+          });
+          const data = await resp.json();
+          const reply = data.reply || 'Xin lỗi, tôi chưa thể trả lời lúc này.';
+          typingDiv.remove();
+          appendBubble('bot', reply);
+
+          history.push({ role: 'user', text: clean });
+          history.push({ role: 'model', text: reply });
+          saveHistory();
+        } catch (err) {
+          typingDiv.remove();
+          appendBubble('bot', 'Không thể kết nối tới máy chủ tư vấn. Bạn vui lòng thử lại sau nhé!');
+        } finally {
+          sendBtn.disabled = false;
+          input.focus();
+        }
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        chatBox.classList.toggle('open');
+        if (chatBox.classList.contains('open')) {
+          input.focus();
+          msgContainer.scrollTop = msgContainer.scrollHeight;
+          if (userLat === null) requestGps(true);
+        }
+      });
+
+      closeBtn.addEventListener('click', () => chatBox.classList.remove('open'));
+
+      clearBtn.addEventListener('click', () => {
+        history = [];
+        sessionStorage.removeItem(STORAGE_KEY);
+        loadHistory();
+      });
+
+      gpsBtn.addEventListener('click', async () => {
+        const ok = await requestGps(false);
+        if (ok) {
+          sendMessage('Tìm giúp tôi cơ sở sân gần vị trí hiện tại nhất');
+        }
+      });
+
+      document.querySelectorAll('.lp-chip').forEach(btn => {
+        btn.addEventListener('click', () => sendMessage(btn.getAttribute('data-q')));
+      });
+
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        sendMessage(input.value);
+      });
+
+      loadHistory();
+    })();
+  </script>
+</div>
+</html>

@@ -22,6 +22,21 @@ public interface SanCaRepository extends JpaRepository<SanCa,Integer> {
             "JOIN FETCH sc.ngayTrongTuan where sc.deletedAt=false")
     List<SanCa> getAllJoinFetch();
 
+    @Query("SELECT sc FROM SanCa sc " +
+            "JOIN FETCH sc.ca c " +
+            "JOIN FETCH sc.sanBong sb " +
+            "LEFT JOIN FETCH sb.venue v " +
+            "LEFT JOIN FETCH sb.sport sp " +
+            "LEFT JOIN FETCH sb.loaiSan ls " +
+            "LEFT JOIN FETCH ls.sport lssp " +
+            "JOIN FETCH sc.ngayTrongTuan ntt " +
+            "WHERE (sc.deletedAt = false OR sc.deletedAt IS NULL) " +
+            "AND (sb.deletedAt = false) " +
+            "AND (c.deletedAt = false OR c.deletedAt IS NULL) " +
+            "AND sc.trangThai = 'Còn trống' " +
+            "AND ntt.thuTrongTuan = :thuTrongTuan")
+    List<SanCa> findActiveByThuTrongTuan(@Param("thuTrongTuan") String thuTrongTuan);
+
     @Modifying
     @Transactional
     @Query("UPDATE SanCa sc SET sc.deletedAt = TRUE WHERE sc.id = :id")
