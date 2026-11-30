@@ -27,6 +27,23 @@ $(document).ready(function () {
         $('#navLichSu').remove();
     }
 
+    // Toggle Tài khoản dropdown reliably (avoids double-Bootstrap conflict with plugins.js)
+    $(document).on('click', '#userMenuLink', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const menu = $('#userDropdownMenu');
+        const isOpen = menu.hasClass('show');
+        menu.toggleClass('show', !isOpen);
+        $(this).attr('aria-expanded', String(!isOpen));
+    });
+
+    $(document).on('click', function (e) {
+        if (!$(e.target).closest('#userDropdownWrapper').length) {
+            $('#userDropdownMenu').removeClass('show');
+            $('#userMenuLink').attr('aria-expanded', 'false');
+        }
+    });
+
     // Click handler for Login button
     $(document).on('click', '#btnHeaderLogin', function (e) {
         e.preventDefault();
