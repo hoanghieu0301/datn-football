@@ -40,3 +40,8 @@ target/
 temp_san.json
 test_dhcn/
 test_split_cover/
+
+# Temp scripts and DB dumps
+scratch/
+*.py
+*.sql
